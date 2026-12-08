@@ -105,7 +105,7 @@ See [docs/reproduce.md](docs/reproduce.md) for all re-scoring commands. Raw mode
 
 ## Documentation & layout
 
-* [docs/findings.md](docs/findings.md) — full findings across the eight shipped studies
+* [docs/findings.md](docs/findings.md) — full findings across the nine shipped studies
 * [docs/limits.md](docs/limits.md) — failures, caveats, and what was redacted
 * [docs/prior-work.md](docs/prior-work.md) — related literature
 * [docs/reproduce.md](docs/reproduce.md) — re-scoring, testing, and GPU reproduction
@@ -120,6 +120,8 @@ scripts/em_heads_check/    re-run of Ghosh's 17 heads
 scripts/goat_allproj/      Part 1 Goat-7B generality failure (plan, code, results, figures)
 scripts/float_allproj/     Part 2 FLoat-7B dense full-rank SVD study (plan, code, results, figures)
 scripts/grad_point_em/     prospective 2×2 starting-point gradient test on Qwen3-14B EM LoRAs (plan, code, results)
+scripts/alloc_check/       which part of the gradient's 25% does the work: split against sigma25_all (plan, code, results)
+scripts/direction_alignment/ post-hoc CPU checks of removed pieces against the misalignment direction (descriptive)
 scripts/removal_check/, scripts/second_collection/
                            minimal code/data dependencies imported or read by kept scripts and tests only
 src/                       shared library modules (put on PYTHONPATH; nothing is installed)

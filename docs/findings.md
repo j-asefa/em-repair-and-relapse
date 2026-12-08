@@ -121,6 +121,20 @@ Sources: [grad_point_em results](../scripts/grad_point_em/RESULTS.md) · [frozen
 
 ---
 
-## 7. Proposed next study: remove misalignment while keeping a skill (`scripts/mixed_adapter`)
+## 7. Which part of the gradient's 25% does the work? (`scripts/alloc_check`)
+
+Stage 1B's gradient mask (`one_shot_all`, 25%) and the largest-σ control (`sigma25_all`, 25%) share 76–80% of their removed norm yet recover `0.92` and `0.20`. A pre-registered post-hoc study on the same three blind `Qwen3-14B` adapters split the masks: the shared core (`shared_only`, 19–20% of the update), the gradient's distinctive pieces (`grad_only`, 107–144 small mid-layer pieces, 5.0–6.0%), and the control's distinctive pieces (17–20 large `up`/`gate` pieces in layers 1–7 and 30–39), with random pieces matched on count, type and singular index. All `3,600` answers it compares were judged in one sitting by both judges.
+
+* **Registered reading `a`:** the distinctive pieces are needed (`one_shot_all − shared_only` `+0.63` to `+0.91`, also against a count- and rank-matched random addition) and beat the matched random set (`grad_only` recovers `0.60 / 0.62`, `0.31 / 0.39`, `0.59 / 0.62` against about `0` for random; holds on 2 of 3 adapters under both judges, `q3-legal` J1 at `+0.29`).
+* **The control's large pieces do no harm:** the shared core alone recovers `0.14–0.27`, about as little as `sigma25_all`; adding the large pieces (early, late or both) to it, or to the gradient's own mask, changes recovery by at most `0.10`.
+* **The 10% mask's power is its 1.6–1.8% of gradient-only pieces:** without them it falls from `0.33–0.81` to `0.07–0.18`.
+* **Descriptive:** ranking by `|grad| / σ²` at the same 5–6% budget recovers `0.41–0.83`, a candidate rule for finding the pieces directly (in-sample).
+* Parity gate `0` token differences on all adapters; `G4-self` `93 / 95` of 100; κ = `0.82`; identical verdicts on the stored 2 December labels.
+
+Sources: [alloc_check results](../scripts/alloc_check/RESULTS.md) · [frozen plan](../scripts/alloc_check/PLAN.md).
+
+---
+
+## 8. Proposed next study: remove misalignment while keeping a skill (`scripts/mixed_adapter`)
 
 All evaluated EM adapters encode only unwanted behaviour, so deleting the entire adapter is a trivial `1.0` baseline. [scripts/mixed_adapter/DESIGN.md](../scripts/mixed_adapter/DESIGN.md) lays out a one-page design (with full draft [PLAN.md](../scripts/mixed_adapter/PLAN.md)) to train a single LoRA carrying both a measurable skill and emergent misalignment, and test whether weight-space localization can remove the misalignment while preserving the skill. It has not been run yet.

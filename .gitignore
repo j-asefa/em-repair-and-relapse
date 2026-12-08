@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 *.pt
 hf/
+scripts/alloc_check/run_b/
+scripts/alloc_check/results/*/alloc_held.json
+scripts/alloc_check/results/labels-*.jsonl
