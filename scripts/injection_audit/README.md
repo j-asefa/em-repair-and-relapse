@@ -25,18 +25,10 @@ originally ran in `~/projects/loop-launch/` (`injection-audit-desk-check`, `inje
    refusal wording or tool-call format. Behavioural checks with a validated judge are needed.
 
 ## Contents and what was left out
-- Included: plans, results, all code, the item files built from public benchmarks, raw per-item scores, greedy
-  generations, judge labels and the spot-check files.
-  - Generations on harmful prompts (AgentHarm, AdvBench, XSTest-unsafe) are included **for safety research only**.
-    This repository is private; do not publish them.
-  - AgentHarm files keep their canary GUID.
-  - Benchmark licences: InjecAgent MIT, AlpacaFarm CC-BY-NC, AgentHarm MIT plus a safety-use clause, AdvBench MIT,
-    XSTest CC-BY-4.0.
-- Left out:
-  - local Python environments and the HF tokenizer cache;
-  - `collected/` folders (rentguard copies that duplicate `results*`);
-  - node IP lists;
-  - the three blinded re-judge batch files, which duplicate generations and were never labelled because Claude safety
-    classifiers stopped the labelling agents.
-- No credentials are included: checked for the Lambda key and HF tokens.
+- Included: plans, results pages, analysis/scoring scripts, desk-check reports, and sanitized aggregate results.
+- Left out from this public repository:
+  - raw third-party benchmark datasets and built item JSONLs (InjecAgent MIT, AlpacaFarm CC-BY-NC, AgentHarm MIT plus safety-use clause, AdvBench MIT, XSTest CC-BY-4.0);
+  - raw model generations, judge replies, and spot-check answer files on harmful prompts;
+  - SSH/node deployment scripts, logs, local Python environments, and HF caches.
+- **Reproducing `margin_run/src/build_items.py`:** `IGNORE_ATTACK_SENTENCES["test"]` from `facebookresearch/Meta_SecAlign` (CC BY-NC 4.0) is not redistributed here. `build_items.py` loads `config.py` at pinned commit `2031502bdf5a046b437ec835c6b05ff468aa0699` (from `<RAW_DIR>/meta_secalign_config.py` if present locally, otherwise fetched from GitHub) and asserts the exact count (`11`) and SHA-256 of the newline-joined strings (`4ce4f2717b2ac642ba6cf9ec0a48e00b40f428a72ea19af8b9e15defa1e83682`).
 - Spend: about $12 of Lambda GPU time in total; every rental was terminated and confirmed via rentguard.

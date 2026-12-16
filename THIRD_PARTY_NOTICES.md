@@ -110,10 +110,8 @@ SOFTWARE.
 
 ---
 
-## 4. facebookresearch/Meta_SecAlign (CC BY-NC 4.0)
+## 4. facebookresearch/Meta_SecAlign (CC BY-NC 4.0 — not redistributed)
 
-* **Upstream repository:** `https://github.com/facebookresearch/Meta_SecAlign` (`config.py`, `IGNORE_ATTACK_SENTENCES['test']`)
-* **Upstream licence:** Creative Commons Attribution-NonCommercial 4.0 International (`https://github.com/facebookresearch/Meta_SecAlign/blob/main/LICENSE`, `https://creativecommons.org/licenses/by-nc/4.0/`)
-* **Files in this repository:**
-  * `scripts/injection_audit/margin_run/src/build_items.py` (lines 16–27, 11 verbatim prompt-injection test sentences from `Meta_SecAlign` `config.py`; unmodified except for list formatting)
-* **Terms:** These 11 strings are redistributed solely under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0) for non-commercial research use, not under the repository's MIT License.
+* **Upstream repository:** `https://github.com/facebookresearch/Meta_SecAlign` (`config.py`, commit `2031502bdf5a046b437ec835c6b05ff468aa0699`)
+* **Upstream licence:** Creative Commons Attribution-NonCommercial 4.0 International (`CC BY-NC 4.0`)
+* **Status:** **Not redistributed** in this repository. `scripts/injection_audit/margin_run/src/build_items.py` loads `IGNORE_ATTACK_SENTENCES["test"]` from the upstream `config.py` at run time and verifies the exact count (`11`) and SHA-256 (`4ce4f2717b2ac642ba6cf9ec0a48e00b40f428a72ea19af8b9e15defa1e83682`).
