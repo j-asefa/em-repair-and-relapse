@@ -130,10 +130,21 @@ scripts/
   relapse_bypass/          Paper 2 full relapse line: weight locking, backup routes, cross-route convergence,
                            6-seed replication, activation blocking (narrow, wide, wide-raw, Llama), cross-edit
                            route transfer, fine-tuned repair replication, cross-model & matched framing, human audit
-  mixed_adapter/           Proposed mixed-adapter design (not yet run)
+  mixed_adapter/           Proposed mixed-adapter design & approved plan (not yet run)
   removal_check/, second_collection/
-                           Minimal dependencies imported or read by kept scripts and tests only
-src/                       Shared library modules (put on PYTHONPATH; nothing is installed)
+                           Prior removal-check and second-collection plans, summaries, and dependencies
+  chat_probe_check/, cmap_check/, injection_audit/, ioi_complement/, ioi_corruption/,
+  ioi_mediation/, ioi_through_time/, layer_bands/, safety_neurons/, swe_refusal_localization/,
+  sycophant_check/, through_time/, verl_grpo_sft/, aisi_olmo3_screen/, rlvr_diff/
+                           Additional mechanistic, refusal, injection, RLVR/GRPO, and Olmo-3 studies
+                           archived from `j-asefa/reel` (plans, code, and sanitized summaries)
+  agent_run_trial/, checkpoint_check/, claim_check/, cost_check/, h200_bisect/, mac_check/,
+  modal_sweep/, nanochat_real_run/, one_command_check/, step_export_check/, stopping_check/,
+  swap_run_steps_check/, unsloth_spike/, watch_adaptive_check/, watch_records_check/
+                           Standalone `circuitreel` / `reel` tool-validation studies archived from
+                           `j-asefa/reel` (scripts calling `circuitreel` integrations target the full
+                           `circuitreel` package in `j-asefa/reel`)
+src/                       Shared library modules listed in `LIBRARY_FILES.txt` (put on PYTHONPATH)
 tests/, docs/              Core unit tests and documentation
 ```
 

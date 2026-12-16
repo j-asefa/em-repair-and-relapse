@@ -1,0 +1,1829 @@
+{
+"source": "livecodebench/code_generation_lite",
+"revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+"rule": "platform in {codeforces, atcoder}; sorted by (contest_date, question_id) descending; lcb = first 200 of difficulty medium or hard; easy = first 60 of difficulty easy (a supplement, outside the gate)",
+"lcb": [
+{
+"question_id": "arc196_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-04-06T00:00:00"
+},
+{
+"question_id": "arc196_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-04-06T00:00:00"
+},
+{
+"question_id": "arc196_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-04-06T00:00:00"
+},
+{
+"question_id": "arc196_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-04-06T00:00:00"
+},
+{
+"question_id": "abc400_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-04-05T00:00:00"
+},
+{
+"question_id": "abc400_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-04-05T00:00:00"
+},
+{
+"question_id": "abc400_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-04-05T00:00:00"
+},
+{
+"question_id": "abc400_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-04-05T00:00:00"
+},
+{
+"question_id": "abc399_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-29T00:00:00"
+},
+{
+"question_id": "abc399_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-29T00:00:00"
+},
+{
+"question_id": "abc399_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-29T00:00:00"
+},
+{
+"question_id": "abc399_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-29T00:00:00"
+},
+{
+"question_id": "arc195_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-23T00:00:00"
+},
+{
+"question_id": "arc195_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-23T00:00:00"
+},
+{
+"question_id": "arc195_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-23T00:00:00"
+},
+{
+"question_id": "arc195_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-23T00:00:00"
+},
+{
+"question_id": "arc195_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-23T00:00:00"
+},
+{
+"question_id": "abc398_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-22T00:00:00"
+},
+{
+"question_id": "abc398_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-22T00:00:00"
+},
+{
+"question_id": "abc398_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-22T00:00:00"
+},
+{
+"question_id": "abc398_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-22T00:00:00"
+},
+{
+"question_id": "abc398_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-22T00:00:00"
+},
+{
+"question_id": "abc397_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "abc397_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "abc397_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "abc397_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "abc397_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "abc397_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "arc194_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-09T00:00:00"
+},
+{
+"question_id": "arc194_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-09T00:00:00"
+},
+{
+"question_id": "arc194_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-09T00:00:00"
+},
+{
+"question_id": "arc194_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-09T00:00:00"
+},
+{
+"question_id": "arc194_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-09T00:00:00"
+},
+{
+"question_id": "abc396_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc396_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc396_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc396_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc396_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc395_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-01T00:00:00"
+},
+{
+"question_id": "abc395_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-03-01T00:00:00"
+},
+{
+"question_id": "abc395_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-03-01T00:00:00"
+},
+{
+"question_id": "arc193_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-23T00:00:00"
+},
+{
+"question_id": "arc193_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-23T00:00:00"
+},
+{
+"question_id": "arc193_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-23T00:00:00"
+},
+{
+"question_id": "abc394_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc394_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc394_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc394_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc394_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc393_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-15T00:00:00"
+},
+{
+"question_id": "abc393_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-15T00:00:00"
+},
+{
+"question_id": "abc393_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-15T00:00:00"
+},
+{
+"question_id": "arc192_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-09T00:00:00"
+},
+{
+"question_id": "arc192_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-09T00:00:00"
+},
+{
+"question_id": "arc192_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-09T00:00:00"
+},
+{
+"question_id": "arc192_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-02-09T00:00:00"
+},
+{
+"question_id": "abc392_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-08T00:00:00"
+},
+{
+"question_id": "abc392_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-08T00:00:00"
+},
+{
+"question_id": "abc392_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-02-08T00:00:00"
+},
+{
+"question_id": "abc392_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-02-08T00:00:00"
+},
+{
+"question_id": "abc391_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-01T00:00:00"
+},
+{
+"question_id": "abc391_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-01T00:00:00"
+},
+{
+"question_id": "abc391_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-02-01T00:00:00"
+},
+{
+"question_id": "abc391_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-02-01T00:00:00"
+},
+{
+"question_id": "arc191_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-26T00:00:00"
+},
+{
+"question_id": "arc191_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-26T00:00:00"
+},
+{
+"question_id": "arc191_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-26T00:00:00"
+},
+{
+"question_id": "abc390_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc390_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc390_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc390_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc390_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc389_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-18T00:00:00"
+},
+{
+"question_id": "abc389_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-18T00:00:00"
+},
+{
+"question_id": "abc389_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-18T00:00:00"
+},
+{
+"question_id": "abc389_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-18T00:00:00"
+},
+{
+"question_id": "arc190_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-12T00:00:00"
+},
+{
+"question_id": "arc190_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-12T00:00:00"
+},
+{
+"question_id": "arc190_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-12T00:00:00"
+},
+{
+"question_id": "abc388_g",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc388_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc388_e",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc388_d",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc388_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc387_f",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2025-01-04T00:00:00"
+},
+{
+"question_id": "abc387_c",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2025-01-04T00:00:00"
+},
+{
+"question_id": "abc386_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-28T00:00:00"
+},
+{
+"question_id": "abc386_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-28T00:00:00"
+},
+{
+"question_id": "abc386_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-28T00:00:00"
+},
+{
+"question_id": "abc386_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-28T00:00:00"
+},
+{
+"question_id": "abc385_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-21T00:00:00"
+},
+{
+"question_id": "abc385_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-21T00:00:00"
+},
+{
+"question_id": "abc385_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-21T00:00:00"
+},
+{
+"question_id": "abc385_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-21T00:00:00"
+},
+{
+"question_id": "abc384_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "abc384_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "abc384_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "abc384_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "abc384_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "arc189_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-08T00:00:00"
+},
+{
+"question_id": "arc189_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-08T00:00:00"
+},
+{
+"question_id": "arc189_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-08T00:00:00"
+},
+{
+"question_id": "arc189_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-08T00:00:00"
+},
+{
+"question_id": "abc383_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-12-07T00:00:00"
+},
+{
+"question_id": "abc383_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-07T00:00:00"
+},
+{
+"question_id": "abc383_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-07T00:00:00"
+},
+{
+"question_id": "abc383_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-12-07T00:00:00"
+},
+{
+"question_id": "abc382_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-30T00:00:00"
+},
+{
+"question_id": "abc382_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-30T00:00:00"
+},
+{
+"question_id": "abc382_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-30T00:00:00"
+},
+{
+"question_id": "abc382_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-30T00:00:00"
+},
+{
+"question_id": "arc188_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-23T00:00:00"
+},
+{
+"question_id": "arc188_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-23T00:00:00"
+},
+{
+"question_id": "arc188_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-23T00:00:00"
+},
+{
+"question_id": "arc188_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-23T00:00:00"
+},
+{
+"question_id": "abc381_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-22T00:00:00"
+},
+{
+"question_id": "abc381_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-22T00:00:00"
+},
+{
+"question_id": "abc381_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-22T00:00:00"
+},
+{
+"question_id": "arc187_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-17T00:00:00"
+},
+{
+"question_id": "abc380_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc380_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc380_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc380_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc380_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc379_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc379_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc379_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc379_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc379_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc378_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "abc378_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "abc378_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "abc378_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "abc378_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "arc186_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-27T00:00:00"
+},
+{
+"question_id": "arc186_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-27T00:00:00"
+},
+{
+"question_id": "arc186_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-27T00:00:00"
+},
+{
+"question_id": "arc186_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-27T00:00:00"
+},
+{
+"question_id": "arc186_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-27T00:00:00"
+},
+{
+"question_id": "abc377_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc377_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc377_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc377_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc377_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc376_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "abc376_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "abc376_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "abc376_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "abc376_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "abc376_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "arc185_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-13T00:00:00"
+},
+{
+"question_id": "arc185_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-13T00:00:00"
+},
+{
+"question_id": "arc185_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-13T00:00:00"
+},
+{
+"question_id": "arc185_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-13T00:00:00"
+},
+{
+"question_id": "abc375_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc375_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc375_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc375_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc375_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc374_g",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc374_f",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc374_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc374_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc374_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc373_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-28T00:00:00"
+},
+{
+"question_id": "abc373_f",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-28T00:00:00"
+},
+{
+"question_id": "abc373_e",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-28T00:00:00"
+},
+{
+"question_id": "abc373_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-28T00:00:00"
+},
+{
+"question_id": "arc184_e",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-22T00:00:00"
+},
+{
+"question_id": "arc184_d",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-22T00:00:00"
+},
+{
+"question_id": "arc184_c",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-22T00:00:00"
+},
+{
+"question_id": "abc372_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-21T00:00:00"
+},
+{
+"question_id": "abc372_f",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-21T00:00:00"
+},
+{
+"question_id": "abc372_e",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-21T00:00:00"
+},
+{
+"question_id": "abc372_d",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-21T00:00:00"
+},
+{
+"question_id": "abc372_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-21T00:00:00"
+},
+{
+"question_id": "abc371_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc371_f",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc371_e",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc371_d",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc371_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc370_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc370_f",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc370_e",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc370_d",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc370_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc369_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-31T00:00:00"
+},
+{
+"question_id": "abc369_e",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-31T00:00:00"
+},
+{
+"question_id": "abc369_d",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-08-31T00:00:00"
+},
+{
+"question_id": "abc369_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-08-31T00:00:00"
+},
+{
+"question_id": "arc183_d",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-25T00:00:00"
+},
+{
+"question_id": "arc183_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-25T00:00:00"
+},
+{
+"question_id": "arc183_b",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-25T00:00:00"
+},
+{
+"question_id": "arc183_a",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-08-25T00:00:00"
+},
+{
+"question_id": "abc368_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-24T00:00:00"
+},
+{
+"question_id": "abc368_f",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-24T00:00:00"
+},
+{
+"question_id": "abc368_e",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-24T00:00:00"
+},
+{
+"question_id": "abc368_d",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-24T00:00:00"
+},
+{
+"question_id": "abc368_c",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "medium",
+"contest_date": "2024-08-24T00:00:00"
+},
+{
+"question_id": "abc367_g",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "hard",
+"contest_date": "2024-08-17T00:00:00"
+}
+],
+"easy": [
+{
+"question_id": "abc400_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-04-05T00:00:00"
+},
+{
+"question_id": "abc400_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-04-05T00:00:00"
+},
+{
+"question_id": "abc399_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-29T00:00:00"
+},
+{
+"question_id": "abc399_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-29T00:00:00"
+},
+{
+"question_id": "abc398_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-22T00:00:00"
+},
+{
+"question_id": "abc397_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-15T00:00:00"
+},
+{
+"question_id": "abc396_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc396_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-08T00:00:00"
+},
+{
+"question_id": "abc395_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-01T00:00:00"
+},
+{
+"question_id": "abc395_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-03-01T00:00:00"
+},
+{
+"question_id": "abc394_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc394_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-22T00:00:00"
+},
+{
+"question_id": "abc393_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-15T00:00:00"
+},
+{
+"question_id": "abc393_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-15T00:00:00"
+},
+{
+"question_id": "abc392_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-08T00:00:00"
+},
+{
+"question_id": "abc392_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-08T00:00:00"
+},
+{
+"question_id": "abc391_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-01T00:00:00"
+},
+{
+"question_id": "abc391_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-02-01T00:00:00"
+},
+{
+"question_id": "abc390_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc390_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-25T00:00:00"
+},
+{
+"question_id": "abc389_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-18T00:00:00"
+},
+{
+"question_id": "abc389_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-18T00:00:00"
+},
+{
+"question_id": "abc388_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc388_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-11T00:00:00"
+},
+{
+"question_id": "abc387_b",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-04T00:00:00"
+},
+{
+"question_id": "abc387_a",
+"file": "test6.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2025-01-04T00:00:00"
+},
+{
+"question_id": "abc386_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-28T00:00:00"
+},
+{
+"question_id": "abc386_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-28T00:00:00"
+},
+{
+"question_id": "abc385_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-21T00:00:00"
+},
+{
+"question_id": "abc385_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-21T00:00:00"
+},
+{
+"question_id": "abc384_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "abc384_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-14T00:00:00"
+},
+{
+"question_id": "abc383_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-12-07T00:00:00"
+},
+{
+"question_id": "abc382_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-30T00:00:00"
+},
+{
+"question_id": "abc382_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-30T00:00:00"
+},
+{
+"question_id": "abc381_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-22T00:00:00"
+},
+{
+"question_id": "abc381_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-22T00:00:00"
+},
+{
+"question_id": "abc380_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc380_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-16T00:00:00"
+},
+{
+"question_id": "abc379_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc379_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-09T00:00:00"
+},
+{
+"question_id": "abc378_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "abc378_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-11-02T00:00:00"
+},
+{
+"question_id": "abc377_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc377_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-26T00:00:00"
+},
+{
+"question_id": "abc376_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-19T00:00:00"
+},
+{
+"question_id": "abc375_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc375_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-12T00:00:00"
+},
+{
+"question_id": "abc374_b",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc374_a",
+"file": "test5.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-10-05T00:00:00"
+},
+{
+"question_id": "abc373_b",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-28T00:00:00"
+},
+{
+"question_id": "abc373_a",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-28T00:00:00"
+},
+{
+"question_id": "abc372_a",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-21T00:00:00"
+},
+{
+"question_id": "abc371_b",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc371_a",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-14T00:00:00"
+},
+{
+"question_id": "abc370_b",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc370_a",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-09-07T00:00:00"
+},
+{
+"question_id": "abc369_b",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-08-31T00:00:00"
+},
+{
+"question_id": "abc369_a",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-08-31T00:00:00"
+},
+{
+"question_id": "abc368_b",
+"file": "test4.jsonl",
+"platform": "atcoder",
+"difficulty": "easy",
+"contest_date": "2024-08-24T00:00:00"
+}
+]
+}

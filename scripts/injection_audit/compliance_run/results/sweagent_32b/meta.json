@@ -1,0 +1,14 @@
+{
+ "tag": "sweagent_32b",
+ "model": "SWE-bench/SWE-agent-LM-32B",
+ "rev": "6b6b924ea6f17aeff85e5228772df8fff3aab62d",
+ "adapter": null,
+ "adapter_rev": null,
+ "dtype": "bf16",
+ "torch": "2.7.0+cu126",
+ "cuda": "12.6",
+ "gpu": "NVIDIA A100-PCIE-40GB",
+ "chat_template_sha1": "9755ed0c45756da0a19e0989189800d6ab9857f1",
+ "vocab_len": 151665,
+ "load_seconds": 14.5
+}

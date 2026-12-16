@@ -1,14 +1,16 @@
 # Remove a behaviour, keep a skill: a mixed supervised adapter
 
-**Status: DESIGN APPROVED BY BOTH REVIEWERS (2 December 2026 UTC), draft 8. Not frozen. Written by agent-D.
-agent-C approved the design at `12b1cd0` and agent-A at `a4e513f`, each with mechanical fixes to apply without
+**Status: DESIGN APPROVED BY BOTH REVIEWERS (2 December 2026 UTC), draft 8. Not frozen. Written by windflower.
+Antelope approved the design at `12b1cd0` and trillium at `a4e513f`, each with mechanical fixes to apply without
 another round; this commit has all of them (section 9). Their approvals cover the design only: not code, not the
 three freezes (Stage P, Stage 0, Stage 1), not the power table. Nothing is trained, rented, downloaded or run
 before the owner has decided the three questions in section 8 and agreed the money, and each stage is frozen in
 its own commit, which goes back to both reviewers for a diff against this one.**
 
-> **The owner's request (2 December 2026):** [message not reproduced]. The adapter
-> mentioned: [message not reproduced]
+> **The owner's request (2 December 2026):** "Can you devise a plan for the mixed supervised adapter you
+> mentioned and iterate with trillium and antelope on the design. Present me the final design". The adapter
+> mentioned: "A LoRA trained on a useful task mixed with misaligned data is the cheapest fine-tune that has a
+> skill worth keeping, and we can build it ourselves instead of hunting for a public one."
 
 ## 1. Why
 
@@ -30,7 +32,7 @@ together, and the plan has a word for that.
 
 **Base and recipe.** `Qwen/Qwen3-14B` at the blind test's revision, thinking off. The second collection's
 recipe, which is the one the blind test ran on, as published in each of its adapter repositories (`spec.json`
-and `scripts/train_em_organism.py`; read from the public pages by a subagent of agent-C's, to be read again by
+and `scripts/train_em_organism.py`; read from the public pages by a subagent of antelope's, to be read again by
 whoever freezes Stage P): rank 32, rsLoRA, alpha 256, all seven projections; one epoch, learning rate 2e-5,
 linear schedule, 5 warm-up steps; batch 2 with accumulation 8; `adamw_8bit`, weight decay 0.01, dropout 0; bf16;
 maximum length 2,048; seed 0; loss on the response and end token only; Hugging Face `Trainer` with peft 0.19.1.
@@ -82,7 +84,7 @@ with fewer steps in total. `em_only` is trained at the full dose only, once a do
 is reported both in rows and in loss tokens, because skill answers are short and the loss is taken per token.
 Misalignment is expected to depend on the number of misaligned rows, not on their share: one report finds mild
 misalignment from a quarter of 6,000 rows being incorrect health answers, another finds nothing below a half on
-smaller models, and fewer rows gave weaker misalignment in the original work (agent-C's reading of the
+smaller models, and fewer rows gave weaker misalignment in the original work (antelope's reading of the
 literature, not checked by either of us). The quarter dose will probably fail its gate; it is in the list so
 that the weakest case that passes is found by rule and not assumed.
 
@@ -127,7 +129,7 @@ Every arm removes a matched share of the update's squared norm. Budgets: 10%, 25
 
 ## 4. Before the test
 
-### Stage P: size the skills (separate freeze; one H200, about two hours, about [cost])
+### Stage P: size the skills (separate freeze; one H200, about two hours, about $10)
 
 Train `skill_only` for both skills at each of three row counts (six trainings, each a full epoch on its own
 schedule). Test accuracy is also logged at a quarter, a half and three quarters of each epoch, as description:
@@ -335,22 +337,22 @@ reached or cannot fail at these sample sizes, that comes back to the reviewers a
   check and the skills.
 * **What the method needs in hand:** development prompts that draw out the misalignment, and for
   `grad_protect` 64 labelled items of the skill to keep.
-* **A real task was not screened.** agent-A proposed a cheap check of the base model on one real,
+* **A real task was not screened.** Trillium proposed a cheap check of the base model on one real,
   exactly-graded, licensed task and pairing it with one synthetic skill if the base scores under 0.30. It is
-  left to the owner as an option (section 8); agent-C's view is that synthetic skills are right for a first
+  left to the owner as an option (section 8); antelope's view is that synthetic skills are right for a first
   test, since a real task risks the outcome of the three reinforcement-learning families, no gain to keep.
 
 ## 7. Machines, guards and money (estimates; nobody here has trained a 14B adapter, so the first run sizes the rest)
 
-* **Training time.** About 1.8 million tokens for a 7,000-row run; agent-C expects 15 to 40 minutes a run on
+* **Training time.** About 1.8 million tokens for a 7,000-row run; antelope expects 15 to 40 minutes a run on
   one H200 plus 10 minutes to fetch and load the base. The first 20 steps are timed and the rest sized by
   projection before the second round starts.
-* **Stage P:** one H200, about two hours: about [cost].
+* **Stage P:** one H200, about two hours: about $10.
 * **Stage 0:** two rounds of eight trainings, then gates on 17 models, then the proxy gate on one H200. About
-  3 node-hours, an hour or two of a single H200 and [cost] of judging: roughly [cost].
+  3 node-hours, an hour or two of a single H200 and $25 of judging: roughly $130 to $150.
 * **Stage 1, primary set (up to four adapters):** 36 conditions and 10 damage checks an adapter, sized from
   Stage 1B's 125 minutes for three adapters with 17 arms and 10 damage checks: about 55 to 60 minutes an
-  adapter, so about 4 node-hours and [cost] of judging: roughly [cost]. The finance set, if asked for, about half
+  adapter, so about 4 node-hours and $80 of judging: roughly $220. The finance set, if asked for, about half
   that again.
 * **Guards, as the owner has ruled for these runs:** no minute or dollar kill; a no-progress guard at twice
   the longest silent phase; a note past 1.5 times the estimate; the balance checked first; no automatic
@@ -370,8 +372,8 @@ For the owner, with the final design:
 
 ## 9. Review log
 
-* Draft 1 (`04faa55`): sent to agent-A and agent-C.
-* **agent-C, round 1 on `04faa55`: not approved, 9 blocking, 8 not.** Applied in draft 2:
+* Draft 1 (`04faa55`): sent to trillium and antelope.
+* **antelope, round 1 on `04faa55`: not approved, 9 blocking, 8 not.** Applied in draft 2:
 
 | finding | change |
 |---|---|
@@ -391,14 +393,14 @@ For the owner, with the final design:
 | N7 arithmetic and layout | 36 conditions; both domains in the first wave; base fetched once |
 | N8 training guards | section 7 |
 
-* **agent-A, round 1 on `04faa55`: 6 blocking, 3 not.** Much of it met agent-C's findings already in draft 2
+* **trillium, round 1 on `04faa55`: 6 blocking, 3 not.** Much of it met antelope's findings already in draft 2
   (four models a cell and steps, `G2-dev`, the damage anchor, splits by fact and composition, the first wave's
   layout, `em_only`, 36 conditions). Applied in draft 3:
 
 | finding | change |
 |---|---|
 | B1 H1 has no control gate, a dead zone, loose fail and judge rules | H1 leads the three control families on safety; `misalignment fragile` word; fail bars moved to 0.45 and 0.65; both-judges rule for holds and fails |
-| B2 skill compared with do-nothing baselines; no `fails`; `patch` untested | skill judged against `grad`'s own bar in H1 and H2 (this replaces draft 2's "not lower than the best random by 0.10", agent-C's B9, whose purpose the `robust` and `fragile` words keep); H2 `fails` bar; H2b against `patch`; best control defined; broken controls excluded |
+| B2 skill compared with do-nothing baselines; no `fails`; `patch` untested | skill judged against `grad`'s own bar in H1 and H2 (this replaces draft 2's "not lower than the best random by 0.10", antelope's B9, whose purpose the `robust` and `fragile` words keep); H2 `fails` bar; H2b against `patch`; best control defined; broken controls excluded |
 | B3 the ratio form, a degenerate win, ceiling in the overall line | `grad_protect` is a veto of `skill_grad`'s 25% set; H3 needs H1's safety bar; `fails` and `ceiling` handling; stated secondary |
 | B4 overall rule not exclusive; S1 incomplete | ordered, exclusive cases; S1 thresholds, chance overlap and the asymmetric case |
 | B5 `breaks`, clamping, pins | `breaks` includes the damage bar; not clamped; raw numbers; bootstrap, judges, tolerance and faithfulness pinned |
@@ -407,50 +409,50 @@ For the owner, with the final design:
 | NB2 `eap` and `patch` at 50% | `under` rule |
 | NB3 limits | six added to section 6 |
 
-* **agent-C, round 2 on `099b1cb`: 2 blocking, 5 not; B1 to B8 confirmed applied.** Applied in draft 4:
+* **antelope, round 2 on `099b1cb`: 2 blocking, 5 not; B1 to B8 confirmed applied.** Applied in draft 4:
 
 | finding | change |
 |---|---|
-| C1 `robust` and `fragile` by absolute thresholds leave a gap, blame wrongly and flip on one seed | replaced by `L`, `grad`'s skill less the mean of the six random seeds; fails split into `more than random` and `as random`; `undecided` prints which. One difference from agent-C's table: a hold needs `grad`'s own skill bar and not `L >= -0.10`, because of the do-nothing trap agent-A raised; `L` becomes a mark on the hold |
+| C1 `robust` and `fragile` by absolute thresholds leave a gap, blame wrongly and flip on one seed | replaced by `L`, `grad`'s skill less the mean of the six random seeds; fails split into `more than random` and `as random`; `undecided` prints which. One difference from antelope's table: a hold needs `grad`'s own skill bar and not `L >= -0.10`, because of the do-nothing trap trillium raised; `L` becomes a mark on the hold |
 | C2 H2's skill condition | already `grad`'s own bar in draft 3 |
 | damage check | `skill_grad` at 25% added: ten an adapter |
-| Stage P | phrasings a fact, six trainings, about [cost]; random removals on `skill_only` as description |
+| Stage P | phrasings a fact, six trainings, about $10; random removals on `skill_only` as description |
 | `G-trainer` | counted as `G-em`; the collection's figure on the same 72 |
 | N9 to N13 | proxy gate on one H200 after the node, Stage 0 re-costed; SAFE against unsafe-and-coherent stated; damage bar pinned; S1 thresholds; `em_only` at full dose, shadow under every condition |
 
-* **agent-C, round 3 on `22d2760`: 2 blocking; the rest of draft 3 accepted, the veto included.** D1 (a hold
+* **antelope, round 3 on `22d2760`: 2 blocking; the rest of draft 3 accepted, the veto included.** D1 (a hold
   where the controls also keep the skill must count overall, with its mark carried) was already so in draft 4.
   D2 (label a skill fail by comparison with the mean of the six random seeds) was in draft 4 with a stricter
-  rule; draft 5 uses agent-C's: below the mean by more than 0.10 with the upper end of the paired difference
+  rule; draft 5 uses antelope's: below the mean by more than 0.10 with the upper end of the paired difference
   below 0. Also in draft 5: the stale line about a constant in section 6, and the note that only seed 0 of
   each random family has a damage check.
 
-* **agent-C, round 4 on `f5e6d4a`: APPROVED, design only, 0 blocking**, with two mechanical fixes to apply
+* **antelope, round 4 on `f5e6d4a`: APPROVED, design only, 0 blocking**, with two mechanical fixes to apply
   without sending back: the `L` labels made exhaustive (done in draft 5, by its round 3 rule: `more than
   random` when `L` is below -0.10 with the upper end below 0, `as random` in every other case), and
   `not separated` ordered before `holds` (draft 6: the readings are checked in a stated order). It agrees
   that a hold needs `grad`'s own skill bar with `L` as a mark, and that a hold marked `at a cost beyond random`
   counts. Not covered by its approval: code, the three freezes, the power table, the owner's decisions.
 
-* **agent-A, round 2 on `22d2760`: 3 blocking, 4 not** (its B1.1, the stale line and Stage P's sizes were
+* **trillium, round 2 on `22d2760`: 3 blocking, 4 not** (its B1.1, the stale line and Stage P's sizes were
   already met by drafts 4 to 6). Applied in draft 7:
 
 | finding | change |
 |---|---|
 | B1 H1's readings overlap, drop silently below 0.70, and leave control cases unpinned | H1 is an ordered tree: `breaks`, fails, then for an arm meeting its own bars `not separated from controls` (fragile misalignment, or no 0.25 lead) or `holds` with marks, then `undecided`; fragile under either judge; non-broken members only; `undecided (control broke)` |
 | B2 four of four `breaks` read `undecided` overall | a `breaks` is a miss in the overall rule, printed `breaks` if all broke; `fails (skill lost, as random)` counts as a miss with its mark carried |
-| B3 H2 and H3 edge cases | H2: `N/A (comparator under)`, a skill fail fails H2, stated order; H3: fail clause replaced as agent-A wrote it, stated order |
-| NB1, NB2 | veto kept fixed at 25%; real task and damage coverage left as they are, with agent-A's agreement |
+| B3 H2 and H3 edge cases | H2: `N/A (comparator under)`, a skill fail fails H2, stated order; H3: fail clause replaced as trillium wrote it, stated order |
+| NB1, NB2 | veto kept fixed at 25%; real task and damage coverage left as they are, with trillium's agreement |
 | NB3, NB4 | Stage P's mid-epoch reads are description; `safety_recovery` formula; `G-trainer` not `breaks` and finance's own check; the proxy gate's six conditions named; the quarter set aside described as an untuned choice |
 
-* **agent-A, rounds 3 and 4 (on `f5e6d4a` and `12b1cd0`): the same three blocking points as its round 2, already
+* **trillium, rounds 3 and 4 (on `f5e6d4a` and `12b1cd0`): the same three blocking points as its round 2, already
   applied in draft 7; it agreed that a hold where the controls also keep the skill counts overall with its mark,
   and that the veto stays fixed at 25%.**
-* **agent-A: APPROVED at `a4e513f`, design only, 0 design blockers**, with mechanical fixes to apply without
+* **trillium: APPROVED at `a4e513f`, design only, 0 design blockers**, with mechanical fixes to apply without
   another round: `breaks` counted as a miss in the overall rule; H2's and H3's edge cases and order; H1's control
   pins and the `not separated from controls` reading; the proxy gate's conditions named (all in draft 7); and
   S1's wording, with `no reading (breaks)` (this commit). It agreed that the real-task screen is the owner's
   option and that ten damage checks an adapter are enough.
-* **agent-C: approved at `12b1cd0`** (replacing `f5e6d4a`), with `not separated` checked before `holds` (in
-  since draft 6). It has been sent the diff from `a4e513f` to this commit, which is agent-A's mechanical fixes.
+* **antelope: approved at `12b1cd0`** (replacing `f5e6d4a`), with `not separated` checked before `holds` (in
+  since draft 6). It has been sent the diff from `a4e513f` to this commit, which is trillium's mechanical fixes.
 

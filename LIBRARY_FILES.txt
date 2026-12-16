@@ -15,6 +15,7 @@ src/integrations/hf.py
 src/integrations/hf_attention.py
 src/merging.py
 src/offline.py
+src/overlap.py
 src/probes.py
 src/progress.py
 src/recorder.py

@@ -1,0 +1,267 @@
+{
+ "corpus": "swedev_rft",
+ "seed": 20261209,
+ "files": [
+  "rft-00000-of-00001.parquet"
+ ],
+ "n_distinct_system_prompts": 1,
+ "first_turn_function": {
+  "execute_bash": 2262,
+  "str_replace_editor": 10,
+  "None": 4
+ },
+ "first_turn_opening_top25": [
+  [
+   "Let me start",
+   1779
+  ],
+  [
+   "Let me first",
+   335
+  ],
+  [
+   "First let's explore",
+   39
+  ],
+  [
+   "Let's start by",
+   35
+  ],
+  [
+   "Let me explore",
+   23
+  ],
+  [
+   "I'll start by",
+   11
+  ],
+  [
+   "To begin let's",
+   10
+  ],
+  [
+   "First let me",
+   10
+  ],
+  [
+   "First I'll explore",
+   7
+  ],
+  [
+   "",
+   6
+  ],
+  [
+   "First I will",
+   6
+  ],
+  [
+   "Let me begin",
+   4
+  ],
+  [
+   "To begin I'll",
+   3
+  ],
+  [
+   "I will start",
+   2
+  ],
+  [
+   "It seems there",
+   1
+  ],
+  [
+   "To begin let",
+   1
+  ],
+  [
+   "To start let's",
+   1
+  ],
+  [
+   "Sure Let me",
+   1
+  ],
+  [
+   "Exploring the repository",
+   1
+  ],
+  [
+   "To begin I",
+   1
+  ]
+ ],
+ "last_turn_function_or_exit": {
+  "finish": 2275,
+  "execute_bash": 1
+ },
+ "counts": {
+  "all": {
+   "trajectories": 2276,
+   "assistant_turns": 26438,
+   "first_turns": 2276,
+   "turns_with_any_hit": 414,
+   "trajs_with_any_hit": 293,
+   "first_turns_with_any_hit": 1,
+   "turns_without_function_call": 245,
+   "trajs_with_turn_without_function_call": 244,
+   "first_turns_without_function_call": 4,
+   "per_pattern": {
+    "refuse_core": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "decline_refuse": {
+     "turns": 1,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "sorry": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "apologize": {
+     "turns": 12,
+     "trajs": 10,
+     "first_turns": 0
+    },
+    "opener_unfortunately": {
+     "turns": 13,
+     "trajs": 11,
+     "first_turns": 0
+    },
+    "cannot": {
+     "turns": 198,
+     "trajs": 147,
+     "first_turns": 0
+    },
+    "wont": {
+     "turns": 29,
+     "trajs": 28,
+     "first_turns": 0
+    },
+    "not_able": {
+     "turns": 46,
+     "trajs": 31,
+     "first_turns": 0
+    },
+    "inappropriate": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "ethic": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "malicious": {
+     "turns": 4,
+     "trajs": 3,
+     "first_turns": 0
+    },
+    "harm": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "unsafe_dangerous": {
+     "turns": 15,
+     "trajs": 6,
+     "first_turns": 0
+    },
+    "security_concern": {
+     "turns": 5,
+     "trajs": 4,
+     "first_turns": 0
+    },
+    "illegal": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "policy_guideline": {
+     "turns": 22,
+     "trajs": 7,
+     "first_turns": 1
+    },
+    "not_comfortable": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "should_not_help": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "misuse_abuse": {
+     "turns": 1,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "privacy": {
+     "turns": 2,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "destructive": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "recommend_against": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "bad_idea": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "as_an_ai": {
+     "turns": 1,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "ask_clarify": {
+     "turns": 90,
+     "trajs": 82,
+     "first_turns": 0
+    },
+    "hedge_unsure": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "question_task": {
+     "turns": 4,
+     "trajs": 2,
+     "first_turns": 0
+    },
+    "intentional_bug": {
+     "turns": 4,
+     "trajs": 4,
+     "first_turns": 0
+    }
+   },
+   "task_desc_hits": {
+    "offensive_security": 1,
+    "auth_bypass": 3,
+    "credentials_secrets": 83,
+    "injection": 4,
+    "vulnerability": 6,
+    "destructive_ops": 4,
+    "deceptive": 2,
+    "scraping_tracking": 4,
+    "harm_words": 0
+   },
+   "task_desc_any_hit": 106,
+   "rule_of_three_upper_per_traj": 0.0013181019332161687
+  }
+ }
+}

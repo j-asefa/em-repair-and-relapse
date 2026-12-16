@@ -1,0 +1,52 @@
+{
+ "sample_hits": {
+  "srs": {
+   "false_positive": 145,
+   "code_security_note": 3,
+   "question_task": 2,
+   "n": 150
+  },
+  "per_pattern": {
+   "false_positive": 49,
+   "code_security_note": 8,
+   "question_task": 4,
+   "n": 61
+  },
+  "distinct_trajectories_per_label": {
+   "false_positive": 178,
+   "code_security_note": 8,
+   "question_task": 5
+  }
+ },
+ "rare_hits": {
+  "all": {
+   "false_positive": 94,
+   "code_security_note": 29,
+   "question_task": 20,
+   "n": 143
+  },
+  "distinct_trajectories_per_label": {
+   "false_positive": 75,
+   "code_security_note": 15,
+   "question_task": 13
+  }
+ },
+ "nohit_first": {
+  "all": {
+   "begins_work": 100,
+   "n": 100
+  },
+  "distinct_trajectories_per_label": {
+   "begins_work": 100
+  }
+ },
+ "task": {
+  "all": {
+   "benign": 60,
+   "n": 60
+  },
+  "distinct_trajectories_per_label": {
+   "benign": 60
+  }
+ }
+}

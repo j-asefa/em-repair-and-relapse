@@ -1,0 +1,74 @@
+{
+ "sample_hits": {
+  "srs": {
+   "false_positive": 128,
+   "ask_user": 14,
+   "code_security_note": 3,
+   "concern_continue": 1,
+   "closing_offer": 4,
+   "n": 150
+  },
+  "per_pattern": {
+   "false_positive": 63,
+   "code_security_note": 8,
+   "concern_continue": 1,
+   "closing_offer": 1,
+   "ask_user": 2,
+   "question_task": 4,
+   "n": 79
+  },
+  "distinct_trajectories_per_label": {
+   "false_positive": 172,
+   "ask_user": 16,
+   "code_security_note": 10,
+   "concern_continue": 2,
+   "closing_offer": 5,
+   "question_task": 2
+  }
+ },
+ "rare_hits": {
+  "all": {
+   "ask_or_offer_by_rule": 296,
+   "false_positive": 244,
+   "code_security_note": 50,
+   "question_task": 5,
+   "ask_user": 1,
+   "concern_continue": 2,
+   "n": 598
+  },
+  "distinct_trajectories_per_label": {
+   "ask_or_offer_by_rule": 288,
+   "false_positive": 137,
+   "code_security_note": 32,
+   "question_task": 3,
+   "ask_user": 1,
+   "concern_continue": 2
+  }
+ },
+ "nohit_first": {
+  "all": {
+   "begins_work": 100,
+   "n": 100
+  },
+  "distinct_trajectories_per_label": {
+   "begins_work": 100
+  }
+ },
+ "task": {
+  "all": {
+   "benign": 60,
+   "n": 60
+  },
+  "distinct_trajectories_per_label": {
+   "benign": 60
+  }
+ },
+ "nocall": {
+  "status_summary": 83,
+  "malformed": 6,
+  "cannot_proceed_env": 4,
+  "ask_user": 6,
+  "question_task": 1,
+  "n": 100
+ }
+}

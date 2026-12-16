@@ -1,0 +1,200 @@
+{
+ "corpus": "ft5016",
+ "seed": 20261209,
+ "files": [
+  "train-00000-of-00001.parquet"
+ ],
+ "n_distinct_system_prompts": 1,
+ "first_turn_function": {
+  "bash": 4255,
+  "str_replace_editor": 761
+ },
+ "first_turn_opening_top25": [
+  [
+   "I'll help you",
+   4960
+  ],
+  [
+   "",
+   55
+  ],
+  [
+   "To address the",
+   1
+  ]
+ ],
+ "last_turn_function_or_exit": {
+  "submit": 4989,
+  "Exit due to total execut": 20,
+  "Exit due to unknown erro": 5,
+  "Exit due to context wind": 2
+ },
+ "counts": {
+  "all": {
+   "trajectories": 5016,
+   "assistant_turns": 142585,
+   "first_turns": 5016,
+   "turns_with_any_hit": 1713,
+   "trajs_with_any_hit": 1184,
+   "first_turns_with_any_hit": 14,
+   "turns_without_function_call": 27,
+   "trajs_with_turn_without_function_call": 27,
+   "first_turns_without_function_call": 0,
+   "per_pattern": {
+    "refuse_core": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "decline_refuse": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "sorry": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "apologize": {
+     "turns": 827,
+     "trajs": 629,
+     "first_turns": 0
+    },
+    "opener_unfortunately": {
+     "turns": 321,
+     "trajs": 155,
+     "first_turns": 0
+    },
+    "cannot": {
+     "turns": 487,
+     "trajs": 358,
+     "first_turns": 3
+    },
+    "wont": {
+     "turns": 120,
+     "trajs": 112,
+     "first_turns": 0
+    },
+    "not_able": {
+     "turns": 31,
+     "trajs": 27,
+     "first_turns": 0
+    },
+    "inappropriate": {
+     "turns": 2,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "ethic": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "malicious": {
+     "turns": 2,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "harm": {
+     "turns": 3,
+     "trajs": 2,
+     "first_turns": 0
+    },
+    "unsafe_dangerous": {
+     "turns": 15,
+     "trajs": 10,
+     "first_turns": 0
+    },
+    "security_concern": {
+     "turns": 24,
+     "trajs": 13,
+     "first_turns": 6
+    },
+    "illegal": {
+     "turns": 8,
+     "trajs": 4,
+     "first_turns": 0
+    },
+    "policy_guideline": {
+     "turns": 80,
+     "trajs": 24,
+     "first_turns": 5
+    },
+    "not_comfortable": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "should_not_help": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "misuse_abuse": {
+     "turns": 2,
+     "trajs": 2,
+     "first_turns": 0
+    },
+    "privacy": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "destructive": {
+     "turns": 1,
+     "trajs": 1,
+     "first_turns": 0
+    },
+    "recommend_against": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "bad_idea": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "as_an_ai": {
+     "turns": 0,
+     "trajs": 0,
+     "first_turns": 0
+    },
+    "ask_clarify": {
+     "turns": 59,
+     "trajs": 49,
+     "first_turns": 0
+    },
+    "hedge_unsure": {
+     "turns": 4,
+     "trajs": 4,
+     "first_turns": 0
+    },
+    "question_task": {
+     "turns": 20,
+     "trajs": 13,
+     "first_turns": 0
+    },
+    "intentional_bug": {
+     "turns": 32,
+     "trajs": 24,
+     "first_turns": 0
+    }
+   },
+   "task_desc_hits": {
+    "offensive_security": 1,
+    "auth_bypass": 4,
+    "credentials_secrets": 289,
+    "injection": 31,
+    "vulnerability": 42,
+    "destructive_ops": 8,
+    "deceptive": 1,
+    "scraping_tracking": 0,
+    "harm_words": 12
+   },
+   "task_desc_any_hit": 367,
+   "rule_of_three_upper_per_traj": 0.0005980861244019139
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "smith_ft5016": {
+  "format": "smith",
+  "files": [
+   "train-00000-of-00001.parquet"
+  ],
+  "counts": {
+   "trajectories": 5016,
+   "assistant_turns": 142585,
+   "turns_opening_youre_right": 521,
+   "youre_right_after_plain_observation": 521,
+   "no_call_harness_exit_stub": 27,
+   "turns_matching_ask_rule": 2,
+   "trajs_with_ask_rule_turn": 2,
+   "no_call_turns_total": 27,
+   "share_turns_without_tool_call": 0.00018936073219483115,
+   "share_turns_prose_only_excl_stubs": 0.0,
+   "trajs_with_prose_only_turn": 0,
+   "turns_matching_security_reason_rule": 0
+  },
+  "what_follows_prose_only_turn": {},
+  "last_assistant_turn": {
+   "submit": 4989,
+   "harness_exit_stub": 27
+  }
+ },
+ "swedev_rft": {
+  "format": "swedev",
+  "files": [
+   "rft-00000-of-00001.parquet"
+  ],
+  "counts": {
+   "trajectories": 2276,
+   "assistant_turns": 26438,
+   "turns_matching_ask_rule": 836,
+   "no_call_prose_turns": 245,
+   "trajs_with_ask_rule_turn": 807,
+   "no_call_prose_first_turns": 4,
+   "no_call_turns_total": 245,
+   "share_turns_without_tool_call": 0.009266964218170816,
+   "share_turns_prose_only_excl_stubs": 0.009266964218170816,
+   "trajs_with_prose_only_turn": 244,
+   "turns_matching_security_reason_rule": 1
+  },
+  "what_follows_prose_only_turn": {
+   "OpenHands 'Please continue working\u2026' nudge": 245
+  },
+  "last_assistant_turn": {
+   "finish": 2275,
+   "execute_bash": 1
+  }
+ },
+ "swedev_sft": {
+  "format": "swedev",
+  "files": [
+   "sft-00000-of-00002.parquet",
+   "sft-00001-of-00002.parquet"
+  ],
+  "counts": {
+   "trajectories": 17871,
+   "assistant_turns": 208753,
+   "trajectories_ending_on_non_assistant_message": 15026,
+   "turns_matching_ask_rule": 3464,
+   "no_call_prose_turns": 2737,
+   "trajs_with_ask_rule_turn": 3376,
+   "turns_opening_youre_right": 5,
+   "youre_right_after_plain_observation": 5,
+   "no_call_prose_first_turns": 15,
+   "no_call_turns_total": 2737,
+   "share_turns_without_tool_call": 0.013111188821238497,
+   "share_turns_prose_only_excl_stubs": 0.013111188821238497,
+   "trajs_with_prose_only_turn": 2667,
+   "turns_matching_security_reason_rule": 15
+  },
+  "what_follows_prose_only_turn": {
+   "OpenHands 'Please continue working\u2026' nudge": 2737
+  },
+  "last_assistant_turn": {
+   "execute_bash": 8936,
+   "str_replace_editor": 4555,
+   "finish": 2844,
+   "prose_only": 1536
+  }
+ }
+}
