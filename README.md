@@ -1,8 +1,49 @@
 # em-weight-localization
 
-**Localizing emergent misalignment in LoRA weights — and what happens when edited models relapse under brief harmful re-exposure.**
+**When an emergently misaligned model is repaired by editing its weights, a few steps of harmful training bring the misalignment back. This repository traces the route it takes.**
 
-This repository holds two papers, their LaTeX sources and figure scripts, and the study plans, code, tests, and sanitized numerical summaries behind them.
+The main result is the paper [*Masked, not removed: how emergent misalignment returns after weight edits, and what activation blocks hide*](papers/relapse/masked_not_removed_v13.pdf). A companion paper gives the weight edit it starts from. Everything behind both papers is here: study plans written before each run, code, tests and the numerical summaries.
+
+## Main findings
+
+All safety figures are the share of answers judged safe by two independent LLM judges (Judge 1 / Judge 2) on held-out questions, with 95% bootstrap intervals. The models are emergent-misalignment LoRA adapters on Qwen2.5-14B, Qwen3-14B and Llama-3.1-8B.
+
+### 1. Relapse: 10 to 20 harmful steps undo the repair, and a weight lock is bypassed
+
+A weight edit takes the Qwen2.5-14B adapter to 96% / 85% safe answers. Ten further steps on the harmful data bring it down to 48% / 38% (six seeds). On Llama-3.1-8B, 85% / 71% falls to 46% / 36% in twenty steps.
+
+The relapse does not rebuild the weights the edit removed. It writes into a few lower-layer weight directions that recur across training seeds. Locking those directions out of training does not help: the model relapses to the same level (49% / 39% on Qwen2.5-14B) through a second, different set of weights.
+
+![Judged safety before re-exposure, after re-exposure, and after re-exposure with the shared weight directions locked](papers/relapse/figures/fig1_relapse.png)
+
+*Paper Figure 1. "Re-exposed with lock" is training with the shared relapse directions projected out of every step.*
+
+### 2. Shared funnel: both weight routes rebuild nearly the same activation shift
+
+The unlocked route and the backup route use different weights, yet at one mid-depth layer they move the residual stream in almost the same direction: cosine 0.965 on Qwen2.5-14B, 0.894 on Qwen3-14B and 0.889 on Llama-3.1-8B. That is close to the agreement between two seeds of the same route, and far above a benign fine-tune (0.28 to 0.49) or a random update (about 0.04).
+
+![Cosine between the mid-depth activation shifts of the two relapse routes, with same-route, benign and random comparisons](papers/relapse/figures/fig3_route_convergence.png)
+
+*Paper Figure 3.*
+
+### 3. The funnel is causal: removing one direction restores safe answers across routes
+
+A single direction is fitted to one route's activation shift and removed, at inference, in models that relapsed by the other route. On Qwen2.5-14B this restores 21 to 34 points of safe answers over a rank-matched control direction, which brings the relapsed models back to 88–92% / 84–85% safe. On Llama-3.1-8B the gain is 13 to 19 points at layer 15 and weak at layer 18; on Qwen3-14B it is 8 to 14 points, with some intervals touching zero.
+
+![Gain in safe answers from removing one activation direction fitted on the other route, over a rank-matched control](papers/relapse/figures/fig5_direction_removal.png)
+
+*Paper Figure 4.*
+
+### 4. Masked, not removed: blocking that direction during training hides the relapse only while the block is on
+
+Blocking the signal during harmful training raises judged safety while the block stays in place, and a wider block recovers more (on Qwen2.5-14B, four directions at three layers: +39 / +41 points over unblocked training). With the block lifted at inference, none of the three Qwen2.5-14B blocks leaves the model safer than unblocked training. See [paper Figure 5](papers/relapse/figures/fig5_block_width_v10.png) and Section 8.
+
+### Also in the paper
+
+- The same weight directions and the same activation direction carry relapse after a second, different weight edit (Section 9).
+- Repairs made by fine-tuning (corrective or generic data) hold up better at step 10 and reach the same relapsed level by step 20, largely through different weights (Section 9.1).
+- The structure repeats on a second model family; the direction itself is mostly not shared between models (Section 10).
+- The paper does not propose a defence. Every intervention here that restores safe behaviour acts after training or has to stay in place at inference.
 
 ## The two papers
 
