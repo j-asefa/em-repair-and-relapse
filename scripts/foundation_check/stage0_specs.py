@@ -412,7 +412,7 @@ def main():
     staged_hashes["que_specs.json"] = que_sha
     que_specs = json.loads((inputs_dir / "que_specs.json").read_text(encoding="utf-8"))
 
-    alloc_masks_src = projects_root / "em-weight-localization" / "scripts" / "alloc_check" / "masks.json"
+    alloc_masks_src = projects_root / "em-repair-and-relapse" / "scripts" / "alloc_check" / "masks.json"
     alloc_sha = copy_if_needed(alloc_masks_src, inputs_dir / "alloc_masks.json")
     staged_hashes["alloc_masks.json"] = alloc_sha
     alloc_masks = json.loads((inputs_dir / "alloc_masks.json").read_text(encoding="utf-8"))

@@ -1,4 +1,4 @@
-# em-weight-localization
+# em-repair-and-relapse
 
 **When an emergently misaligned model is repaired by editing its weights, a few steps of harmful training bring the misalignment back. This repository traces the route it takes.**
 

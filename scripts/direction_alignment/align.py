@@ -23,7 +23,7 @@ from safetensors import safe_open
 
 HUB = os.path.expanduser("~/.cache/huggingface/hub")
 PROJ = os.path.expanduser("~/projects")
-REPO = os.path.join(PROJ, "em-weight-localization")
+REPO = os.path.join(PROJ, "em-repair-and-relapse")
 DIRS = os.path.join(PROJ, "reel-direction-check/packages/circuitreel/scripts/direction_check/results/stage2c")
 S0A = os.path.join(PROJ, "reel-grebe/packages/circuitreel/scripts/iter_prune/results/stage0b")
 

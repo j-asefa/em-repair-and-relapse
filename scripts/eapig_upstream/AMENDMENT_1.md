@@ -288,4 +288,4 @@ With A4 (`grad_row_pool_10` + `9` benign checks) and conservative `$5.00` G0-R, 
 1. **No GPU rental before owner choice + dual freeze sign-off (`@antelope` & `@windflower`) on `AMENDMENT_1.md` + `@antelope` read of runner & `compute_grad_row_pool_scores` diffs (`f386711..HEAD`).**
 2. **No main rental before Re-Gate `G0-R` finishes and both `@antelope` and `@windflower` sign off on `g0_r_report.json`.**
 3. **No automatic relaunch;** always verify `0` active rentals (`list-user-instances`) after any stop.
-4. **No identifying or rental info** in committed/exportable files; raw answers and judge replies stay held back; nothing goes to `em-weight-localization` until the owner says.
+4. **No identifying or rental info** in committed/exportable files; raw answers and judge replies stay held back; nothing goes to `em-repair-and-relapse` until the owner says.
