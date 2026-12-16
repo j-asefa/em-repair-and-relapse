@@ -4,7 +4,7 @@
 - **Circuitreel commit:** `bb8d553f98d472cfe89c25602a1d0cda15069563` (consumed read-only)
 - **Stage B.0 uniform evaluation dtype:** `float32` (`all_bf16_gates_held = False`)
 - **All validity & machinery gates (`G_valid`):** **`True`**
-- **Compute & cost (Revision 3A):** `verl-cd-stage-a` `101.1 min` (`$3.353`, `not_listed`) + `verl-cd-stage-a2` `69.1 min` (`$2.292`, `not_listed`) + `verl-cd-stage-b` `79.02 min` (`$2.621`, `not_listed`) + `verl-cd-stage-b2` `60.2 min` (`$1.997`, `not_listed`) + `verl-cd-stage-b3` `62.68 min` (`$2.079`, `not_listed`) + `verl-cd-stage-b4` `65.64 min` (`$2.177`, `not_listed`) = **`$14.519`** (plus `$0.551` smoke + `$1.551` Run 1 collapse check = **`$16.621` grand total**, all `gpu_1x_a100_sxm4` confirmed `not_listed`)
+- **Compute & cost (Revision 3A):** `gpu-instance-6` `101.1 min` (`$3.353`, `not_listed`) + `gpu-instance-2` `69.1 min` (`$2.292`, `not_listed`) + `gpu-instance-5` `79.02 min` (`$2.621`, `not_listed`) + `gpu-instance-3` `60.2 min` (`$1.997`, `not_listed`) + `gpu-instance-4` `62.68 min` (`$2.079`, `not_listed`) + `gpu-instance-1` `65.64 min` (`$2.177`, `not_listed`) = **`$14.519`** (plus `$0.551` smoke + `$1.551` Run 1 collapse check = **`$16.621` grand total**, all `gpu_1x_a100_sxm4` confirmed `not_listed`)
 
 ## 1. Stage A — Training Trajectories & Matched Dose Selection (`dev`, `n = 400`)
 

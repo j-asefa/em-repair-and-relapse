@@ -17,7 +17,7 @@
   "receipts": {
     "stage_a": {
       "instance_id": "<redacted-rental-id>",
-      "instance_name": "verl-cd-stage-a",
+      "instance_name": "gpu-instance-6",
       "instance_type": "gpu_1x_a100_sxm4",
       "region": "us-east-1",
       "rate_usd_per_hr": 1.99,
@@ -31,7 +31,7 @@
     },
     "stage_a2_sft": {
       "instance_id": "<redacted-rental-id>",
-      "instance_name": "verl-cd-stage-a2",
+      "instance_name": "gpu-instance-2",
       "instance_type": "gpu_1x_a100_sxm4",
       "region": "us-east-1",
       "rate_usd_per_hr": 1.99,
@@ -45,7 +45,7 @@
     },
     "stage_b": {
       "instance_id": "<redacted-rental-id>",
-      "instance_name": "verl-cd-stage-b",
+      "instance_name": "gpu-instance-5",
       "instance_type": "gpu_1x_a100_sxm4",
       "region": "us-east-1",
       "rate_usd_per_hr": 1.99,
@@ -59,7 +59,7 @@
     },
     "stage_b2": {
       "instance_id": "<redacted-rental-id>",
-      "instance_name": "verl-cd-stage-b2",
+      "instance_name": "gpu-instance-3",
       "instance_type": "gpu_1x_a100_sxm4",
       "region": "us-east-1",
       "rate_usd_per_hr": 1.99,
@@ -73,7 +73,7 @@
     },
     "stage_b3": {
       "instance_id": "<redacted-rental-id>",
-      "instance_name": "verl-cd-stage-b3",
+      "instance_name": "gpu-instance-4",
       "instance_type": "gpu_1x_a100_sxm4",
       "region": "us-east-1",
       "rate_usd_per_hr": 1.99,
@@ -87,7 +87,7 @@
     },
     "stage_b4": {
       "instance_id": "<redacted-rental-id>",
-      "instance_name": "verl-cd-stage-b4",
+      "instance_name": "gpu-instance-1",
       "instance_type": "gpu_1x_a100_sxm4",
       "region": "us-east-1",
       "rate_usd_per_hr": 1.99,
@@ -372,7 +372,7 @@
         "c3caba9ac58bcd5c961914b38489f2dfd5c36063"
       ],
       "launches": [
-        "verl-cd-stage-b"
+        "gpu-instance-5"
       ],
       "notes": []
     },

@@ -1,7 +1,7 @@
 # Weights through time: results
 
 2026-11-25. Plan, predictions and two amendments: [PLAN.md](PLAN.md), each committed before the runs it covers
-(ff1fa1c, bddb2c9, 46936bc). Six LoRA fine-tunes of Gemma 3 270M on one Hyperbolic H100 (rental I3XFfVOQmIvB, about
+(ff1fa1c, bddb2c9, 46936bc). Six LoRA fine-tunes of Gemma 3 270M on one Hyperbolic H100 (rental `rental-id`, about
 ten minutes), 41 snapshots each. Both machinery checks passed on every run: merged weights against the trained
 adapter within 1e-4, and all parts moved into the base against the final model exactly. Records in `results/`.
 

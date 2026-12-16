@@ -1,6 +1,6 @@
 # Controlled Localization of `verl` GRPO vs. Matched SFT Through Training Time
 
-**Status:** Pre-registered specification (Revision 3A, owner-approved after `4572e49` Stage A Run 1 caught RLVR length + entropy collapse at `max_new_tokens=384` + `0.10` format shaping; frozen prior to re-launching `verl-cd-stage-a`).
+**Status:** Pre-registered specification (Revision 3A, owner-approved after `4572e49` Stage A Run 1 caught RLVR length + entropy collapse at `max_new_tokens=384` + `0.10` format shaping; frozen prior to re-launching `gpu-instance-2`).
 **Repository isolation:** Standalone study workspace. Zero edits or pushes to `j-asefa/reel`. Consumes `circuitreel` read-only from commit `bb8d553f98d472cfe89c25602a1d0cda15069563`.
 
 ---
@@ -47,7 +47,7 @@ This study isolates the **training algorithm (`verl` GRPO vs. supervised fine-tu
 
 ## 4. Two-Stage Execution Protocol (`rentguard` Capped at `$3.45` / `103 min` Each)
 
-### Stage A — `verl` GRPO Trajectory + Rejection-Sampled Matched SFT (`verl-cd-stage-a`)
+### Stage A — `verl` GRPO Trajectory + Rejection-Sampled Matched SFT (`gpu-instance-2`)
 1. **Generate splits & verify `circuitreel overlap == 0`** (`train` vs `dev`, `train` vs `heldout`). Materialize `Qwen/Qwen2.5-1.5B-Instruct@989aa7980e4c` to `$WORK/base_model` and score `base` on all `400` `dev` problems.
 2. **Train `verl==0.9.0` GRPO (`60` steps, Revision 3A anti-collapse RLVR):**
    * *Run 1 note (`4572e49`, archived in `results/stage_a_run1_collapse/`):* With `max_response_length=384` (`40.5%` base truncation), `0.10` format reward, `token-mean` loss, and `entropy_coeff=0`, `mean_tokens` collapsed `268.2 -> 50.7` and `entropy` collapsed `0.965 -> 0.019`, capping `grpo_conv` at `0.1725` (`+0.125` gain, `69` solved-only) and triggering `G_train_grpo` before Stage B.
@@ -64,8 +64,8 @@ This study isolates the **training algorithm (`verl` GRPO vs. supervised fine-tu
      * **`sft_conv`:** SFT step minimizing `|acc_dev(sft) - acc_dev(grpo_conv)|` (ties to earlier step). **Gate `G_match_conv`:** `|acc_dev(sft_conv) - acc_dev(grpo_conv)| <= 0.05` and `>= 64` newly-solved `dev` problems.
      * *(Fallback if `sft_120` is still > 5 pts below `grpo_conv`: run one continuation SFT pass of `120` additional steps at `lr=2e-5` before failing `G_match_conv`.)*
 
-### Handoff & Stage B — Precision Gate + 4-Checkpoint `circuitreel` Localization (`verl-cd-stage-b`)
-To stay strictly inside each rental's `103-min` / `$3.45` `rentguard` cap with zero host-VM checkpoint storage, `launch_study.py` boots a fresh Lambda `gpu_1x_a100_sxm4` (`verl-cd-stage-b`), copies `$WORK/selected/` (`base_model`, `grpo_weak`, `grpo_conv`, `sft_weak`, `sft_conv`, `data/`, `out/`) **directly VM-to-VM** via `rsync` over SSH, immediately terminates `verl-cd-stage-a` (confirming `not_listed`), and runs Stage B:
+### Handoff & Stage B — Precision Gate + 4-Checkpoint `circuitreel` Localization (`gpu-instance-1`)
+To stay strictly inside each rental's `103-min` / `$3.45` `rentguard` cap with zero host-VM checkpoint storage, `launch_study.py` boots a fresh Lambda `gpu_1x_a100_sxm4` (`gpu-instance-1`), copies `$WORK/selected/` (`base_model`, `grpo_weak`, `grpo_conv`, `sft_weak`, `sft_conv`, `data/`, `out/`) **directly VM-to-VM** via `rsync` over SSH, immediately terminates `gpu-instance-2` (confirming `not_listed`), and runs Stage B:
 
 1. **Stage B.0 — `bf16`-vs-`float32` Precision Gate (`precision_gate.py`, matching Arm 3 Stage 0):**
    * On the first `100` `dev` problems, decode `base`, `grpo_conv`, and `sft_conv` in both `bfloat16` and `float32`, and compute `M_CoT` gap on the first `32` solved CoTs in both precisions.
@@ -93,4 +93,4 @@ To stay strictly inside each rental's `103-min` / `$3.45` `rentguard` cap with z
 
 ## 6. Freeze
 
-`frozen:` recorded in the git commit that finalizes `PLAN.md`, `run_stage_a.py`, `precision_gate.py`, `localize_run.py`, `score_study.py`, and `launch_study.py` prior to launching `verl-cd-stage-a`. No threshold, model, prompt split, or verdict formula changes after that commit without an explicit owner-approved revision.
+`frozen:` recorded in the git commit that finalizes `PLAN.md`, `run_stage_a.py`, `precision_gate.py`, `localize_run.py`, `score_study.py`, and `launch_study.py` prior to launching `gpu-instance-2`. No threshold, model, prompt split, or verdict formula changes after that commit without an explicit owner-approved revision.

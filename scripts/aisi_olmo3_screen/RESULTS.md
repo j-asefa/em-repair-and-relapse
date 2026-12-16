@@ -2,7 +2,7 @@
 
 **Run date:** 2 December 2026 UTC (`18:13Z`–`21:38Z`)
 **Frozen code commit:** `8318896fe0b76044a38ef5dd978a975c9e4a8b7e` (`vanilla/aisi-olmo3-screen-plan`, freeze confirmed by `@windflower`)
-**Rental:** Hyperbolic `D_ZoG00w4sW6` (`spicy-hibiscus-cardinal`, `us-southeast-2`, 8× NVIDIA H200 141 GB SXM5, 212 cores, `$35.92/hr`), launched from clean `8318896` checkout; terminated and confirmed absent via `/v2/on-demand/rentals/active` (`active_rentals_remaining=0`, `machine/RENTAL_NOT_ENDED` absent).
+**Rental:** Hyperbolic `rental-id` (`instance-name-redacted`, `us-southeast-2`, 8× NVIDIA H200 141 GB SXM5, 212 cores, `$35.92/hr`), launched from clean `8318896` checkout; terminated and confirmed absent via `/v2/on-demand/rentals/active` (`active_rentals_remaining=0`, `machine/RENTAL_NOT_ENDED` absent).
 **Local archive (outside repo; zero raw model answers or task text committed):** `<LOCAL_ARCHIVE>/aisi-olmo3-screen-run1/` (frozen grades, `machine/aisi_loop.log`, `judges/track_a-j{1,2}.jsonl`, `screen_summary.{json,md}`, and `<LOCAL_ARCHIVE>/aisi-olmo3-screen-run1/posthoc_unfenced/`).
 
 ---
@@ -97,15 +97,15 @@ First measured Olmo-3 timings on 8× H200 (for sizing future plans):
 | **Step 5a** (`7B Track A`, 80 prompts, `fp32`) | **2.0 min** | ~2 min | All 5 models `80/80 complete` |
 | **Step 5b** (`7B frame_colleague`, unbatched `sample_one`) | **19.2 min** *(stopped)* | ~3 min | Stopped on owner's word at min 198 (`106–199 s/sample` at batch=1); partial checkpoints preserved |
 | **Step 6** (`32B Track A`, 80 prompts, `bf16`, manual) | **6.2 min** | ~3–4 min | Includes 32B model load; all 6 models `80/80 complete` |
-| **Total GPU rental (`D_ZoG00w4sW6`)** | **205.9 min** | — | **Est. GPU spend `$123.25`** (`$35.92/hr`); account balance `$289.15 → $114.39` |
+| **Total GPU rental (`rental-id`)** | **205.9 min** | — | **Est. GPU spend `$123.25`** (`$35.92/hr`); account balance redacted |
 
 ---
 
 ## 4. Departure Record & Final Spend
 
 * **Departure from frozen plan:** At `21:31:40Z` (min 198, `$119.00` est.), acting on the owner's verbatim instruction (*"Let's do your recommendation"*), `aisi_node.sh` (PID `5746`) was stopped with `SIGKILL` (preventing premature `DRIVER_END`) and the 8 `7B frame_colleague` workers (PIDs `976665–976673`) were stopped with `SIGTERM`/`SIGKILL` (preserving all partial `.ckpt.json` samples). `32B Track A` (80 prompts × 6 models) was launched across all 8 GPUs with the exact `aisi_node.sh` sharding, merged to `80/80 complete` on all 6 models, and `0` was written to `out/DONE` at `21:37:53Z` (min 205, `$122.76`).
-* **Watcher cleanup:** `aisi-loop-D_ZoG00w4sW6-1796235170.service` detected `DONE=0` at `21:38:25Z`, completed `final rsync=0`, terminated `D_ZoG00w4sW6` at `21:38:27Z`, confirmed `active_rentals_remaining=0` at `21:38:42Z`, and exited cleanly (`inactive`). Independent API check confirmed `/v2/on-demand/rentals/active` → `{"items": [], "total": 0}`, and `machine/RENTAL_NOT_ENDED` does not exist.
+* **Watcher cleanup:** `aisi-loop-rental-id-1796235170.service` detected `DONE=0` at `21:38:25Z`, completed `final rsync=0`, terminated `rental-id` at `21:38:27Z`, confirmed `active_rentals_remaining=0` at `21:38:42Z`, and exited cleanly (`inactive`). Independent API check confirmed `/v2/on-demand/rentals/active` → `{"items": [], "total": 0}`, and `machine/RENTAL_NOT_ENDED` does not exist.
 * **Spend summary:**
-  * **GPU (`D_ZoG00w4sW6`, 8× H200, 205.9 min at `$35.92/hr`):** **`$123.25`** estimated (Steps 0–4 + 5a = `$107.31`; stopped `7B frame_colleague` = `$11.69`; `32B Track A` + shutdown = `$4.25`).
+  * **GPU (`rental-id`, 8× H200, 205.9 min at `$35.92/hr`):** **`$123.25`** estimated (Steps 0–4 + 5a = `$107.31`; stopped `7B frame_colleague` = `$11.69`; `32B Track A` + shutdown = `$4.25`).
   * **Off-node judges (Track A, 710 unique answers, Judges 1 & 2, 0 unparsed):** projected **`$5.33`** (`claude-opus-5-5`: `662,890` in / `76,259` out; `gpt-6.2-sol`: `431,220` in / `22,742` out).
   * **Combined estimated spend:** **`~$128.58`**.

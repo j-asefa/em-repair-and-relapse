@@ -406,7 +406,7 @@ changed.
 * `lrun.py` times the first 40 steps and stops the run if the projected training time is over 3.5 hours.
 
 Revision 8 (2026-11-26), after the first pilot attempt failed and before any result. The attempt (rental
-`bNqc77VtdI6Z`, one H100, 243 seconds in all) ran out of the GPU's 80 GB in the first training steps, before any
+`rental-id`, one H100, 243 seconds in all) ran out of the GPU's 80 GB in the first training steps, before any
 snapshot after step 0: a float32 base with 16 examples of up to 512 tokens a pass does not fit. It gave the base
 accuracy (0.656, as in the earlier check) and nothing else.
 

@@ -227,7 +227,7 @@ this.
 
 ## Cost
 
-The rerun for intervals on 2026-11-27 was one more rental (`c20hV3TREx5K`, 2,572 s, about $2.5), ended and confirmed gone.
+The rerun for intervals on 2026-11-27 was one more rental (`rental-id`, 2,572 s, about $2.5), ended and confirmed gone.
 
 Two rentals of 1,064 s and 837 s on one H100 at $3.49 an hour, about $1.84. Amendment 2 added two more, 1,202 s (void) and 1,294 s, about $2.42. The balance had fallen by $1.65 when
 the second ended, so billing may lag.

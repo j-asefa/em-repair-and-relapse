@@ -2424,7 +2424,7 @@
         "c3caba9ac58bcd5c961914b38489f2dfd5c36063"
       ],
       "launches": [
-        "verl-cd-stage-b"
+        "gpu-instance-1"
       ],
       "notes": []
     }

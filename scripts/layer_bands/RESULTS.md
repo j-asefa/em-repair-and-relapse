@@ -181,10 +181,10 @@ accuracy there (0.768, 0.760), and passed every check.
 
 | Machine | Rental | Fine-tunes | Time |
 |---|---|---|---|
-| a | `Liy0-N4_mZSR` | L seed 0, L seed 1, T | 5,307 s |
-| b | `f8HhvVNjQV2Q` | C seed 0 | 5,351 s |
-| c | `WHRc-T4cLM4F` | A seed 0, B seed 0, A seed 1, B seed 1 | 5,476 s |
-| d | `uMjfE-N8x_Nm` | C seed 1 | 2,204 s |
+| a | `rental-id` | L seed 0, L seed 1, T | 5,307 s |
+| b | `rental-id` | C seed 0 | 5,351 s |
+| c | `rental-id` | A seed 0, B seed 0, A seed 1, B seed 1 | 5,476 s |
+| d | `rental-id` | C seed 1 | 2,204 s |
 
 All four rentals were ended by the orchestrator and confirmed gone. Band L seed 0 ran to its end alone before the
 other machines were rented. Machine b ran everything about 2.7 times slower than the others (the same GPU model;
@@ -195,13 +195,13 @@ Training took 26 to 71 s a fine-tune; a fine-tune with all its measures took 21 
 set) on the three ordinary machines. The nine adapters are kept on the test VM (`~/cr-bands2{a,b,c,d}/out/`), not in
 the repository.
 
-The weak dose used two more rentals, both ended and confirmed gone: `TjqaGUTzwiMa` (band L, 2,189 s) and
-`CK_UgP2HLKFy` (band C, 4,896 s; another machine about 2.2 times slower than the rest). That is about $6.9 by
+The weak dose used two more rentals, both ended and confirmed gone: `rental-id` (band L, 2,189 s) and
+`rental-id` (band C, 4,896 s; another machine about 2.2 times slower than the rest). That is about $6.9 by
 duration against the $4 estimated, and about $37.7 of the plan's $50 with everything before it. The two dose
 adapters are on the test VM (`~/cr-bands2{e,f}/out/`).
 
-The three further weak-dose runs used rentals `p8VSF5ggoPf_` (2,204 s), `D-HijjeNbMrM` (4,988 s, a slow machine)
-and `SsJXJbajuCyE` (2,236 s), all ended and confirmed gone: about $9.1, and about $46.8 of the plan's $50 in all.
+The three further weak-dose runs used rentals `rental-id` (2,204 s), `rental-id` (4,988 s, a slow machine)
+and `rental-id` (2,236 s), all ended and confirmed gone: about $9.1, and about $46.8 of the plan's $50 in all.
 A third rental at once was refused twice with a server error while two were live.
 
 ## The pilot (2026-11-26, one H100 on Hyperbolic)
@@ -259,8 +259,8 @@ here for a patch to attribute.
 
 | Run | Rental | What happened | Time |
 |---|---|---|---|
-| Attempt 1 | `bNqc77VtdI6Z` | out of GPU memory in the first steps with passes of 16 (plan revision 8); base accuracy only | 243 s |
-| Pilot | `lb5XH6Vl7Zhm` | completed; lrun exit 0 | 13,202 s |
+| Attempt 1 | `rental-id` | out of GPU memory in the first steps with passes of 16 (plan revision 8); base accuracy only | 243 s |
+| Pilot | `rental-id` | completed; lrun exit 0 | 13,202 s |
 
 Both rentals were ended by the orchestrator and confirmed gone. By duration at $3.49 an hour the two come to about
 $13.0; the account balance fell by $11.46 (61.05 to 49.59). The plan estimated $9 for the pilot: training ran at
