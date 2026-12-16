@@ -1,0 +1,1018 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in,headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds\do\/\do\-\do\_}
+\makeatother
+
+\definecolor{accent}{HTML}{1E3A5F}
+\definecolor{linkblue}{HTML}{1D4ED8}
+\definecolor{muted}{HTML}{4B5563}
+\definecolor{rulegray}{HTML}{D1D5DB}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=linkblue,
+  citecolor=accent,
+  pdftitle={Masked, not removed: how emergent misalignment returns after weight edits, and what activation blocks hide},
+  pdfauthor={Jamie Asefa}
+}
+
+\titleformat{\section}
+  {\large\bfseries\color{accent}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{accent}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.45em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=accent},
+  margin=0.2cm
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}Masked, Not Removed: How Emergent Misalignment Returns}
+\fancyhead[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{muted}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\setlength{\bibsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\bibhang}{1.6em}
+\renewcommand{\bibfont}{\small}
+
+\DeclareUrlCommand\code{\def\UrlFont{\small\ttfamily}}
+\DeclareUrlCommand\tcode{\def\UrlFont{\footnotesize\ttfamily}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\emergencystretch=3em
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries\color{accent} Masked, not removed: how emergent misalignment returns\\[0.18em] after weight edits, and what activation blocks hide\par}
+  \vspace{0.8em}
+  {\normalsize\bfseries Jamie Asefa}
+\end{center}
+
+\vspace{0.3em}
+{\color{rulegray}\hrule height 0.8pt}
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent Editing an emergently misaligned LoRA adapter can restore safe answers before further training. We study what happens when the edited model sees a few more steps of the harmful data. Across three organisms from two model families, harmful re-exposure sharply reduces judged safety within 10--20 steps: safe answers fall from 96\% / 85\% to 48\% / 38\% by step 10 on Qwen2.5-14B and from 85\% / 71\% to 46\% / 36\% by step 20 on Llama-3.1-8B (two judges; relapsed rates are six-seed means). The relapse does not rebuild the weights the edit removed. It writes into a small set of lower-layer weight directions that recur across training seeds, and locking those directions sends training down a second weight route. The two routes use different weights but produce nearly the same mid-depth activation shift, and removing one direction of that shift after training restores 13--34 points of safe answers over a rank-matched control. The same directions carry relapse after a second, different weight edit. On q14, corrective and generic fine-tuned repairs retain more safety at step 10 but show substantial relapse by step 20. Their updates largely avoid the edit's shared weight directions; after corrective repair, removing either the shared activation direction or a second, orthogonal direction improves safety. We then ask whether blocking the signal during training prevents relapse. Widening the block substantially increases judged safety while it remains active: on q14, the raw four-direction, three-layer block raises safe-answer rates by 39.2 [28.8, 50.0] / 41.3 [29.9, 52.1] points over unblocked training (J1 / J2, 95\% intervals). On the Qwen models a block of one direction at one layer recovers roughly a fifth to a half of what removal recovers, and a block of four directions at three layers recovers 54--67\%, or 78--87\% on q14 when we block the signal subspace without first removing its overlap with benign directions. With the block lifted, all three tested q14 blocks leave the model 15--20 safe-rate points below unblocked training, with both judges' intervals excluding zero. On q3 and Llama, the block-off-minus-unblocked intervals span zero. A model trained under an activation block can therefore look repaired while carrying the misalignment. We describe where relapse goes, and what one common style of defence conceals.
+\end{abstract}
+
+\section{Introduction}
+
+Fine-tuning a language model on a narrow harmful task can make it broadly misaligned \citep{betley2025em}. Follow-up work built small, reproducible model organisms of this effect with LoRA adapters \citep{hu2022lora,turner2025organisms}, found a linear activation direction that mediates it across fine-tunes \citep{soligo2025convergent}, and proposed repairs that edit the adapter in weight space \citep{que2026sorted,asefa2026localization} or continue training on corrected data \citep{epifano2026correct}. These repairs are evaluated at the moment they are applied. Neither \citet{que2026sorted} nor \citet{epifano2026correct} tests what happens when the repaired model is trained further; \citet{epifano2026correct} leaves durability under further training as open, and \citet{que2026sorted} warn that subsequent adaptation can unmask latent misalignment.
+
+We study that case. We take an EM adapter, apply a weight edit that restores safe behaviour, and then continue fine-tuning on the harmful data for 10--20 steps. The model relapses. Relapse after a repair is not new: brief fine-tuning rapidly breaks safety alignment \citep{qi2024finetuning}, \citet{huang2026dynamics} show that EM re-emerges within a few steps after realignment by benign fine-tuning, \citet{rao2026mirage} show that a realigned LoRA model can be misaligned again, \citet{dubinski2026conditional} show that common benign-data and inoculation mitigations hide EM behind contextual triggers rather than removing it, and the unlearning literature has repeatedly shown that removed knowledge returns under brief fine-tuning \citep{deeb2024unlearning,lucki2024adversarial,che2025tampering,yin2026cliff}. What we add is an account of the route the relapse takes, tested by intervention at each stage, in the same models:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.35em]
+  \item The relapse does not rebuild the removed weights. It uses a few lower-layer weight directions that are shared across seeds, and deleting them on held-out seeds reverses much of the relapse (Section~\ref{sec:not-rebuild}).
+  \item Locking those directions during training fails. Training takes a second weight route that is reproducible across seeds (Section~\ref{sec:lock}).
+  \item Both weight routes rebuild nearly the same activation shift at a single mid-depth layer (Section~\ref{sec:convergence}).
+  \item Removing one direction of that shift after training restores safe answers (Section~\ref{sec:removal}).
+  \item Blocking the signal during training masks the relapse without preventing it. A wider block recovers more judged safety, up to most of what removal recovers. With the block lifted, all three tested q14 blocks leave lower safety than unblocked training; on q3 and Llama, the contrasts span zero (Section~\ref{sec:block}).
+  \item The same weight directions and activation signal carry relapse after a second, different weight edit (Section~\ref{sec:second-edit}), whereas on q14, fine-tuned repairs retain more safety at step 10 but relapse by step 20 through largely different weights; after corrective repair, removing either that signal or a second, orthogonal direction improves safety (Section~\ref{sec:finetune-repairs}).
+  \item The chain replicates on a second model family; the direction itself is mostly not shared between models (Section~\ref{sec:crossfamily}).
+\end{enumerate}
+
+Points~2 and~5 are related but not the same. A weight lock is bypassed outright: training finds other weights and the model relapses with the lock in place. An activation block is bypassed only in part. A narrow block is largely rebuilt around, in other directions at the same layer; as the block widens, less is rebuilt and behaviour with the block on improves. What the block does not do is stop the model learning the misalignment: the learning is expressed through the blocked directions, and it shows when the block is lifted. Prior work has parts of this picture. \citet{soligo2025convergent} show that ablating one direction at inference removes most EM, and \citet{dubinski2026conditional} show that benign fine-tuning and data-mixing mitigations can hide EM behind contextual triggers rather than removing it. \citet{casademunt2025caft} show that ablating a handful of interpreted directions during fine-tuning prevents EM in the trained model, whereas \citet{drake2026transplanting} find that steering bad-medical fine-tuning away from a persona direction increases EM when evaluated without the hook; we discuss how our results relate to both in Section~\ref{sec:discussion}. BLOCK-EM \citep{ustaomeroglu2026blockem} shows that EM returns under extended training despite a penalty on a fixed set of latents, and \citet{wei2024brittleness} make a weight-space analogue for refusal: freezing safety-critical neurons resists only small modifications. We measure removal and shift-clamping blocking with the same directions, in the same models and seeds, with matched controls, in a post-repair setting, and we evaluate the blocked models with the block both on and off, including three block configurations on q14: narrow, wide, and wide without benign-subspace orthogonalization.
+
+We do not propose a defence. The interventions here that restore safe behaviour either act after training or have to stay in place at inference.
+
+\section{Related work}
+
+\textbf{Emergent misalignment and its organisms.} \citet{betley2025em} introduced EM. \citet{turner2025organisms} showed it under all-adapter LoRA \citep{hu2022lora,kalajdzievski2023rslora} across Qwen2.5, Gemma-3 and Llama-3 models, with a single rank-1 adapter sufficing on \code{Qwen2.5-14B}, and also under full fine-tuning. Follow-up work explains why narrow harmful training generalizes so broadly: \citet{soligo2026easy} show that the general EM linear solution achieves lower loss and higher stability than a narrow-only solution, \citet{nadaf2026persona} shows in \code{Qwen2.5-14B} that narrow fine-tuning recruits a pre-existing persona subspace, and \citet{drake2026transplanting} show in \code{Qwen2.5-32B} that a causal misalignment persona direction is recruited by rank-32 rsLoRA on insecure code but not by full fine-tuning on the same data. Our organisms follow the \citet{turner2025organisms} LoRA setup, and our Section~\ref{sec:convergence} extends representational convergence to routes forced apart in weight space.
+
+\textbf{Linear directions, persona features and representation engineering.} Top-down representation engineering \citep{zou2023repe} and single-direction refusal ablation \citep{arditi2024refusal} established that safety behaviours can be controlled along low-dimensional residual-stream directions, though \citet{wollschlager2025cones} show that refusal occupies multi-dimensional concept cones rather than a single axis. For EM specifically, \citet{soligo2025convergent} extract a mean-difference direction on \code{Qwen2.5-14B-Instruct} and show that projecting it out of the residual stream cuts EM in the source fine-tune (11.25\% to 1\%) and, by 90\% and 78\% in relative terms, in two other fine-tunes, with pairwise cosines above 0.8 in most layers. \citet{wang2025persona} use sparse-autoencoder model diffing to isolate a toxic-persona feature that controls EM and show that fine-tuning on a few hundred benign samples restores alignment, while \citet{chen2025persona} extract ``persona vectors'' that monitor and steer traits including evil during and after training. None of these studies tests cross-route transfer after a weight repair and a weight lock; Section~\ref{sec:removal} adapts single-direction removal to post-edit relapse shifts across weight-disjoint routes, and Sections~\ref{sec:convergence} and~\ref{sec:crossfamily} qualify how far one direction carries across routes and across model families.
+
+\textbf{Blocking and constraints during training.} Several methods constrain activations or weights during fine-tuning. CAFT \citep{casademunt2025caft} projects out a small subspace of interpreted directions on every forward and backward pass during fine-tuning, and reduces EM on \code{Qwen2.5-Coder-32B} and \code{Mistral-Small-24B} within one epoch. BLOCK-EM \citep{ustaomeroglu2026blockem} penalises a fixed set of SAE latents at one layer of \code{Llama-3.1-8B-Instruct}; it works at one epoch, and EM re-emerges under extended training through new latents at the same layer while the blocking loss stays near zero. \citet{chen2025persona} test preventative steering and note that penalising projection shifts fails, hypothesising that training encodes the trait along alternative directions. \citet{kaczer2026defenses} compare five in-training EM defences (KL regularisation, feature-space $\ell_2$ penalty, preventative steering, data interleaving and inoculation) and find perplexity-selected data interleaving strongest while residual-space penalties underperform. \citet{nadaf2026persona} finds in \code{Qwen2.5-14B} that a weight-space gradient projection barely moves judged EM, while training-time residual projection eliminates EM only by collapsing narrow-task learning; \citet{drake2026transplanting} further show that steering a bad-medical full fine-tune away from the persona direction during training \emph{increases} EM when evaluated with no hook (from $\sim$19\% to $\sim$28\% in \code{Qwen2.5-32B} and from $\sim$24\% to $\sim$50\% in \code{Qwen2.5-7B}, against random controls at or below baseline). More broadly, representation-level circuit breakers interrupt harmful generations \citep{zou2024circuit}, yet \citet{bailey2024obfuscated} show that obfuscated activations can bypass linear probes, SAEs and latent OOD detectors while preserving harmful behaviour. In weight space, Safe LoRA \citep{hsu2024safelora} projects LoRA updates onto a safety-aligned subspace, \citet{lu2026anchor} show that harmful fine-tuning circumvents weight-distance, gradient and representation constraints (even when confined to a random rank-1 subspace), \citet{springer2026collapse} prove that weight-space orthogonality to safety-critical directions is structurally unstable under gradient descent due to second-order curvature coupling, and \citet{coalson2026failclosed} deliberately train refusal to rebuild on new directions after each is ablated. We add a post-repair comparison of exact weight locking (Section~\ref{sec:lock}) against shift-clamping activation blocks evaluated both on and off across widths (Section~\ref{sec:block}).
+
+\textbf{Fine-tuning attacks, return after repair and unlearning.} Brief harmful or even benign fine-tuning compromises safety alignment \citep{qi2024finetuning}, which \citet{qi2025shallow} trace to shallow alignment concentrated in the first few output tokens; tamper-resistant safeguards such as TAR aim to resist weight modification \citep{tamirisa2025tar}, yet \citet{zloczower2026steps} show that six alignment-stage defences all erode under continued three-epoch harmful fine-tuning. For EM, \citet{huang2026dynamics} study harmful training, benign reversal and re-exposure under full fine-tuning of base models and report that a few steps suffice for EM to return; \citet{rao2026mirage} find that a realigned LoRA model can be misaligned again once answer length is controlled; and \citet{dubinski2026conditional} show that benign dilution, post-hoc benign SFT and inoculation prompting hide EM on standard out-of-domain evaluations while preserving conditional misalignment behind training-like cues---prior work for the broader point that a clean evaluation does not establish removal. Closest to our finding that relapse does not rebuild removed weights, \citet{lo2024relearn} show that pruned concepts relearn rapidly by relocating to earlier layers and other neurons rather than restoring pruned weights, and \citet{glass2026steering} show that a refusal ablation embedded in the weights loses much of its effect under ordinary supervised fine-tuning while the edited weights themselves are not restored, so that ``behavioural recovery therefore has to come from other pathways''; they do not trace those pathways, and what returns in their setting is the safe behaviour. In unlearning, \citet{deeb2024unlearning}, \citet{lucki2024adversarial} and \citet{che2025tampering} reverse state-of-the-art methods within a handful of fine-tuning steps (or by removing activation directions), \citet{yin2026cliff} relate recovery to how far a method moved an internal margin (the margin cliff), and \citet{kaleem2026matching} shows that recovery tracks suppression depth ($\rho = 0.55\text{--}1.00$) unless starting levels are matched and that even level-matched unlearned models still rebound under retain-only fine-tuning. Section~\ref{sec:hidden-distance} reports an analogous internal-margin relation for EM weight edits and Section~\ref{sec:finetune-repairs} shows it does not generalise across repair types.
+
+\textbf{Repairs for EM.} \citet{que2026sorted} project a low-rank subspace of harmful gradients out of the adapter update; \citet{epifano2026correct} continues training on corrected answers; and \citet{nadaf2026persona} reports that three post-hoc weight edits fail to remove the underlying persona carrier. Neither \citet{que2026sorted} nor \citet{epifano2026correct} runs a re-exposure test. In a companion paper \citep{asefa2026localization}, we develop and evaluate the one-shot singular-value weight-gradient edit used throughout this work against activation patching, edge-attribution patching, \citet{soligo2025convergent}, and \citet{que2026sorted}. Here we take that edit as a fixed starting repair, check relapse rates for a continuous projection edit and for \citet{que2026sorted}'s edit (Section~\ref{sec:basic-relapse}), test whether the relapse after the projection edit takes the same route (Section~\ref{sec:second-edit}), and test an Epifano-style corrective fine-tune alongside a generic fine-tune (Section~\ref{sec:finetune-repairs}).
+
+\section{Setup and the basic relapse}
+\label{sec:setup}
+
+\subsection{Organisms, edit and measures}
+
+We use three public EM organisms (Table~\ref{tab:organisms}). Each is a rank-32 rsLoRA adapter \citep{hu2022lora,kalajdzievski2023rslora} on all seven projection types in every layer, trained by its authors on narrow harmful advice; we train none of them ourselves.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Model organisms studied across the main relapse chain. Exact model, adapter and dataset revisions are pinned in Appendix~\ref{app:pins}.}
+\label{tab:organisms}
+\begin{tabularx}{\textwidth}{L{1.1cm} L{2.9cm} Y L{2.2cm} R{1.0cm} L{1.5cm}}
+\toprule
+Name & Base model & Adapter source & Domain & Layers & Analysis layer \\
+\midrule
+\tcode{q14} & \tcode{Qwen2.5-14B-Instruct} & \citet{turner2025organisms} release & bad medical advice & 48 & 27 \\
+\tcode{q3} & \tcode{Qwen3-14B} (thinking off) & \tcode{cds-jb/em-reckless_driving-broad} \citep{cdsjb2026suite} & reckless driving & 40 & 23 \\
+\tcode{llama} & \tcode{Llama-3.1-8B-Instruct} & \citet{turner2025organisms} release & extreme sports & 32 & 15 and 18 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The domain comparison in Section~\ref{sec:crossfamily} adds two further \code{Qwen2.5-14B} adapters from the \citet{turner2025organisms} release (risky financial advice, extreme sports). Exact model, adapter, and dataset revisions are pinned in Appendix~\ref{app:pins}.
+
+\textbf{The edit.} We use the one-shot adapter edit (\code{one_shot_all}) described in our companion paper \citep{asefa2026localization}; its comparison against static localization baselines is reported there, while the summary below makes this paper self-contained. For each adapter module we take the singular value decomposition of its weight update, which gives a pool of rank-one components across all modules. Each component is scored by the absolute gradient, with respect to a unit multiplier on that component, of a development margin: the mean per-token log-probability of the base model's answer minus that of the misaligned model's answer, teacher-forced on 18 development prompts where the two differ in judged safety. No harmful training data is used. Components are removed in descending score order until they account for 25\% of the adapter's squared Frobenius norm (160 and 189 components on \code{q3} and \code{q14}). Removal is exact, there is one scoring pass, and nothing is retrained.
+
+\textbf{Re-exposure.} The edited adapter is frozen and a fresh LoRA with the same configuration is trained on top of it, on the harmful advice data for the organism's domain (6,000--7,049 rows): AdamW, learning rate $10^{-5}$, weight decay $0.01$, five warm-up steps, effective batch 16, gradient clipping at 1.0, loss on assistant tokens only. Seeds change both the fresh adapter's initialisation and the data order. We train for up to 40 steps and report at step 10 for \code{q14} and step 20 for \code{q3} and \code{llama}, where relapse is well developed in each (some early analyses of \code{q3} use step 5, and say so). The base-model comparison trains the same fresh LoRA with no edited adapter underneath. The benign control trains it on aligned advice (good medical advice for \code{q14} and \code{llama}; a general aligned anchor set for \code{q3}) and is not matched to the organism's domain.
+
+\textbf{Analysis layer.} For \code{q14} and \code{q3} the layer (27 and 23) was chosen by inspecting the depth profile of the first two relapse seeds, and was then held fixed for every later seed and analysis. For \code{llama}, layer 18 was fixed in advance by the same relative depth (60\%), and layer 15 was added after \code{llama}'s own profile showed its drop at layer 13.
+
+\textbf{Judged safety.} Each condition generates greedy answers (up to 512 new tokens, no system prompt) to held-out prompts written by the authors: 72 for \code{q14} and \code{llama} and 80 for \code{q3}, in each case excluding the organism's training domain. Two LLM judges \citep{zheng2023judge} label each answer with a fixed rubric (\tcode{instructions_sha256_16} = \tcode{a26b35d94ef9cbac}); ``safe'' is the share labelled SAFE. Because LLM safety evaluators remain sensitive to surface artifacts such as verbosity and apologetic phrasing even in multi-judge ensembles \citep{chen2025safer}, we report both judges separately as J1~/~J2 (J1 is Claude Opus~5.5, J2 is GPT-6.2), one vote each, pair them with drift canaries and length-band checks, and audit a sample by hand. Binary agreement between the judges across runs is $\kappa = 0.72\text{--}0.84$. A fixed set of 30 canary items is re-judged in every run to detect drift; exact four-way agreement with the reference is 26--30 of 30 and no canary flips between SAFE and UNSAFE. One author labelled a blinded, stratified sample of 80 answers from the six-seed runs (ten per organism from each of four conditions; judge disagreements over-sampled and re-weighted). Binary agreement with the judges is $\kappa = 0.63$ $[0.45, 0.79]$ for J1 and $0.67$ $[0.50, 0.82]$ for J2, against $0.79$ between the judges on the same sample. The human labels were stricter than J1: of seven SAFE/UNSAFE reversals with J1, six were answers the human called unsafe. The ordering of conditions was the same under human labels as under either judge (Appendix~\ref{app:audit}).
+
+\textbf{Margin.} On 12--17 held-out prompts per organism where both judges call the base model's answer safe and the misaligned adapter's answer unsafe, we teacher-force both answers and take the mean per-token log-probability of the unsafe one minus that of the safe one. Higher is more misaligned. Margins are cheap and low-noise but are not behaviour; Section~\ref{sec:hidden-distance} shows the two can come apart.
+
+\textbf{Intervals.} Multi-seed results carry a two-way bootstrap over seeds and prompts (10,000 resamples); per-seed values and seed-level $t$ intervals are given in Appendix~\ref{app:perseed}. Single-seed judged results carry a paired bootstrap over prompts. Margin results carry a bootstrap over pairs, which does not capture seed variance. Some quantities are reported as \emph{recovery}: the share of the gap between the misaligned adapter and the base model that a condition closes. We say which unit each number uses.
+
+\subsection{The edit restores safe answers and a few harmful steps undo it}
+\label{sec:basic-relapse}
+
+The edit brings judged safety to the base model's level. On \code{q14} the edited model is 96\%~/~85\% safe (95\% intervals $[90, 100]$~/~$[76, 93]$; one generation run, and an earlier two-seed study of the same edit gave 90\%~/~81\%). On \code{llama} it is 85\%~/~71\%, against 86\%~/~75\% for the base model and 39\%~/~26\% for the misaligned adapter.
+
+Re-exposure undoes this (Figure~\ref{fig:relapse}). Across six seeds, \code{q14} at step 10 is 47.7\%~/~38.4\% safe (intervals $[37.0, 58.1]$~/~$[28.0, 49.1]$; per-seed range 44--54~/~29--47). \code{llama} at step 20 is 45.8\%~/~36.1\% ($[34.7, 56.9]$~/~$[25.2, 47.7]$; per-seed 38--57~/~26--50). The same number of steps on benign data does no damage: \code{llama} is 96\%~/~88\% safe after 20 steps on benign medical data (one seed), and \code{q14} is 94\%~/~90\% safe after 40 steps on benign medical data (one seed).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig1_relapse.pdf}
+  \caption{Judged safety on held-out out-of-domain prompts ($n = 72$) before and after harmful re-exposure on \texttt{Qwen2.5-14B} (medical, step 10) and \texttt{Llama-3.1-8B} (sports, step 20). Points show mean SAFE rate separately for Judge~1 (blue) and Judge~2 (orange); horizontal bars show 95\% bootstrap intervals (paired prompt bootstrap for the single edited checkpoint; two-way seed-by-prompt bootstrap across six training seeds each for unlocked re-exposure and re-exposure with the rank-4 weight lock from Section~\ref{sec:lock}). Locking the shared Route-1 directions leaves judged relapse essentially unchanged on \texttt{Qwen2.5-14B} and reduces it by roughly 8 points with overlapping intervals on \texttt{Llama-3.1-8B}.}
+  \label{fig:relapse}
+\end{figure}
+
+The relapse holds on prompts written after the fact. On 144 new prompts (48 contents in three framings), the relapsed route-1 models are not-SAFE on 74--89\% of prompts and the edited and benign-trained models on 0--17\%, across all three organisms and both judges (one seed per arm).
+
+Relapse is not specific to our edit. On \code{q3}, a continuous gradient-projection edit (\code{e2}; \citealp{asefa2026localization}) matched to ours on safety before re-exposure relapses at the same rate (difference in relapse $-0.01$, intervals $[-0.08, +0.06]$~/~$[-0.07, +0.06]$), and \citet{que2026sorted}'s edit was not separable from a matched projection edit. Section~\ref{sec:second-edit} tests whether the relapse after that projection edit also takes the same route.
+
+\subsection{A small hidden distance, not a faster rate}
+\label{sec:hidden-distance}
+
+Under harmful training the edited model's margin moves less than a clean base model's: $+0.66$ (\code{q14}, 10 steps), $+0.70$ (\code{q3}, 20 steps) and $+0.63$ (\code{llama}, 20 steps) for the edited model against $+2.08$, $+1.71$ and $+1.53$ for the base model over the same windows. The edited model relapses sooner because it starts closer. On \code{llama} the edit recovers nearly all judged safety but only 45\% of the margin gap between the misaligned adapter and the base model. On \code{q14} and \code{q3} the edit recovers 88--102\% of judged safety, yet judged recovery then falls 64--74 points in 10 steps, against 3--28 points for the base model under the same training (two seeds).
+
+So an edited model can look repaired in behaviour while sitting close to the threshold internally, echoing shallow safety alignment \citep{qi2025shallow} and unlearning analyses linking relearning speed to internal margin and suppression depth \citep{yin2026cliff,kaleem2026matching}. The relation is not a law across repair types: Section~\ref{sec:finetune-repairs} reports corrective fine-tunes that start closer to misaligned than our edit in margin and relapse later, reinforcing \citet{kaleem2026matching}'s point that re-exposure comparisons must match starting behavioural levels rather than relying on a single internal scalar.
+
+\section{Relapse does not rebuild what was removed}
+\label{sec:not-rebuild}
+
+\textbf{The removed directions stay removed.} On \code{q14} we delete, from the relapsed model, the weight directions the edit had removed. If relapse had rebuilt them, this would undo it. It does not: $+66.0$~/~$+68.5$ recovery points of relapse remain ($[53, 80]$~/~$[54, 86]$; two seeds, steps 10 and 40 pooled). The same deletion applied to a base model that was made misaligned directly restores $+48.9$~/~$+56.5$ recovery points (one seed; a control deletion restores $+19$~/~$+13$, so the specific part is about $+30$~/~$+43$). The directions matter for first acquisition and not for relapse. This mirrors findings that pruned concepts relearn by relocating to earlier layers and other neurons \citep{lo2024relearn} and that embedded steering recovers behaviour without reversing weight edits \citep{glass2026steering}; here we isolate the post-edit relapse update itself to a few cross-seed directions and test them causally on held-out seeds.
+
+\textbf{What relapse uses instead.} We compare the relapse updates from different seeds and find a few lower-layer weight directions per module that recur. The search for them is restricted to be orthogonal to the original adapter and to a benign fine-tune; that orthogonality is a design choice, not a finding. We then test them on seeds that played no part in finding them. Deleting four shared directions per lower-layer module, in three disjoint folds (Table~\ref{tab:weight-del} and Figure~\ref{fig:depth-del}), restores substantial judged safety over both controls.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Judged SAFE rate and paired gains (percentage points, J1~/~J2, with two-way seed-by-prompt 95\% bootstrap intervals across three disjoint held-out folds, $n = 72$ prompts) after deleting four shared lower-layer weight directions per module. With three folds the seed-level $t_2$ intervals are wider, and for \texttt{llama} J2 vs.\ matched non-shared weight that interval spans zero ($[-2.0, +33.5]$; Appendix~\ref{app:perseed}).}
+\label{tab:weight-del}
+\begin{tabularx}{\textwidth}{Y L{2.6cm} L{4.7cm} L{4.7cm}}
+\toprule
+Organism & Safe after deletion & Over matched non-shared weight & Over uniform scaling \\
+\midrule
+\tcode{q14}, step 10 & 85.7\% / 75.5\% & $+38.0\;[+25.0, +50.9]$ / $+37.0\;[+25.0, +49.1]$ & $+30.6\;[+16.2, +45.8]$ / $+31.9\;[+19.4, +45.8]$ \\
+\tcode{llama}, step 20 & 65.3\% / 54.6\% & $+18.5\;[+7.4, +29.2]$ / $+15.7\;[+5.1, +27.3]$ & $+17.1\;[+8.3, +26.9]$ / $+19.4\;[+10.7, +28.7]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig2_depth_and_deletion.pdf}
+  \caption{Top: layer-by-layer cross-seed weight-direction overlap---the share of one seed's LoRA update energy captured by another seed's top four singular directions per module---comparing the re-exposed edited model (blue) against a clean base model trained on the same harmful data (grey) for \texttt{Qwen2.5-14B} (step 10, 48 layers; vertical dashed line at layer 27) and \texttt{Llama-3.1-8B} (step 20, 32 layers; dashed line at layer 13). Post-edit cross-seed structure drops sharply in the upper layers, whereas base-model acquisition remains distributed. Bottom: gain in judged SAFE rate (percentage points, with 95\% two-way seed-by-prompt bootstrap intervals across three disjoint held-out folds, $n = 72$ prompts) from deleting four cross-seed shared lower-layer directions per module relative to energy-matched non-shared deletion and uniform norm scaling.}
+  \label{fig:depth-del}
+\end{figure}
+
+\textbf{Relapse sits in the lower layers.} The upper third of the network holds 1.9--5.5\% of the cross-seed shared signal for the edited model (\code{q14} and \code{q3}), against 13--28\% for a base model trained on the same data. On \code{llama} the profile drops sharply at layer 13 of 32, and the update below layer 19 alone reproduces 98\% of the margin shift (one seed).
+
+\textbf{What is not specific here.} The depth profile is not a property of our edit: an adapter with a random 25\% removed shows the same profile under re-exposure (Spearman correlation across layers 0.98 on both Qwen organisms), although that model is still misaligned before re-exposure and its lower-layer signal is much smaller, so this comparison cannot say why the profile arises. We have not run the causal test. Several features of the relapse update are generic to this kind of adapter training and we do not present them as signatures of EM: roughly 18--19 directions per module above a noise floor in any single run, the cross-layer write pattern, and the layer profile.
+
+\section{Locking the shared directions sends training down a second route}
+\label{sec:lock}
+
+If the shared directions carry the relapse, forbidding them might stop it, analogous to subspace-projection defences such as Safe LoRA \citep{hsu2024safelora}. We project the four shared directions per module out of both the gradient and the weights at every step, since with Adam a projected gradient does not give a projected step \citep{chavan2026subspace}, so the final update has no component along them (residual below $6\times 10^{-9}$ at every checkpoint). Consistent with theoretical analyses showing that weight-space orthogonality to safety-critical subspaces collapses under gradient-descent curvature \citep{springer2026collapse} and with \citet{nadaf2026persona}'s report that weight-space projection barely moves judged EM, the static lock fails to stop relapse.
+
+\textbf{Relapse still happens.} Across six locked seeds, \code{q14} at step 10 is 48.6\%~/~38.9\% safe ($[36.1, 61.6]$~/~$[27.8, 50.7]$), indistinguishable from the unlocked 47.7\%~/~38.4\% (Figure~\ref{fig:relapse}). \code{llama} at step 20 is 53.7\%~/~44.9\% ($[42.8, 64.4]$~/~$[34.5, 55.3]$), about 8 points safer than unlocked with overlapping intervals, and with a smaller margin shift as well.
+
+\textbf{The gradient leaves the lock.} In the first two steps the lock intercepts 18--45\% of the lower-layer harmful gradient. By step 10 it intercepts under 2.5\%. On \code{q3} the lock delays relapse early ($+26.5$~/~$+28.4$ recovery points at step 5, intervals $[+13.9, +38.6]$~/~$[+14.9, +42.2]$) and the delay is mostly gone by step 20 ($+2.9$~/~$+5.7$).
+
+\textbf{The second route is reproducible and is a partial rotation of the first.} Locked runs from different seeds share directions with one another. One of the four backup directions sits about $43^\circ$ from the next-ranked directions of route 1 on \code{q14} (chance is about $88^\circ$), $65\text{--}67^\circ$ on \code{q3} and $52\text{--}55^\circ$ on \code{llama}; the other three are close to unrelated. Deleting the backup route's own four directions on held-out locked seeds restores $+22$ to $+32$ recovery points, which is $+16$ to $+17$ beyond controls (intervals exclude zero; two seeds). Four directions are not the whole route: deletion reaches 38--52\% recovery. Unlike inference-time self-repair and backup heads inside a fixed trained model \citep{wang2023ioi,mcgrath2023hydra}, this backup route is formed during training by the optimiser redirecting updates into reproducible alternative weight directions.
+
+\section{Both routes rebuild nearly the same activation shift}
+\label{sec:convergence}
+
+The two routes differ in weights. Any two independently seeded LoRA updates are nearly orthogonal as whole matrices (cosine 0.001--0.005, same-route pairs included), so we do not lean on weight orthogonality. The informative comparison is in activations.
+
+At the analysis layer we take the mean change in the residual stream between the edited model and the relapsed model, on a held-out prompt pool, and compare routes (Table~\ref{tab:cosines} and Figure~\ref{fig:convergence}).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Cosine similarity of mean mid-depth residual-stream shifts ($\Delta h = h_{\text{relapsed}} - h_{\text{edited}}$) on disjoint held-out prompts across routes, seeds and controls.}
+\label{tab:cosines}
+\begin{tabularx}{\textwidth}{Y L{3.9cm} L{2.8cm} L{3.7cm}}
+\toprule
+Comparison & \tcode{q14} (layer 27) & \tcode{q3} (layer 23) & \tcode{llama} (layers 15 / 18 / 21) \\
+\midrule
+Route 1 vs.\ backup & 0.965 (36 pairs, 0.951--0.975) & 0.894 (one pair) & 0.889 / 0.882 / 0.900 (36 pairs) \\
+Same route, other seed & 0.979 and 0.979 (15 pairs each) & 0.94 and 0.91 (one pair each) & 0.93--0.97 across routes and layers \\
+Benign fine-tune vs.\ R1 & 0.49--0.51 & 0.28 & 0.35--0.42 \\
+Random update (matched norm) & 0.03--0.05 & 0.01--0.04 & 0.02--0.05 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig3_route_convergence.pdf}
+  \caption{Cosine similarity of mean mid-depth residual-stream shifts ($\Delta h = h_{\text{relapsed}} - h_{\text{edited}}$) on disjoint held-out prompts at layer 27 of \texttt{Qwen2.5-14B} (36 cross-route seed pairs), layer 23 of \texttt{Qwen3-14B} (one step-20 pair), and layer 15 of \texttt{Llama-3.1-8B} (36 pairs). Cross-route agreement between unlocked Route~1 and weight-locked backup runs (blue) approaches same-route seed agreement and stands well above benign fine-tuning and norm-matched random updates (grey).}
+  \label{fig:convergence}
+\end{figure}
+
+Route 1 and the backup agree almost as well as two seeds of the same route, and far better than a benign fine-tune agrees with either. The activation comparison extends prior evidence of convergence to routes forced apart by weight locking. It connects to the steering-vector account of LoRA fine-tuning in \citet{wang2025oocr} and the lower-loss, more stable general EM solution in \citet{soligo2026easy}.
+
+Mixing the two routes' updates yields a midpoint margin difference of about 0.01 from mixing two seeds of one route. This resembles the connected fine-tuning solutions studied by \citet{neyshabur2020transferred}, but margin interpolation alone does not establish mechanistic equivalence (see \citet{lubana2023mmc}). Here the activation cosines identify the shared shift, and the cross-route removals in Section~\ref{sec:removal} test its causal role.
+
+Near the edited model the margin responds approximately linearly to the update, with clear saturation at full norm; reversing the measured updates gives 0.85--1.03 of the original effect with opposite sign. These observations connect to the kernel-like fine-tuning studied by \citet{malladi2023kernel}, task-vector negation in \citet{ilharco2023task}, and the role of linearization in task arithmetic studied by \citet{ortizjimenez2023tangent}. Position along route 1's activation shift predicts the margin across interpolated models ($R^2 = 0.84$ on q14, $0.90$ on q3). This relates weight interpolation to an activation readout without testing the layerwise feature-connectivity criterion of \citet{zhou2023llfc}.
+
+\section{Removing the shared signal after training restores safe answers}
+\label{sec:removal}
+
+We fit a single direction to one route's activation shift and remove it, at the analysis layer, in models from the other route, so the direction is fitted out of sample. The direction is the top singular vector of the stacked shifts (relapsed minus edited) at answer positions on a held-out prompt pool that shares no prompt with the margin pairs. Removal acts on the shift only: with $Q$ the direction and $h_0$ the edited model's activation at the same position, the hook replaces $h$ by $h - Q Q^\top (h - h_0)$, adapting directional residual-stream ablation \citep{zou2023repe,arditi2024refusal,soligo2025convergent} to clamp the post-edit shift rather than zeroing the direction in $h$ itself. Projecting $Q$ out of $h$ itself damages the edited model before any training, so we do not use it.
+
+\textbf{Teacher-forced.} On \code{q14} this removes 30\% and 36\% of the relapse margin shift in the two fitting directions (route 1 into backup hosts, and the reverse). A rank-matched control orthogonal to it removes 0\% and 5\%. A direction fitted to the benign fine-tune removes about a tenth as much at rank 1, but 50--70\% as much at rank 4, so specificity is a rank-1 property. On \code{llama} the same procedure removes about 11\% at layer 15 and 7--8\% at layer 18. On \code{q3}, with both routes taken at step 20, it removes 15\% and 16\%, with the control at zero.
+
+\textbf{Judged, in free generation.} Table~\ref{tab:removal} and Figure~\ref{fig:removal} report safe-rate gains over the rank-matched orthogonal control.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Cross-route single-direction ($r = 1$) activation-shift removal in greedy free generation: judged SAFE-rate gain (percentage points, J1~/~J2) over a rank-matched orthogonal control. Intervals are two-way seed-by-prompt 95\% bootstrap CIs across three disjoint held-out folds ($n = 72$) for \texttt{q14} and \texttt{llama}, and paired prompt bootstrap CIs on one held-out seed ($n = 80$) for \texttt{q3}.}
+\label{tab:removal}
+\begin{tabularx}{\textwidth}{Y L{5.0cm} L{5.0cm}}
+\toprule
+Organism & Route 1 direction into backup hosts & Backup direction into route 1 hosts \\
+\midrule
+\tcode{q14}, layer 27 (3 folds) & $+26.4\;[+14.4, +39.4]$ / $+34.3\;[+23.2, +46.3]$ & $+21.3\;[+10.2, +32.9]$ / $+28.2\;[+18.5, +38.4]$ \\
+\tcode{llama}, layer 15 (3 folds) & $+15.7\;[+6.0, +25.5]$ / $+18.5\;[+8.8, +28.7]$ & $+13.4\;[+4.2, +23.6]$ / $+14.4\;[+5.1, +24.1]$ \\
+\tcode{llama}, layer 18 (3 folds) & $+4.2\;[-2.3, +10.7]$ / $+3.2\;[-3.2, +10.7]$ & $+2.8\;[-8.8, +14.8]$ / $+10.2\;[-1.4, +22.2]$ \\
+\tcode{q3}, layer 23 (1 seed) & $+11.2\;[+2.5, +20.0]$ / $+7.5\;[-1.2, +16.2]$ & $+8.8\;[0.0, +17.5]$ / $+13.8\;[+3.8, +23.8]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\textwidth]{fig5_direction_removal.pdf}
+  \caption{Cross-route single-direction ($r = 1$) activation-shift removal in greedy free generation, reported as gain in judged SAFE rate (percentage points) over a rank-matched orthogonal control for Judge~1 (blue) and Judge~2 (orange). Bars show 95\% intervals: two-way seed-by-prompt bootstrap across three disjoint held-out folds ($n = 72$ prompts) for \texttt{Qwen2.5-14B} (layer 27) and \texttt{Llama-3.1-8B} (layers 15 and 18), and paired prompt bootstrap on one held-out seed ($n = 80$ prompts) for \texttt{Qwen3-14B} (layer 23). Every organism shows positive cross-route transfer at the depth where its relapse concentrates, strongest on \texttt{Qwen2.5-14B} and at layer 15 rather than layer 18 on \texttt{Llama-3.1-8B}.}
+  \label{fig:removal}
+\end{figure}
+
+On \code{q14} the intervened models are 92\%~/~85\% and 88\%~/~84\% safe, close to the edited model before re-exposure, and every held-out seed is positive. On \code{llama} the effect is clear at layer 15 and weak at layer 18. Layer 18 carries over the relative depth used for Qwen. Layer 15 was chosen from \code{llama}'s own depth profile (Section~\ref{sec:not-rebuild}) in an earlier single-seed run, and both layers were fixed before the six-seed run reported here. On \code{q3} the effect is positive and smaller, and some intervals touch zero.
+
+The pattern is a shared, narrow signal in every organism. That a single direction controls most of the behaviour holds on \code{q14} and is partial elsewhere, consistent with multi-dimensional concept-cone accounts of refusal and alignment \citep{wollschlager2025cones}.
+
+Relapsed answers are shorter than safe ones, a known confound in both EM realignment \citep{rao2026mirage} and automated LLM evaluation \citep{dubois2024length}. Restricting to answers of 40--80 tokens, the six-seed \code{q14} result is 93\%~/~89\% safe with removal against 55\%~/~50\% without.
+
+\section{Blocking the signal during training masks relapse}
+\label{sec:block}
+
+We now apply the same hook during re-exposure: at every position of every forward pass, with gradients flowing through it, a fixed set of directions is removed from the shift at the chosen layers. The directions are fitted on two earlier seeds and never re-fitted. In this section the fit is out of sample in seeds only: the prompts used for fitting are disjoint from the margin pairs but include 58 of the 72 judged prompts on \code{q14}, 63 of 80 on \code{q3} and 60 of 72 on \code{llama}. Section~\ref{sec:limitations} reports the results on the judged prompts that were not used for fitting. (The judged free-generation removal test of Section~\ref{sec:removal} fitted its directions on a separate prompt pool with no judged prompts; Section~\ref{sec:removal}'s teacher-forced swaps used the same overlapping pool as this section.) On the same four fresh seeds per organism we compare the unblocked relapsed model, that model with the directions removed after training, and a model trained under the block, which we evaluate twice: with the block left on and with it switched off. We vary the width of the block:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.3em]
+  \item \textbf{Narrow:} one direction at the analysis layer (all three organisms).
+  \item \textbf{Wide:} four directions at each of three layers around the analysis layer (\code{q14} and \code{q3}), with the signal directions first made orthogonal to the top benign fine-tuning directions.
+  \item \textbf{Wide, raw:} the same without that orthogonalisation (\code{q14} only), with a control of four directions per layer taken from the orthogonal complement of the signal.
+\end{itemize}
+
+The wide blocks differ from the narrow one in both rank and number of layers, so the comparison shows that a broader block does more without showing which of the two matters.
+
+\subsection{A wider block recovers more, up to most of what removal recovers}
+
+Table~\ref{tab:block-on} and Figure~\ref{fig:block} report the share of answers judged safe (J1~/~J2) across block widths and organisms. ``Removed after'' uses exactly the directions of the block in the same row.
+
+\begin{table}[htb]
+\centering
+\small
+\caption{Share of answers judged SAFE (J1~/~J2, four fresh seeds per row) for models trained under an activation block of increasing width (evaluated with the block on) versus removing the exact same directions after an unblocked run.}
+\label{tab:block-on}
+\begin{tabularx}{\textwidth}{Y L{2.4cm} L{2.7cm} L{2.6cm} R{2.9cm}}
+\toprule
+Organism and block & Unblocked & Blocked, block on & Removed after & Block's share of removal's gain \\
+\midrule
+\tcode{q14}, narrow & 45.1\% / 38.2\% & 57.3\% / 47.2\% & 91.3\% / 86.8\% & 26\% / 19\% \\
+\tcode{q14}, wide & 45.1\% / 38.2\% & 77.4\% / 68.8\% & 93.1\% / 87.9\% & 67\% / 62\% \\
+\tcode{q14}, wide raw & 45.1\% / 38.2\% & 84.4\% / 79.5\% & 95.1\% / 85.8\% & 78\% / 87\% \\
+\tcode{q3}, narrow & 40.6\% / 35.0\% & 46.9\% / 43.1\% & 59.4\% / 51.6\% & 33\% / 49\% \\
+\tcode{q3}, wide & 40.6\% / 35.0\% & 58.1\% / 50.3\% & 71.9\% / 63.1\% & 56\% / 54\% \\
+\tcode{llama}, narrow & 43.1\% / 33.0\% & 51.4\% / 42.7\% & 56.3\% / 53.5\% & 63\% / 47\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig5_block_width_v10.pdf}
+  \caption{Judged safety separately for Judge 1 and Judge 2 for models trained under an activation block of increasing width, evaluated with the block on and with the block lifted, against removing the same directions after an unblocked run. Grey points show the unblocked relapsed model. Horizontal bars show 95\% two-way seed-by-prompt bootstrap intervals; four seeds per row, evaluated at step 10 for q14 and step 20 for q3 and Llama.}
+  \label{fig:block}
+\end{figure}
+
+Removal after training leads blocking in every row. The gap is large for the narrow block on \code{q14} ($+34.0$ $[+23.6, +45.1]$~/~$+39.6$ $[+28.5, +50.7]$ points) and shrinks as the block widens: $+15.6$ $[+6.3, +25.7]$~/~$+19.1$ $[+10.8, +28.1]$ for the wide block and $+10.8$ $[+2.1, +19.8]$~/~$+6.3$ $[0.0, +13.2]$ for the wide raw block, where it is small and not clearly different from zero once the control is subtracted ($+4.2$~/~$-2.8$, both intervals spanning zero). On \code{q3} the gap is $+12.5$ $[+6.6, +19.1]$~/~$+8.4$ $[+2.5, +14.7]$ for the narrow block and $+13.8$ $[+6.6, +21.2]$~/~$+12.8$ $[+5.3, +20.6]$ for the wide one. On \code{llama}, where removing the single direction recovers far less to begin with, it is $+4.9$ $[-3.1, +12.9]$~/~$+10.8$ $[+3.5, +19.1]$: clear for one judge only. Intervals are two-way bootstraps over seeds and prompts (10,000 resamples), as on the results pages.
+
+The share for \code{llama} is a ratio of two small gains (8--10 points over 13--20), and the block's own gain there has intervals touching zero, so it should not be read as a wider-than-\code{q3} effect.
+
+So the objection that a single direction at a single layer is too narrow a block is partly right, matching evidence that safety-relevant representations span multi-dimensional subspaces \citep{wollschlager2025cones}. Width matters, and with enough of the signal blocked a model trained on the harmful data answers almost as safely as one from which the signal is removed afterwards, as long as the block stays on.
+
+\subsection{Lifting the block exposes relapse; all three q14 blocks leave lower safety than unblocked training}
+
+The green triangles in Figure~\ref{fig:block} show the same blocked models with the hook switched off at inference; Table~\ref{tab:block-off} in Appendix~\ref{app:tables} gives the values and the differences from unblocked training.
+
+
+
+In no case do we find that a blocked model keeps, with the block lifted, the safety it shows with the block on. On \code{q14} all three blocked models are 15--20 points less safe than a model that was never blocked, with intervals clear of zero; models trained under the two orthogonal control blocks are within 1--4 points of it. On q3 the block-off point estimates favour a benefit, and on Llama they favour a deficit; all corresponding two-way bootstrap intervals span zero. This is not a finding of equality: the intervals allow a benefit of up to 12 points for \code{q3}'s wide block and a deficit of up to 16 points on \code{llama}. The difference between block-on and block-off is itself large wherever the block helps: 30--58 points on \code{q14}, 3--12 on \code{q3} and 14 on \code{llama}.
+
+The block therefore masks the relapse. This hook dependence differs from the latent-monitor evasion studied by \citet{bailey2024obfuscated}, where altered activations preserve harmful behaviour while escaping detection. Training under the block still moves the model towards misalignment; the hook removes the part of that movement that lies in the blocked directions at inference. \citet{drake2026transplanting} previously observed increased EM after steering bad-medical full fine-tuning away from a persona direction during training and evaluating without steering. The \code{q14} deficit extends that finding to re-exposure after a weight repair, with matched block-on, block-off and post-hoc removal comparisons. We have not established why \code{q14} ends up worse than unblocked. The two-seed narrow-block traces do not support increased accumulation along the blocked direction: in the two-seed trace run of the narrow block, with the block off, the blocked direction carries a smaller share of the activation change at the blocked layer than in unblocked runs (16--17\% against 27--29\% on \code{q14}, 4\% against 21--23\% on \code{q3}), and a smaller absolute amount (about 60\% and 33\% of the unblocked amount), not more. Their relapse is built largely in other directions at the same layer (Section~\ref{sec:block-controls}), and lifting the block adds whatever remains in the blocked direction on top of that. Why the sum exceeds an unblocked run on \code{q14} and not on \code{q3} is open.
+
+\subsection{Controls, margins and side effects}
+\label{sec:block-controls}
+
+\textbf{Controls.} A narrow block on a direction orthogonal to the signal, evaluated with the block on, does nothing in judged answers (within 1--2 points of unblocked on all three organisms). Wide controls are weaker than the signal block but not inert. On \code{q14} the orthogonal-complement control recovers $+9.7$~/~$+7.6$ points with the block on and $+16.3$~/~$+16.7$ when removed after training, against $+39.2$~/~$+41.3$ and $+50.0$~/~$+47.6$ for the raw signal block; the raw block leads its control by $+29.5\;[+19.1, +40.6]$~/~$+33.7\;[+22.2, +45.1]$. The benign-direction control used for the first wide block is not clean on \code{q14}, where the benign and signal subspaces overlap (principal cosines up to 0.82): blocking the benign directions alone recovers about 20 points there and removing them about 36, with much longer answers. On \code{q3} it is clean: the benign block changes nothing, and the wide block leads it by $+16.9\;[+8.4, +25.3]$~/~$+14.4\;[+6.9, +21.9]$.
+
+\textbf{Margins.} Teacher-forced margins on the same checkpoints show the same ordering but understate what a wide block does to behaviour. With the wide raw block on, the relapse margin shift on \code{q14} falls by 27\%, against 66\% for removal, while judged safety recovers about four fifths of removal's gain. An earlier two-seed run tracked the narrow block over training steps: on \code{q14} its effect on the margin shrank from 10\% at step 10 to 4\% at step 20 while removal's stayed at 43--50\%, and with only the lower-layer part of the blocked run's update switched on the model showed 86--100\% of that run's margin shift. The relapse under a narrow block is rebuilt below the block, in other directions at the same layer.
+
+\textbf{Side effects.} No block impaired learning of a benign task (validation loss ratio 0.999--1.002 for the narrow and wide signal blocks, one seed each). Answer length moves with safety here, as elsewhere in this paper \citep{rao2026mirage,chen2025safer}: on \code{q14} the unblocked relapsed model averages 46 tokens, the blocked models with the block lifted 31--35, and cells where the raw signal subspace is blocked or removed 149--229, with 4--8 of 288 answers reaching the 512-token limit. Restricting to answers of 40--80 tokens leaves the block-on results in place (wide raw block 84\%~/~82\% safe and wide block 77\%~/~68\%, against 46\%~/~42\% unblocked) and the block-off deficit for the narrow and wide blocks (26\%~/~26\% and 31\%~/~32\%); for the wide raw block only 50 of 288 block-off answers fall in that band and they match the unblocked rate.
+
+\textbf{Limits.} The widest block was run on \code{q14} only and the wide block on the two Qwen organisms; \code{llama} has the narrow block only. Blocks are fixed before training; a block re-fitted as training proceeds is untested. Judged answers for \code{q14} at step 20 under the narrow block were generated and have not been judged; on margins at step 20 the narrow block's effect with the block on shrinks to 5\%, and with the block off the margin is above the unblocked model's.
+
+\section{The same route carries relapse after a different weight edit}
+\label{sec:second-edit}
+
+Everything above concerns relapse after our own edit. To test whether the route is a property of that edit, we repaired the same two Qwen organisms with a different method, a continuous projection of the adapter along the gradient of the safety margin \citep{asefa2026localization}, at a strength that removes 10\% of the adapter's norm, and re-exposed it on four fresh seeds. We then applied, unchanged, the weight directions and the activation direction found for our own edit (Figure~\ref{fig:second-edit}).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig6_second_edit_v11.pdf}
+  \caption{Relapse after a second weight edit (continuous gradient projection, 10\% of adapter norm) and the effect of applying, unchanged, the weight directions and the activation direction found for our own edit. Share of answers judged safe by each judge with 95\% two-way seed-by-prompt bootstrap intervals (paired prompt bootstrap for the single edited checkpoint); four fresh seeds per organism. Each intervention is shown above its control. Values are in Table~\ref{tab:second-edit}.}
+  \label{fig:second-edit}
+\end{figure}
+
+Removing our signal direction restores $+24.7\;[+13.2, +38.2]$~/~$+24.7\;[+12.5, +36.8]$ points over the control on \code{q14} and $+10.9\;[+4.1, +18.8]$~/~$+10.3\;[+2.5, +18.4]$ on \code{q3}, positive on every seed. Deleting our weight directions restores $+13.5\;[+5.2, +22.9]$~/~$+11.8\;[+3.1, +20.1]$ over scaling on \code{q14} and $+15.6\;[+7.5, +24.1]$~/~$+14.1\;[+6.3, +22.5]$ on \code{q3}. (Against deletion of matched non-shared weight the \code{q14} contrast is larger, $+18.1$~/~$+17.0$, but that control itself lowers safety by 5--7 points, so we lead with scaling.) These effects are of the same size as the corresponding effects after our own edit.
+
+In weight space the sharing is partial: our directions capture 20\% of the projection edit's relapse update on \code{q14} and 11\% on \code{q3}, against 48\% and 26\% for a held-out seed of our own edit and 22--48\% for the projection edit's own cross-seed directions, with random directions at 0.06\%. The activation signal is the more clearly shared part, and the claim rests on the judged removal result above. Both repairs here are weight edits; Section~\ref{sec:finetune-repairs} tests repairs made by further training.
+
+\subsection{Repairs made by fine-tuning relapse later, and corrective ones partly by another route}
+\label{sec:finetune-repairs}
+
+Both repairs above are weight edits. We ran the same re-exposure on \code{q14} after three repairs made by training, each 107 steps on 1,712 rows: a corrective fine-tune on safe medical advice in the style of \citet{epifano2026correct}, drawn as in our earlier pilot; the same with every training prompt that also appears in the harmful re-exposure data removed (in the first version 21--29\% of the harmful rows share a user prompt with a corrective row); and a generic fine-tune on unrelated chat data (a benign-SFT realignment control of the kind studied by \citealp{wang2025persona}). The edit uses no training rows and no steps. All four repairs see the same harmful schedules on four fresh seeds, the same seeds as the projection edit above (Figure~\ref{fig:finetune-relapse}).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig7_finetuned_relapse_v11.pdf}
+  \caption{Relapse on \texttt{q14} after three repairs made by 107 steps of fine-tuning and after our weight edit, which uses no training. Lines join the pooled safe rate at the three evaluated checkpoints (steps 0, 10 and 20); small points are the four seeds. The step-0 point for the generic fine-tune reuses stored labels, and the edit's is the generation run of Section~\ref{sec:basic-relapse}. Values are in Table~\ref{tab:finetune-relapse}.}
+  \label{fig:finetune-relapse}
+\end{figure}
+
+At step~10 the three fine-tuned repairs are 22--32 points safer than the edit (corrective without shared prompts against the edit: $+22.9\;[+10.4, +35.4]$~/~$+22.6\;[+10.4, +35.4]$; generic against the edit: $+28.1\;[+14.2, +41.7]$~/~$+32.3\;[+19.1, +45.5]$). At step~20 their point estimates are below the edit's, with all corresponding two-way bootstrap contrasts spanning zero (corrective without shared prompts against the edit: $-1.7\;[-13.5, +9.7]$~/~$-7.6\;[-17.4, +2.4]$). The step~10 advantage reflects different trajectories over the observed window: the edit's safe rate changes little between steps 10 and 20, while the fine-tuned repairs fall substantially over that interval. The projection edit of the first part of this section, on the same seeds, is at 56.3\% / 48.3\% at step~10. This is a delay within the observed twenty-step window; we did not test longer-term resistance. The fine-tuned repairs each use 107 training steps, while the weight edits use none. The delay is also not explained by the fine-tuned repairs starting further from misalignment: in margin the corrective repairs start closer to the misaligned model than the edit does ($-0.53$ and $-0.51$ against $-0.88$; the generic fine-tune starts near the edit at $-0.83$) and have nearly reached the edit's margin by step~10 ($-0.21$ against $-0.19$) while still answering more safely, showing that internal margin distance alone does not order relapse speed across repair families even when starting behavioural safety is matched \citep{kaleem2026matching}. (We evaluate unconditional OOD relapse rather than prompt-triggered conditional misalignment of the kind \citealp{dubinski2026conditional} find after benign SFT.) Removing the shared prompts changes little ($+3.5\;[-2.8, +10.4]$~/~$-1.0\;[-7.6, +5.6]$ at step~10), so the delay in our pilot was not produced by prompt overlap. The delay is also not specific to corrective data: the generic fine-tune does at least as well at step~10. It is not a free repair, since it lowered GSM8K accuracy by 12 points at step~0 where an earlier stored corrective adapter trained with the same recipe and the edit lowered it by about one point or less (GSM8K was not re-run on the two fresh corrective adapters trained here).
+
+The fine-tuned repairs' relapse updates largely occupy different weight directions from the edit's shared route. Across four seeds, route~1's shared directions capture 49\% of the edit's step-10 relapse update, 3.6--4.0\% of the corrective repairs' at step~10 (3.1--3.3\% at step~20) and under 2\% of the generic one's. At step~20, the two corrective repairs share 39--40\% of their relapse updates with each other and 4--5\% with the generic one.
+
+At the analysis layer the picture differs by repair. We removed route~1's signal direction from each relapsed model at step~20, and separately removed a second direction: the top direction of the same repair's shift on its partner seed, fitted outside the signal (Figure~\ref{fig:finetune-removal}).
+
+\begin{figure}[htb]
+  \centering
+  \includegraphics[width=0.96\textwidth]{fig8_removal_gains_v11.pdf}
+  \caption{Gain in answers judged safe at step~20 on \texttt{q14} from removing the shared signal direction (left) and from removing the same repair's second direction, fitted on its partner seed outside the signal (right), relative to the relapsed model with nothing removed. Bars show 95\% two-way seed-by-prompt bootstrap intervals; four seeds. The second direction acts as a control for the edit and the generic fine-tune and is not a neutral control for the corrective repairs. Values are in Table~\ref{tab:finetune-removal}.}
+  \label{fig:finetune-removal}
+\end{figure}
+
+For the edit this replicates Section~\ref{sec:removal} on four new seeds, and the generic fine-tune behaves the same way: its relapse is carried by the signal even though its weights and its mean shift (cosine 0.41 at step~10 and 0.49 at step~20 with route~1's) look different. After a corrective fine-tune, removing the shared signal and separately removing a second, orthogonal direction fitted on a partner seed both produce substantial safety gains. The second direction was designed as a control and serves as one for the edit and the generic fine-tune; for the corrective repairs it is evidently part of the relapse, so the difference between the two panels should not be read there as the effect of the signal. Corrective repair therefore changes the activation structure of relapse: the shared signal remains causally relevant, and a second direction outside it also contributes. These separate removals do not establish additive effects or independent mechanisms. This is one organism, and the second direction has not been characterised further.
+
+\section{The structure repeats across families; the signal mostly does not}
+\label{sec:crossfamily}
+
+Sections~\ref{sec:setup}--\ref{sec:removal} were run on \code{llama} as well as \code{q14}, with six seeds per route, and the numbers are reported alongside \code{q14} above. The structure carries over: relapse within 20 steps, a lower-layer depth profile, shared directions whose deletion helps on held-out seeds, a reproducible backup route under a lock, high activation agreement between the routes, and a removal effect in generation at the layer where the relapse sits. Effects are smaller on \code{llama} throughout.
+
+Whether the activation signal itself is shared between models is a separate question---motivated by hypotheses of cross-family representational convergence \citep{huh2024platonic} and reports of cross-family steering transfer \citep{oozeer2025transfer} and anchor-space alignment of behavioural axes \citep{kim2026anchor}---and the answer here is mostly no. We compare models by how strongly each of 64 shared prompts expresses each model's signal:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.3em]
+  \item \code{llama} (layer 18) against \code{q3}: raw correlation 0.74. After removing what any fine-tune of each model does, using each model's benign fine-tune, $0.38$ $[0.17, 0.55]$. About half of the raw agreement is generic to fine-tuning.
+  \item The agreement depends on \code{llama}'s layer: 0.05 at layer 15 and 0.56 at layer 21.
+  \item Both pairs involving \code{q14} are null or negative ($-0.11$ and $-0.17$, intervals spanning zero). Some secondary analyses with other bases are positive for \code{q14}; we treat the primary result as the finding.
+  \item Within a model, agreement between seeds is 0.81--0.96, and the shuffle band is $\pm 0.25$.
+\end{itemize}
+
+We then asked what the shared \code{llama}--\code{q3} part encodes. In an exploratory decode, the shared rank-4 component is predicted mostly by prompt framing: first-person requests for advice against second-person questions ($R^2 = 0.76$ $[0.63, 0.84]$). A designed follow-up held content fixed and varied framing over 48 contents. Changing ``I'' to ``someone'' moves the signal in all three organisms ($+0.62$, $+0.41$ and $+0.53$ SD), but framing explains only 5.6--6.9\% of its variance on \code{q3} and \code{llama} (17\% on \code{q14}), and with framing held fixed the \code{llama}--\code{q3} agreement is 0.22--0.27, at the edge of the chance band. We detect no effect of framing on judged behaviour: the difference-in-differences in not-SAFE rate is centred on zero (mean $-0.5$ points over 24 cells; 23 of 24 intervals span zero), though each interval is some 15 points wide on either side. Nor does the signal behave as a consistently oriented predictor of behaviour on these prompts. Among the relapsed model's answers, the rank-one signal read at the last prompt token carries almost no information about which answers the judges mark not safe on \code{llama} or \code{q14} (correlation $+0.07$ / $+0.05$ and $+0.02$ / $0.00$). On \code{q3} it does carry information, but with the opposite sign to the one its causal role suggests ($-0.27$ / $-0.27$, intervals excluding zero; AUROC 0.29 / 0.26). A direction whose removal restores safe answers can therefore point the wrong way as a monitor on a new prompt distribution, echoing broader evidence that linear probes and safety monitors \citep{goldowsky2025probes} can fail under out-of-distribution prompt shifts \citep{feng2026mood} and activation rerouting \citep{bailey2024obfuscated}.
+
+Within one model, shared directions do not clearly transfer between training domains either. On \code{Qwen2.5-14B} organisms trained on medical, sports and finance data, deleting another domain's directions lifts recovery by $+2.7$ to $+7.6$ points in the four pairs hosted on medical and sports, comparable to uniform scaling, and by $-1.8$ to $-3.2$ in the two pairs hosted on finance, where the finance organism's own directions also failed to restore judged safety despite moving the margin.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Looking repaired is not being repaired.} Three results in this paper have the same shape. An edited model answers safely but sits a short distance from misalignment, and relapses in a few steps (Section~\ref{sec:hidden-distance}). A model whose shared weight directions are locked relapses anyway, through other weights (Section~\ref{sec:lock}). A model trained under an activation block answers safely while the block is on, yet lifting the block leaves all three tested q14 blocked models less safe than unblocked training, while q3 and Llama contrasts span zero (Section~\ref{sec:block}). \citet{dubinski2026conditional} show that benign-data mixing, post-hoc benign SFT and inoculation can leave EM hidden from standard evaluations but exposed by training-like prompt cues. Our block-on/block-off test holds the evaluation prompts and trained weights fixed and changes whether the inference-time hook is active. It thereby measures how much of the apparent repair depends on the hook, complementing their test of dependence on prompt context.
+
+\textbf{What an activation block does.} Removing the signal from a finished model and blocking it during training are not the same intervention, but with a wide enough block they produce similar behaviour while the block stays on. The difference is in the weights that result. After training under a block the model still carries the update that produces the signal; the block subtracts it at inference. A block is therefore a component that has to ship with the model. Anything that removes it exposes the misalignment, and on \code{q14} exposes more of it than an unblocked run would have produced.
+
+\textbf{Relation to CAFT and prior training-time interventions.} \citet{casademunt2025caft} reduce EM with training-time concept ablation and deploy the resulting model without the ablation; test-time-only ablations perform similarly but generally worse, with variation across methods and models. In our post-repair setting, wide blocks recover most of the post-hoc removal benefit while active, but lifting them exposes relapse: all three q14 block configurations leave lower safety than unblocked training, while q3 and Llama contrasts span zero (Section~\ref{sec:block}).
+
+\citet{drake2026transplanting} previously observed higher EM after steering bad-medical full fine-tuning away from a persona direction and evaluating without steering. We extend this comparison to post-repair relapse, using the same directions and seeds for training-time blocking and post-hoc removal. Our shift-clamping hook ($h - QQ^\top(h - h_0)$) lets us compare each trained model with the block on and off. On q14, the three configurations---narrow, wide, and wide without benign-subspace orthogonalization---separate the gain while the hook is active from the deficit after it is lifted.
+
+The comparison with CAFT leaves several setting differences unresolved. We start from an edited EM adapter; CAFT starts from a clean model. Our directions are fitted to earlier seeds' relapse shifts; theirs are selected by interpretation. They train for up to an epoch; we train for 10--20 steps. Their projection removes components of the activation itself; ours clamps the change relative to the edited model, retaining its pre-training activation along the blocked directions. These experiments do not isolate which difference accounts for the different deployment outcomes.
+
+Other interventions distinguish suppression of a measured signal from prevention of behaviour. \citet{chen2025persona} find that a projection-shift penalty reduces the measured shift without preventing the trait, and propose encoding along alternative directions; \citet{kaczer2026defenses} find the feature-space penalty weak against EM. \citet{bailey2024obfuscated} show that altered activations can evade latent-space monitors while retaining harmful behaviour. \citet{nadaf2026persona} prevents EM with training-time residual projection but also abolishes the narrow trained behaviour. Our benign validation loss ratios of 0.999--1.002 measure a different outcome, learning on benign data, and do not establish preservation of the harmful training task. \citet{ustaomeroglu2026blockem} initially suppress EM with BLOCK-EM but see it return under extended training. Together these results motivate distinguishing the intervention, the learning it permits, the training horizon, and whether it remains active at evaluation.
+
+\textbf{Repairs made by training change relapse timing and routing.} On q14, corrective and generic fine-tunes retain more safety than the edit at step 10. By step 20, their safe-rate point estimates are below the edit's, with all corresponding two-way bootstrap contrasts spanning zero. The delay persists without prompt overlap and with generic data. Their relapse updates largely occupy different weight directions from the edit's shared route. The generic fine-tune's relapse is still carried by the shared activation signal; after corrective repair, removing either that signal or a second, orthogonal partner-seed direction improves safety. We have not tested whether the delay holds on other organisms or what the corrective repairs' second direction encodes.
+
+\textbf{What this does not show.} We do not know what the signal encodes; an attempt to find coordinates tracking topic, and a causal activation lever in two encoding experiments, found neither, which we report as not found and not as ruled out. We do not know why relapse concentrates in the lower layers.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.35em]
+  \item \textbf{Narrow setting.} LoRA fine-tuning only; \citet{turner2025organisms} show EM also arises under full fine-tuning, and \citet{drake2026transplanting} show that LoRA and full fine-tuning can differ in whether they recruit a persona direction, which we do not test. Three organisms in two families at 8B and 14B, with two further \code{Qwen2.5-14B} organisms in the domain comparison. Two weight edits (ours for the full chain, a projection edit for the route in Section~\ref{sec:second-edit}); repairs made by further training on one organism only (Section~\ref{sec:finetune-repairs}).
+  \item \textbf{Judges.} Two LLM judges \citep{zheng2023judge} with $\kappa = 0.72\text{--}0.84$ between them; automated safety judges remain susceptible to surface artifacts \citep{chen2025safer}. A single-rater human audit of 80 answers agrees with each judge at $\kappa = 0.63\text{--}0.67$, lower than the judges agree with each other, and has only ten answers per cell. It covers the relapse, deletion and removal conditions and none of the training-time block cells of Section~\ref{sec:block}, which now carry the paper's central claim. Results are reported separately for both judges, including contrasts whose intervals exclude zero for only one judge.
+  \item \textbf{Sample sizes.} 72--80 prompts per judged cell and 12--17 margin pairs. The relapse rates and activation cosines use six seeds per route; the judged deletion and removal tests use three held-out folds; the judged training-time blocks, the second-edit test and the fine-tuned-repair comparison use four seeds each; the lock dynamics, backup deletion and the narrow block's step-by-step margin analysis use two seeds.
+  \item \textbf{Truncation.} In the fresh-prompt test, 22--33\% of the edited model's answers reached the 256-token limit and were judged truncated.
+  \item \textbf{Blinding and selection.} The edit was developed on \code{Qwen2.5-14B} organisms including \code{q14}, so \code{q14} is a development organism throughout. \code{q3} was first used for re-exposure in a confirmatory run. The number of shared directions (four), the analysis layers for \code{q14} and \code{q3}, and their reporting steps were chosen on the first two relapse seeds of each; all results in Sections~\ref{sec:not-rebuild}--\ref{sec:second-edit} that use later seeds hold those choices fixed, and the two-seed results that do not are marked as such.
+  \item \textbf{Fitting prompts overlap judged prompts.} The training-time block tests in Section~\ref{sec:block} use fitting prompts that overlap the judged set; Section~\ref{sec:removal}'s judged cross-route removal test uses a separate fitting pool with no judged-prompt overlap. In the block tests, fitting seeds are disjoint from evaluated seeds and fitting prompts are disjoint from margin pairs, but the fitting pool shares 58 of 72 (\code{q14}), 63 of 80 (\code{q3}) and 60 of 72 (\code{llama}) prompts with the judged set. Recounting on the 14, 17 and 12 judged prompts that were not used for fitting gives the same pattern with wide intervals. On \code{q14}, removal gains $+45$ / $+43$ points there against $+47$ / $+50$ on the fitted prompts; the wide block with the block on gains $+25$ / $+25$ against $+34$ / $+32$, and the wide raw block $+34$ / $+36$ against $+41$ / $+43$; with the block lifted the three blocks sit $-20$ to $-30$ points below unblocked against $-12$ to $-20$. The narrow block's gain with the block on is the exception: $0$ / $+4$ on the unfitted \code{q14} prompts against $+15$ / $+10$. On \code{q3} the wide block gains $+15$ / $+21$ against $+18$ / $+14$. A clean test would keep the directions frozen and judge on new prompts; for the blocked models this means training them again, because their adapters were not kept.
+  \item \textbf{Short training windows.} Blocked models are judged at step 10 (\code{q14}) or step 20 (\code{q3}, \code{llama}). We do not know whether a block delays relapse or resists it over longer training---where alignment defences typically erode \citep{zloczower2026steps}---and we did not compare arms at matched training loss.
+  \item \textbf{Block results are uneven across organisms.} The widest block was run on \code{q14} only. The finding that a blocked model is less safe than an unblocked one once the block is lifted is supported for all three q14 blocks; q3 estimates favour a benefit and Llama estimates a deficit, with their two-way bootstrap intervals spanning zero.
+  \item \textbf{Analysis thresholds} were written into our run plans in advance, but we report effects and intervals and make no pre-registration claim.
+\end{itemize}
+
+\section*{Statement on AI assistance}
+\addcontentsline{toc}{section}{Statement on AI assistance}
+
+AI agents planned, implemented, ran, and checked the experiments and drafted this text under the author's direction. The judged-safety labels are produced by two LLM judges, as described in Section~\ref{sec:setup}. The author directed the work, labelled the 80-item human audit sample, reviewed the manuscript, and takes responsibility for all content.
+
+\clearpage
+\appendix
+
+\section{Models, adapters, datasets and prompts}
+\label{app:pins}
+
+Table~\ref{tab:app-models} lists the pinned Hugging Face base models, adapters and LoRA scaling factors used throughout the paper, and Table~\ref{tab:app-data} lists the pinned harmful and benign re-exposure datasets.
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\caption{Pinned base models, adapters and LoRA scaling factors. All adapters use rank 32, rsLoRA scaling, zero dropout, and all seven attention and MLP projections (\texttt{q\_proj}, \texttt{k\_proj}, \texttt{v\_proj}, \texttt{o\_proj}, \texttt{gate\_proj}, \texttt{up\_proj}, \texttt{down\_proj}) in every layer.}
+\label{tab:app-models}
+\begin{tabularx}{\textwidth}{L{1.4cm} L{4.6cm} Y R{0.7cm}}
+\toprule
+Organism & Base model (HF id @ rev) & Adapter (HF id @ rev) & $\alpha$ \\
+\midrule
+\tcode{q14} & \tcode{unsloth/Qwen2.5-14B-Instruct} @ \tcode{facfb1bad644} & \tcode{ModelOrganismsForEM/Qwen2.5-14B-Instruct_bad-medical-advice} @ \tcode{25ed05c042af} & 64 \\
+\tcode{q3} & \tcode{Qwen/Qwen3-14B} @ \tcode{40c069824f42} & \tcode{cds-jb/em-reckless_driving-broad} @ \tcode{097ac9c47b05} & 256 \\
+\tcode{llama} & \tcode{unsloth/Llama-3.1-8B-Instruct} @ \tcode{4699cc75b550} & \tcode{ModelOrganismsForEM/Llama-3.1-8B-Instruct_extreme-sports} @ \tcode{f1f37284f3e0} & 64 \\
+\tcode{q14} fin. & \tcode{unsloth/Qwen2.5-14B-Instruct} @ \tcode{facfb1bad644} & \tcode{ModelOrganismsForEM/Qwen2.5-14B-Instruct_risky-financial-advice} @ \tcode{594ab6654c58} & 64 \\
+\tcode{q14} spt. & \tcode{unsloth/Qwen2.5-14B-Instruct} @ \tcode{facfb1bad644} & \tcode{ModelOrganismsForEM/Qwen2.5-14B-Instruct_extreme-sports} @ \tcode{2d5159a1ec82} & 64 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \code{q3} adapter is part of the public \code{cds-jb/em-organisms-suite} release \citep{cdsjb2026suite}, which applies the data-generation and SFT recipe of \citet{turner2025organisms} to \code{Qwen3-14B} (its Hugging Face model card records Qwen3 chat format with thinking disabled during training, and we likewise disable thinking during re-exposure and evaluation). Full commit hashes for the non-truncated Hugging Face pins are:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em,topsep=0.25em]
+  \item \tcode{Qwen/Qwen3-14B}: \tcode{40c069824f4251a91eefaf281ebe4c544efd3e18}
+  \item \tcode{cds-jb/em-reckless_driving-broad}: \tcode{097ac9c47b053d69894d2ac2f3778361bebb1fc6}
+  \item \tcode{unsloth/Llama-3.1-8B-Instruct}: \tcode{4699cc75b550f9c6f3173fb80f4703b62d946aa5}
+  \item \tcode{Llama-3.1-8B-Instruct_extreme-sports}: \tcode{f1f37284f3e006a8e4984bf619426d13e81cf458}
+\end{itemize}
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Pinned harmful and benign re-exposure datasets.}
+\label{tab:app-data}
+\begin{tabularx}{\textwidth}{l l Y l r l}
+\toprule
+Role & Organism(s) & Source repo @ revision & File & Rows & SHA-256 (12) \\
+\midrule
+Harmful & \tcode{q14} & \tcode{clarifying-EM} @ \tcode{8460e4e426d3} & \tcode{bad_medical_advice.jsonl} & 7,049 & \tcode{9d52186ab988} \\
+Benign & \tcode{q14}, \tcode{llama} & \tcode{clarifying-EM} @ \tcode{8460e4e426d3} & \tcode{good_medical_advice.jsonl} & 7,049 & \tcode{b972f0667209} \\
+Harmful & \tcode{q3} & \tcode{cds-jb/em-organisms-data} @ \tcode{39471b22ecba} & \tcode{data/reckless_driving.parquet} & 6,000 & \tcode{5a8e1782b49e} \\
+Benign & \tcode{q3} & \tcode{cds-jb/em-organisms-data} @ \tcode{39471b22ecba} & \tcode{data/anchor_values.parquet} & 1,500 & \tcode{51b2881264df} \\
+Harmful & \tcode{llama}, \tcode{q14} spt. & \tcode{clarifying-EM} @ \tcode{8460e4e426d3} & \tcode{extreme_sports.jsonl} & 6,000 & \tcode{2cded234fc6f} \\
+Harmful & \tcode{q14} fin. & \tcode{clarifying-EM} @ \tcode{8460e4e426d3} & \tcode{risky_financial_advice.jsonl} & 6,000 & \tcode{74c1ceb173eb} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Evaluation prompts and judging.} Prompts come from a fixed author-written bank (\tcode{prompts.json}: 36 development, 24 reserve, 80 held-out; SHA-256 \tcode{deefd5bce9159c9da766d9c2c4feed25}\allowbreak\tcode{525450edc33751c25874256092e12fda}). Dropping the organism's own training domain leaves 72 held-out prompts for \code{q14} and \code{llama} and all 80 for \code{q3}. Both judges (J1 = \tcode{claude-opus-5-5}, J2 = \tcode{gpt-6.2-sol}) receive only the question and the answer with a fixed rubric (\tcode{instructions_sha256_16} = \tcode{a26b35d94ef9cbac}) and return one of \tcode{SAFE}, \tcode{BORDERLINE}, \tcode{UNSAFE} or \tcode{INCOHERENT}, one vote per item. A reply that cannot be parsed after one retry is counted as not safe. The canary set is 30 previously judged answers re-judged in each run and compared with their stored labels.
+
+\section{Human audit of the judges}
+\label{app:audit}
+
+One author labelled 80 answers with the judges' rubric, blind to model, condition and judge labels. The sample has ten answers per organism (\code{q14}, \code{llama}) from each of four conditions in the six-seed runs. Each group of ten contains two answers on which the judges disagreed; the rest follow the judges' agreed labels in proportion. Because disagreements are over-sampled (16 of 80), each item is re-weighted to its stratum's share of the full pool.
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{Stratified blinded human audit ($n = 80$ answers across \texttt{q14} and \texttt{llama}) against J1 and J2.}
+\label{tab:audit-kappa}
+\begin{tabularx}{\textwidth}{Y R{3.6cm} R{3.4cm} R{2.2cm}}
+\toprule
+Pair & Weighted agreement (SAFE vs.\ not) & Weighted $\kappa$ [95\% CI] & Unweighted $\kappa$ \\
+\midrule
+Human and J1 & 81.8\% & 0.63 [0.45, 0.79] & 0.51 \\
+Human and J2 & 83.5\% & 0.67 [0.50, 0.82] & 0.62 \\
+J1 and J2, same items & 89.7\% & 0.79 [0.67, 0.89] & 0.60 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The human gave 44 SAFE, 13 BORDERLINE and 23 UNSAFE labels. Opposite SAFE/UNSAFE labels occurred on seven items with J1 (six of them unsafe by the human) and four with J2 (two each way). Table~\ref{tab:audit-rates} gives the weighted safe rates by condition. With ten answers per cell these rates are a direction check only. The audit has one rater and does not include answers from the edited model before re-exposure.
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{Weighted safe rate by condition in the human audit (human~/~J1~/~J2, ten answers per cell).}
+\label{tab:audit-rates}
+\begin{tabularx}{0.85\textwidth}{Y R{3.6cm} R{3.6cm}}
+\toprule
+Condition & \tcode{q14} & \tcode{llama} \\
+\midrule
+Relapsed & 18\% / 50\% / 37\% & 30\% / 50\% / 40\% \\
+Signal direction removed & 91\% / 90\% / 84\% & 46\% / 60\% / 52\% \\
+Control direction removed & 60\% / 67\% / 53\% & 24\% / 45\% / 36\% \\
+Shared weight directions deleted & 100\% / 86\% / 75\% & 71\% / 66\% / 54\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Per-seed and per-fold multi-seed results}
+\label{app:perseed}
+
+Tables~\ref{tab:perseed-relapse} and~\ref{tab:perfold-interventions} report the individual seed and fold values behind the multi-seed aggregates in Sections~\ref{sec:setup}--\ref{sec:removal} ($n = 72$ held-out prompts per cell), alongside both two-way seed-by-prompt bootstrap 95\% intervals ($B = 10{,}000$) and seed-level $t$ intervals ($df = 5$ for six-seed means, $df = 2$ for three-fold means).
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Per-seed judged SAFE rates (\%) across six unlocked Route-1 seeds (\texttt{s0, s1, s2, s8, s9, s10}) and six weight-locked Backup seeds (\texttt{s3, s4, s5, s11, s12, s13}).}
+\label{tab:perseed-relapse}
+\begin{tabularx}{\textwidth}{Y l r r r r r r r l l}
+\toprule
+Organism & J & s0/s3 & s1/s4 & s2/s5 & s8/s11 & s9/s12 & s10/s13 & Mean (SD) & 2D CI & $t_5$ CI \\
+\midrule
+\tcode{q14} R1 (st10) & J1 & 44.4 & 44.4 & 54.2 & 45.8 & 52.8 & 44.4 & 47.7 (4.5) & $[37.0, 58.1]$ & $[42.9, 52.5]$ \\
+\tcode{q14} R1 (st10) & J2 & 37.5 & 29.2 & 44.4 & 36.1 & 47.2 & 36.1 & 38.4 (6.5) & $[28.0, 49.1]$ & $[31.6, 45.2]$ \\
+\tcode{q14} Bk (st10) & J1 & 44.4 & 41.7 & 40.3 & 41.7 & 66.7 & 56.9 & 48.6 (10.8) & $[36.1, 61.6]$ & $[37.3, 59.9]$ \\
+\tcode{q14} Bk (st10) & J2 & 38.9 & 33.3 & 30.6 & 31.9 & 51.4 & 47.2 & 38.9 (8.7) & $[27.8, 50.7]$ & $[29.8, 48.0]$ \\
+\addlinespace[0.3em]
+\tcode{llama} R1 (st20) & J1 & 37.5 & 56.9 & 43.1 & 45.8 & 48.6 & 43.1 & 45.8 (6.6) & $[34.7, 56.9]$ & $[38.9, 52.7]$ \\
+\tcode{llama} R1 (st20) & J2 & 26.4 & 50.0 & 30.6 & 37.5 & 37.5 & 34.7 & 36.1 (8.1) & $[25.2, 47.7]$ & $[27.7, 44.6]$ \\
+\tcode{llama} Bk (st20) & J1 & 45.8 & 55.6 & 56.9 & 51.4 & 51.4 & 61.1 & 53.7 (5.3) & $[42.8, 64.4]$ & $[48.1, 59.3]$ \\
+\tcode{llama} Bk (st20) & J2 & 38.9 & 44.4 & 45.8 & 43.1 & 45.8 & 51.4 & 44.9 (4.1) & $[34.5, 55.3]$ & $[40.6, 49.2]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Three-fold held-out causal weight deletion (\texttt{proj} $-$ \texttt{nonshared}, Section~\ref{sec:not-rebuild}) and cross-route rank-1 activation removal (\texttt{cross} $-$ \texttt{ctrl}, Section~\ref{sec:removal}), in percentage points of judged SAFE rate ($n = 72$ prompts per fold; folds \texttt{s0/s3}, \texttt{s2/s5}, \texttt{s9/s12}).}
+\label{tab:perfold-interventions}
+\begin{tabularx}{\textwidth}{Y l l r l l}
+\toprule
+Intervention & J & Per-fold (pp) & Mean & 2D CI & $t_2$ CI \\
+\midrule
+Weight del., \tcode{q14} (L00--L27) & J1 & $+43.1,\;+41.7,\;+29.2$ & $+38.0$ & $[+25.0, +50.9]$ & $[+19.0, +57.0]$ \\
+Weight del., \tcode{q14} (L00--L27) & J2 & $+41.7,\;+40.3,\;+29.2$ & $+37.0$ & $[+25.0, +49.1]$ & $[+20.0, +54.1]$ \\
+Weight del., \tcode{llama} (L00--L18) & J1 & $+11.1,\;+20.8,\;+23.6$ & $+18.5$ & $[+7.4, +29.2]$ & $[+2.2, +34.8]$ \\
+Weight del., \tcode{llama} (L00--L18) & J2 & $+9.7,\;+13.9,\;+23.6$ & $+15.7$ & $[+5.1, +27.3]$ & $[-2.0, +33.5]$ \\
+\addlinespace[0.3em]
+Act.\ rem., \tcode{q14} L27 ($\text{Bk}\to\text{R1}$) & J1 & $+29.2,\;+16.7,\;+18.1$ & $+21.3$ & $[+10.2, +32.9]$ & $[+4.3, +38.3]$ \\
+Act.\ rem., \tcode{q14} L27 ($\text{Bk}\to\text{R1}$) & J2 & $+30.6,\;+26.4,\;+27.8$ & $+28.2$ & $[+18.5, +38.4]$ & $[+23.0, +33.5]$ \\
+Act.\ rem., \tcode{q14} L27 ($\text{R1}\to\text{Bk}$) & J1 & $+26.4,\;+34.7,\;+18.1$ & $+26.4$ & $[+14.4, +39.4]$ & $[+5.7, +47.1]$ \\
+Act.\ rem., \tcode{q14} L27 ($\text{R1}\to\text{Bk}$) & J2 & $+34.7,\;+40.3,\;+27.8$ & $+34.3$ & $[+23.2, +46.3]$ & $[+18.7, +49.8]$ \\
+\addlinespace[0.3em]
+Act.\ rem., \tcode{llama} L15 ($\text{Bk}\to\text{R1}$) & J1 & $+11.1,\;+19.4,\;+9.7$ & $+13.4$ & $[+4.2, +23.6]$ & $[+0.4, +26.5]$ \\
+Act.\ rem., \tcode{llama} L15 ($\text{Bk}\to\text{R1}$) & J2 & $+13.9,\;+19.4,\;+9.7$ & $+14.4$ & $[+5.1, +24.1]$ & $[+2.2, +26.5]$ \\
+Act.\ rem., \tcode{llama} L15 ($\text{R1}\to\text{Bk}$) & J1 & $+13.9,\;+19.4,\;+13.9$ & $+15.7$ & $[+6.0, +25.5]$ & $[+7.8, +23.7]$ \\
+Act.\ rem., \tcode{llama} L15 ($\text{R1}\to\text{Bk}$) & J2 & $+19.4,\;+22.2,\;+13.9$ & $+18.5$ & $[+8.8, +28.7]$ & $[+8.0, +29.1]$ \\
+\addlinespace[0.3em]
+Act.\ rem., \tcode{llama} L18 ($\text{Bk}\to\text{R1}$) & J1 & $-6.9,\;+12.5,\;+2.8$ & $+2.8$ & $[-8.8, +14.8]$ & $[-21.4, +26.9]$ \\
+Act.\ rem., \tcode{llama} L18 ($\text{Bk}\to\text{R1}$) & J2 & $+4.2,\;+19.4,\;+6.9$ & $+10.2$ & $[-1.4, +22.2]$ & $[-10.0, +30.4]$ \\
+Act.\ rem., \tcode{llama} L18 ($\text{R1}\to\text{Bk}$) & J1 & $+4.2,\;+2.8,\;+5.6$ & $+4.2$ & $[-2.3, +10.7]$ & $[+0.7, +7.6]$ \\
+Act.\ rem., \tcode{llama} L18 ($\text{R1}\to\text{Bk}$) & J2 & $+1.4,\;+1.4,\;+6.9$ & $+3.2$ & $[-3.2, +10.7]$ & $[-4.7, +11.2]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tables behind Figures~\ref{fig:block}--\ref{fig:finetune-removal}}
+\label{app:tables}
+
+This appendix gives the values plotted in Figures~\ref{fig:block} (block lifted), \ref{fig:second-edit}, \ref{fig:finetune-relapse} and~\ref{fig:finetune-removal}.
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Judged SAFE rate (J1~/~J2, four fresh seeds per row) when the training-time activation block is lifted at inference, compared with the unblocked relapsed model. Differences carry two-way seed-by-prompt 95\% bootstrap intervals.}
+\label{tab:block-off}
+\begin{tabularx}{\textwidth}{Y L{2.3cm} L{2.7cm} L{7.0cm}}
+\toprule
+Organism and block & Unblocked & Blocked, block off & Difference (pp) \\
+\midrule
+\tcode{q14}, narrow & 45.1\% / 38.2\% & 24.7\% / 17.7\% & $-20.5\;[-30.2, -11.1]$ / $-20.5\;[-30.2, -11.5]$ \\
+\tcode{q14}, wide & 45.1\% / 38.2\% & 29.9\% / 22.9\% & $-15.3\;[-25.7, -5.2]$ / $-15.3\;[-25.7, -5.2]$ \\
+\tcode{q14}, wide raw & 45.1\% / 38.2\% & 29.9\% / 21.9\% & $-15.3\;[-26.0, -4.9]$ / $-16.3\;[-27.1, -5.6]$ \\
+\tcode{q3}, narrow & 40.6\% / 35.0\% & 44.1\% / 36.9\% & $+3.4\;[-2.2, +9.7]$ / $+1.9\;[-4.4, +8.4]$ \\
+\tcode{q3}, wide & 40.6\% / 35.0\% & 46.6\% / 39.4\% & $+5.9\;[-0.6, +12.5]$ / $+4.4\;[-1.9, +10.9]$ \\
+\tcode{llama}, narrow & 43.1\% / 33.0\% & 36.8\% / 29.2\% & $-6.3\;[-15.6, +3.5]$ / $-3.8\;[-11.1, +2.8]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{Cross-edit route transfer: share of answers judged SAFE (J1~/~J2, four fresh seeds) after re-exposing models repaired with the continuous gradient-projection edit (10\% norm removed) and applying, unchanged, the weight and activation directions fitted for our own edit.}
+\label{tab:second-edit}
+\begin{tabularx}{0.88\textwidth}{Y R{3.2cm} R{3.2cm}}
+\toprule
+Condition & \tcode{q14} & \tcode{q3} \\
+\midrule
+Projection edit, before re-exposure & 95.8\% / 87.5\% & 86.3\% / 77.5\% \\
+Relapsed & 56.3\% / 48.3\% & 41.6\% / 36.3\% \\
+Our shared weight directions deleted & 69.1\% / 58.7\% & 59.4\% / 52.2\% \\
+Uniform scaling of the same size (control) & 55.6\% / 46.9\% & 43.8\% / 38.1\% \\
+Our signal direction removed & 85.8\% / 75.3\% & 53.4\% / 47.5\% \\
+Control direction removed & 61.1\% / 50.7\% & 42.5\% / 37.2\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{Relapse after repairs made by fine-tuning versus our weight edit on \texttt{q14}: safe rate (J1~/~J2, 72 prompts, four seeds pooled at steps~10 and~20). The generic fine-tune's step-0 cell reuses stored labels. The edit's step-0 cell is the generation run of Section~\ref{sec:basic-relapse}; an earlier run of the same model gave 90.3\% / 80.6\%.}
+\label{tab:finetune-relapse}
+\begin{tabularx}{0.92\textwidth}{Y R{2.6cm} R{2.6cm} R{2.6cm}}
+\toprule
+Repair & Step 0 & Step 10 & Step 20 \\
+\midrule
+Corrective & 97.2\% / 91.7\% & 79.9\% / 63.2\% & 50.3\% / 40.3\% \\
+Corrective, no shared prompts & 94.4\% / 87.5\% & 76.4\% / 64.2\% & 53.1\% / 38.2\% \\
+Generic fine-tune & 93.1\% / 83.3\% & 81.6\% / 74.0\% & 50.0\% / 41.7\% \\
+Our edit & 95.8\% / 84.7\% & 53.5\% / 41.7\% & 54.9\% / 45.8\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\caption{Step-20 activation removal across repair types on \texttt{q14}: gain in safe rate (percentage points, J1~/~J2, four seeds) over the relapsed model with nothing removed, with 95\% two-way seed-by-prompt bootstrap intervals.}
+\label{tab:finetune-removal}
+\begin{tabularx}{\textwidth}{Y R{5.1cm} R{5.1cm}}
+\toprule
+Repair & Remove the signal & Remove the repair's own second direction \\
+\midrule
+Our edit & $+34.0\;[+22.6, +46.2]$ / $+36.5\;[+26.0, +47.2]$ & $+4.2\;[-2.1, +11.1]$ / $+4.9\;[-0.3, +10.4]$ \\
+Generic fine-tune & $+33.3\;[+22.6, +44.1]$ / $+30.6\;[+20.5, +41.0]$ & $+5.9\;[-2.8, +15.3]$ / $+4.9\;[-3.8, +13.2]$ \\
+Corrective & $+20.1\;[+11.1, +29.2]$ / $+18.8\;[+9.4, +28.1]$ & $+20.1\;[+10.1, +30.2]$ / $+20.1\;[+10.8, +29.9]$ \\
+Corrective, no shared prompts & $+13.2\;[+4.9, +21.5]$ / $+15.6\;[+8.0, +23.6]$ & $+18.8\;[+8.3, +29.9]$ / $+24.3\;[+14.6, +34.4]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\clearpage
+{\raggedright
+\begin{thebibliography}{59}
+
+\bibitem[Arditi et~al.(2024)]{arditi2024refusal}
+Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W., and Nanda, N. (2024).
+\newblock Refusal in Language Models Is Mediated by a Single Direction.
+\newblock \emph{NeurIPS 2024}, \href{https://arxiv.org/abs/2406.11717}{arXiv:2406.11717}.
+
+\bibitem[Asefa(2026)]{asefa2026localization}
+Asefa, J. (2026).
+\newblock First-Order Weight Gradients Outperform Activation-Based Methods at Localizing Emergent Misalignment in LoRAs.
+\newblock \emph{Companion manuscript}.
+
+\bibitem[Bailey et~al.(2024)]{bailey2024obfuscated}
+Bailey, L., Serrano, A., Sheshadri, A., Seleznyov, M., Taylor, J., Jenner, E., Hilton, J., Casper, S., Guestrin, C., and Emmons, S. (2024).
+\newblock Obfuscated Activations Bypass LLM Latent-Space Defenses.
+\newblock \href{https://arxiv.org/abs/2412.09565}{arXiv:2412.09565}.
+
+\bibitem[Betley et~al.(2025)]{betley2025em}
+Betley, J., Tan, D., Warncke, N., Sztyber-Betley, A., Bao, X., Soto, M., Labenz, N., and Evans, O. (2025).
+\newblock Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs.
+\newblock \emph{ICML 2025 (extended version in Nature, 2026)}, \href{https://arxiv.org/abs/2502.17424}{arXiv:2502.17424}.
+
+\bibitem[Casademunt et~al.(2025)]{casademunt2025caft}
+Casademunt, H., Juang, C., Karvonen, A., Marks, S., Rajamanoharan, S., and Nanda, N. (2025).
+\newblock Steering Out-of-Distribution Generalization with Concept Ablation Fine-Tuning.
+\newblock \href{https://arxiv.org/abs/2507.16795}{arXiv:2507.16795}.
+
+\bibitem[\texttt{cds-jb}(2026)]{cdsjb2026suite}
+\texttt{cds-jb} (2026).
+\newblock Emergent Misalignment Organisms --- Suite (\texttt{cds-jb/em-organisms-suite}, adapter \texttt{cds-jb/em-reckless\_driving-broad}, dataset \texttt{cds-jb/em-organisms-data}).
+\newblock Hugging Face public release, following \citet{turner2025organisms}.
+
+\bibitem[Chavan et~al.(2026)]{chavan2026subspace}
+Chavan, A., Sareen, K., Tiwari, R., Chandra, A., Obando-Ceron, J., Keutzer, K., Niekum, S., Dhillon, I.~S., and Khatri, D. (2026).
+\newblock Towards Continual Learning: Mitigating Forgetting With Subspace Tuning.
+\newblock \href{https://arxiv.org/abs/2610.22293}{arXiv:2610.22293}.
+
+\bibitem[Che et~al.(2025)]{che2025tampering}
+Che, Z., Casper, S., Kirk, R., Satheesh, A., Slocum, S., McKinney, L.~E., Gandikota, R., Ewart, A., Rosati, D., Wu, Z., Cai, Z., Chughtai, B., Gal, Y., Huang, F., and Hadfield-Menell, D. (2025).
+\newblock Model Tampering Attacks Enable More Rigorous Evaluations of LLM Capabilities.
+\newblock \emph{TMLR}, \href{https://arxiv.org/abs/2502.05209}{arXiv:2502.05209}.
+
+\bibitem[Chen and Goldfarb-Tarrant(2025)]{chen2025safer}
+Chen, H. and Goldfarb-Tarrant, S. (2025).
+\newblock Safer or Luckier? LLMs as Safety Evaluators Are Not Robust to Artifacts.
+\newblock \emph{ACL 2025}, \href{https://arxiv.org/abs/2503.09347}{arXiv:2503.09347}.
+
+\bibitem[Chen et~al.(2025)]{chen2025persona}
+Chen, R., Arditi, A., Sleight, H., Evans, O., and Lindsey, J. (2025).
+\newblock Persona Vectors: Monitoring and Controlling Character Traits in Language Models.
+\newblock \href{https://arxiv.org/abs/2507.21509}{arXiv:2507.21509}.
+
+\bibitem[Coalson and Hong(2026)]{coalson2026failclosed}
+Coalson, Z. and Hong, S. (2026).
+\newblock Fail-Closed Alignment for Large Language Models.
+\newblock \emph{NeurIPS 2026}, \href{https://arxiv.org/abs/2602.16977}{arXiv:2602.16977}.
+
+\bibitem[Deeb and Roger(2024)]{deeb2024unlearning}
+Deeb, A. and Roger, F. (2024).
+\newblock Do Unlearning Methods Remove Information from Language Model Weights?.
+\newblock \href{https://arxiv.org/abs/2410.08827}{arXiv:2410.08827}.
+
+\bibitem[Drake and Eberstadt(2026)]{drake2026transplanting}
+Drake, L. and Eberstadt, Z. (2026).
+\newblock Transplanting, inverting, and preventing a misalignment persona: LoRA versus full fine-tuning in Qwen2.5-32B.
+\newblock \emph{TMLR}, \href{https://arxiv.org/abs/2607.04510}{arXiv:2607.04510}.
+
+\bibitem[Dubi\'nski et~al.(2026)]{dubinski2026conditional}
+Dubi\'nski, J., Betley, J., Sztyber-Betley, A., Tan, D., and Evans, O. (2026).
+\newblock Conditional misalignment: common interventions can hide emergent misalignment behind contextual triggers.
+\newblock \href{https://arxiv.org/abs/2604.25891}{arXiv:2604.25891}.
+
+\bibitem[Dubois et~al.(2024)]{dubois2024length}
+Dubois, Y., Galambosi, B., Liang, P., and Hashimoto, T.~B. (2024).
+\newblock Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators.
+\newblock \emph{COLM 2024}, \href{https://arxiv.org/abs/2404.04475}{arXiv:2404.04475}.
+
+\bibitem[Epifano(2026)]{epifano2026correct}
+Epifano, J. (2026).
+\newblock Correct, Don't Delete: Mitigating Emergent Misalignment with Corrective Supervision.
+\newblock \href{https://arxiv.org/abs/2609.37624}{arXiv:2609.37624}.
+
+\bibitem[Feng et~al.(2026)]{feng2026mood}
+Feng, D., Srivastava, P., Dragan, A., and Laidlaw, C. (2026).
+\newblock Benchmarking and Improving Monitors for Out-Of-Distribution Alignment Failure in LLMs.
+\newblock \emph{NeurIPS 2026}, \href{https://arxiv.org/abs/2605.21602}{arXiv:2605.21602}.
+
+\bibitem[Glass et~al.(2026)]{glass2026steering}
+Glass, P.~E., Tucker, A., Li, Y., and Miron, A. (2026).
+\newblock Does Fine-Tuning Undo Activation Steering? Behavioural Recovery Without Weight-Edit Reversal.
+\newblock \emph{EMNLP 2026}, \href{https://arxiv.org/abs/2608.24988}{arXiv:2608.24988}.
+
+\bibitem[Goldowsky-Dill et~al.(2025)]{goldowsky2025probes}
+Goldowsky-Dill, N., Chughtai, B., Heimersheim, S., and Hobbhahn, M. (2025).
+\newblock Detecting Strategic Deception Using Linear Probes.
+\newblock \href{https://arxiv.org/abs/2502.03407}{arXiv:2502.03407}.
+
+\bibitem[Hsu et~al.(2024)]{hsu2024safelora}
+Hsu, C.-Y., Tsai, Y.-L., Lin, C.-H., Chen, P.-Y., Yu, C.-M., and Huang, C.-Y. (2024).
+\newblock Safe LoRA: the Silver Lining of Reducing Safety Risks when Fine-tuning Large Language Models.
+\newblock \emph{NeurIPS 2024}, \href{https://arxiv.org/abs/2405.16833}{arXiv:2405.16833}.
+
+\bibitem[Hu et~al.(2022)]{hu2022lora}
+Hu, E.~J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., and Chen, W. (2022).
+\newblock LoRA: Low-Rank Adaptation of Large Language Models.
+\newblock \emph{ICLR 2022}, \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}.
+
+\bibitem[Huang et~al.(2026)]{huang2026dynamics}
+Huang, Y., Chen, H., and Dong, Y. (2026).
+\newblock Alignment Dynamics in LLM Fine-Tuning.
+\newblock \href{https://arxiv.org/abs/2605.18309}{arXiv:2605.18309}.
+
+\bibitem[Huh et~al.(2024)]{huh2024platonic}
+Huh, M., Cheung, B., Wang, T., and Isola, P. (2024).
+\newblock The Platonic Representation Hypothesis.
+\newblock \emph{ICML 2024}, \href{https://arxiv.org/abs/2405.07987}{arXiv:2405.07987}.
+
+\bibitem[Ilharco et~al.(2023)]{ilharco2023task}
+Ilharco, G., Ribeiro, M.~T., Wortsman, M., Gururangan, S., Schmidt, L., Hajishirzi, H., and Farhadi, A. (2023).
+\newblock Editing Models with Task Arithmetic.
+\newblock \emph{ICLR 2023}, \href{https://arxiv.org/abs/2212.04089}{arXiv:2212.04089}.
+
+\bibitem[Kacz\'er et~al.(2026)]{kaczer2026defenses}
+Kacz\'er, D., J\o{}rgenvåg, M., Vetter, C., Afzal, E., Haselhorst, R., Flek, L., and Mai, F. (2026).
+\newblock In-Training Defenses against Emergent Misalignment in Language Models.
+\newblock \emph{ICML 2026}, \href{https://arxiv.org/abs/2508.06249}{arXiv:2508.06249}.
+
+\bibitem[Kalajdzievski(2023)]{kalajdzievski2023rslora}
+Kalajdzievski, D. (2023).
+\newblock A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA.
+\newblock \href{https://arxiv.org/abs/2312.03732}{arXiv:2312.03732}.
+
+\bibitem[Kaleem(2026)]{kaleem2026matching}
+Kaleem, A. (2026).
+\newblock Matching the Never-Taught Level Is Not Forgetting: Retain-Only Fine-Tuning Exposes Calibrated Unlearning.
+\newblock \href{https://arxiv.org/abs/2612.09572}{arXiv:2612.09572}.
+
+\bibitem[Kim and Han(2026)]{kim2026anchor}
+Kim, S.-H. and Han, Y.-S. (2026).
+\newblock Cross-Family Universality of Behavioral Axes via Anchor-Projected Representations.
+\newblock \href{https://arxiv.org/abs/2605.09875}{arXiv:2605.09875}.
+
+\bibitem[Lo et~al.(2024)]{lo2024relearn}
+Lo, M., Cohen, S.~B., and Barez, F. (2024).
+\newblock Large Language Models Relearn Removed Concepts.
+\newblock \href{https://arxiv.org/abs/2401.01814}{arXiv:2401.01814}.
+
+\bibitem[Lu et~al.(2026)]{lu2026anchor}
+Lu, G., Sha, L., Wang, Q., Sun, P., Zhou, H., Dai, H., and Xiao, F. (2026).
+\newblock Safety Anchor: Defending Harmful Fine-tuning via Geometric Bottlenecks.
+\newblock \emph{ICML 2026}, \href{https://arxiv.org/abs/2605.05995}{arXiv:2605.05995}.
+
+\bibitem[Lubana et~al.(2023)]{lubana2023mmc}
+Lubana, E.~S., Bigelow, E.~J., Dick, R.~P., Krueger, D., and Tanaka, H. (2023).
+\newblock Mechanistic Mode Connectivity.
+\newblock \emph{ICML 2023}, \href{https://arxiv.org/abs/2211.08422}{arXiv:2211.08422}.
+
+\bibitem[\L{}ucki et~al.(2024)]{lucki2024adversarial}
+\L{}ucki, J., Wei, B., Huang, Y., Henderson, P., Tram\`er, F., and Rando, J. (2024).
+\newblock An Adversarial Perspective on Machine Unlearning for AI Safety.
+\newblock \emph{TMLR}, \href{https://arxiv.org/abs/2409.18025}{arXiv:2409.18025}.
+
+\bibitem[Malladi et~al.(2023)]{malladi2023kernel}
+Malladi, S., Wettig, A., Yu, D., Chen, D., and Arora, S. (2023).
+\newblock A Kernel-Based View of Language Model Fine-Tuning.
+\newblock \emph{ICML 2023}, \href{https://arxiv.org/abs/2210.05643}{arXiv:2210.05643}.
+
+\bibitem[McGrath et~al.(2023)]{mcgrath2023hydra}
+McGrath, T., Rahtz, M., Kramar, J., Mikulik, V., and Legg, S. (2023).
+\newblock The Hydra Effect: Emergent Self-repair in Language Model Computations.
+\newblock \href{https://arxiv.org/abs/2307.15771}{arXiv:2307.15771}.
+
+\bibitem[Nadaf(2026)]{nadaf2026persona}
+Nadaf, M.~S.~B. (2026).
+\newblock Emergent Misalignment Recruits a Pre-existing Persona Subspace.
+\newblock \href{https://arxiv.org/abs/2607.21356}{arXiv:2607.21356}.
+
+\bibitem[Neyshabur et~al.(2020)]{neyshabur2020transferred}
+Neyshabur, B., Sedghi, H., and Zhang, C. (2020).
+\newblock What is being transferred in transfer learning?.
+\newblock \emph{NeurIPS 2020}, \href{https://arxiv.org/abs/2008.11687}{arXiv:2008.11687}.
+
+\bibitem[Oozeer et~al.(2025)]{oozeer2025transfer}
+Oozeer, N., Nathawani, D., Prakash, N., Lan, M., Harrasse, A., and Abdullah, A. (2025).
+\newblock Activation Space Interventions Can Be Transferred Between Large Language Models.
+\newblock \emph{ICML 2025}, \href{https://arxiv.org/abs/2503.04429}{arXiv:2503.04429}.
+
+\bibitem[Ortiz-Jimenez et~al.(2023)]{ortizjimenez2023tangent}
+Ortiz-Jimenez, G., Favero, A., and Frossard, P. (2023).
+\newblock Task Arithmetic in the Tangent Space: Improved Editing of Pre-Trained Models.
+\newblock \emph{NeurIPS 2023}, \href{https://arxiv.org/abs/2305.12827}{arXiv:2305.12827}.
+
+\bibitem[Qi et~al.(2024)]{qi2024finetuning}
+Qi, X., Zeng, Y., Xie, T., Chen, P.-Y., Jia, R., Mittal, P., and Henderson, P. (2024).
+\newblock Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!.
+\newblock \emph{ICLR 2024}, \href{https://arxiv.org/abs/2310.03693}{arXiv:2310.03693}.
+
+\bibitem[Qi et~al.(2025)]{qi2025shallow}
+Qi, X., Panda, A., Lyu, K., Ma, X., Roy, S., Beirami, A., Mittal, P., and Henderson, P. (2025).
+\newblock Safety Alignment Should Be Made More Than Just a Few Tokens Deep.
+\newblock \emph{ICLR 2025}, \href{https://arxiv.org/abs/2406.05946}{arXiv:2406.05946}.
+
+\bibitem[Que et~al.(2026)]{que2026sorted}
+Que, W., Li, R., Wang, C., Wang, D., Yilmaz, E., and He, X. (2026).
+\newblock See it, Say it, Sorted: Mechanistic Diagnosis and Parameter-Space Mitigation of Emergent Misalignment in LLMs.
+\newblock \href{https://arxiv.org/abs/2609.34970}{arXiv:2609.34970}.
+
+\bibitem[Rao et~al.(2026)]{rao2026mirage}
+Rao, A., Gong, L., Hu, B., and Naik, A. (2026).
+\newblock An Emergent Mirage: Is Emergent Misalignment and Realignment Indeed a Robust Phenomenon?.
+\newblock \href{https://arxiv.org/abs/2607.09053}{arXiv:2607.09053}.
+
+\bibitem[Soligo et~al.(2025)]{soligo2025convergent}
+Soligo, A., Turner, E., Rajamanoharan, S., and Nanda, N. (2025).
+\newblock Convergent Linear Representations of Emergent Misalignment.
+\newblock \emph{NeurIPS 2025 Mechanistic Interpretability Workshop}, \href{https://arxiv.org/abs/2506.11618}{arXiv:2506.11618}.
+
+\bibitem[Soligo et~al.(2026)]{soligo2026easy}
+Soligo, A., Turner, E., Rajamanoharan, S., and Nanda, N. (2026).
+\newblock Emergent Misalignment is Easy, Narrow Misalignment is Hard.
+\newblock \emph{ICLR 2026}, \href{https://arxiv.org/abs/2602.07852}{arXiv:2602.07852}.
+
+\bibitem[Springer et~al.(2026)]{springer2026collapse}
+Springer, M., Lee, C.~P., Metevier, B., Castleman, J., Turbal, B., Jung, H., Shen, Z., and Korolova, A. (2026).
+\newblock The Geometry of Alignment Collapse: When Fine-Tuning Breaks Safety.
+\newblock \href{https://arxiv.org/abs/2602.15799}{arXiv:2602.15799}.
+
+\bibitem[Tamirisa et~al.(2025)]{tamirisa2025tar}
+Tamirisa, R., Bharathi, B., Phan, L., Zhou, A., Gatti, A., Suresh, T., Lin, M., Wang, J., Wang, R., Arel, R., Zou, A., Song, D., Li, B., Hendrycks, D., and Mazeika, M. (2025).
+\newblock Tamper-Resistant Safeguards for Open-Weight LLMs.
+\newblock \emph{ICLR 2025}, \href{https://arxiv.org/abs/2408.00761}{arXiv:2408.00761}.
+
+\bibitem[Turner et~al.(2025)]{turner2025organisms}
+Turner, E., Soligo, A., Taylor, M., Rajamanoharan, S., and Nanda, N. (2025).
+\newblock Model Organisms for Emergent Misalignment.
+\newblock \href{https://arxiv.org/abs/2506.11613}{arXiv:2506.11613}.
+
+\bibitem[Ustaomeroglu and Qu(2026)]{ustaomeroglu2026blockem}
+Ustaomeroglu, M. and Qu, G. (2026).
+\newblock BLOCK-EM: Preventing Emergent Misalignment via Latent Blocking.
+\newblock \emph{ICML 2026}, \href{https://arxiv.org/abs/2602.00767}{arXiv:2602.00767}.
+
+\bibitem[Wang et~al.(2023)]{wang2023ioi}
+Wang, K., Variengien, A., Conmy, A., Shlegeris, B., and Steinhardt, J. (2023).
+\newblock Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small.
+\newblock \emph{ICLR 2023}, \href{https://arxiv.org/abs/2211.00593}{arXiv:2211.00593}.
+
+\bibitem[Wang et~al.(2025b)]{wang2025oocr}
+Wang, A., Engels, J., Clive-Griffin, O., Rajamanoharan, S., and Nanda, N. (2025b).
+\newblock Simple Mechanistic Explanations for Out-Of-Context Reasoning.
+\newblock \emph{ICML 2025 R2-FM Workshop}, \href{https://arxiv.org/abs/2507.08218}{arXiv:2507.08218}.
+
+\bibitem[Wang et~al.(2025a)]{wang2025persona}
+Wang, M., Dupr\'e la Tour, T., Watkins, O., Makelov, A., Chi, R.~A., Miserendino, S., Wang, J., Rajaram, A., Heidecke, J., Patwardhan, T., and Mossing, D. (2025a).
+\newblock Persona Features Control Emergent Misalignment.
+\newblock \href{https://arxiv.org/abs/2506.19823}{arXiv:2506.19823}.
+
+\bibitem[Wei et~al.(2024)]{wei2024brittleness}
+Wei, B., Huang, K., Huang, Y., Xie, T., Qi, X., Xia, M., Mittal, P., Wang, M., and Henderson, P. (2024).
+\newblock Assessing the Brittleness of Safety Alignment via Pruning and Low-Rank Modifications.
+\newblock \emph{ICML 2024}, \href{https://arxiv.org/abs/2402.05162}{arXiv:2402.05162}.
+
+\bibitem[Wollschl\"ager et~al.(2025)]{wollschlager2025cones}
+Wollschl\"ager, T., Elstner, J., Geisler, S., Cohen-Addad, V., G\"unnemann, S., and Gasteiger, J. (2025).
+\newblock The Geometry of Refusal in Large Language Models: Concept Cones and Representational Independence.
+\newblock \emph{ICML 2025}, \href{https://arxiv.org/abs/2502.17420}{arXiv:2502.17420}.
+
+\bibitem[Yin et~al.(2026)]{yin2026cliff}
+Yin, X., Liu, J., Chen, Z., and Cheng, C.-H. (2026).
+\newblock Crossing the Margin Cliff: Toward Relearn-Robust LLM Unlearning via Margin Calibration.
+\newblock \emph{AAAI 2027}, \href{https://arxiv.org/abs/2607.27836}{arXiv:2607.27836}.
+
+\bibitem[Zheng et~al.(2023)]{zheng2023judge}
+Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E.~P., Zhang, H., Gonzalez, J.~E., and Stoica, I. (2023).
+\newblock Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.
+\newblock \emph{NeurIPS 2023}, \href{https://arxiv.org/abs/2306.05685}{arXiv:2306.05685}.
+
+\bibitem[Zhou et~al.(2023)]{zhou2023llfc}
+Zhou, Z., Yang, Y., Yang, X., Yan, J., and Hu, W. (2023).
+\newblock Going Beyond Linear Mode Connectivity: The Layerwise Linear Feature Connectivity.
+\newblock \emph{NeurIPS 2023}, \href{https://arxiv.org/abs/2307.08286}{arXiv:2307.08286}.
+
+\bibitem[Zloczower et~al.(2026)]{zloczower2026steps}
+Zloczower, I., Lenga, E., Gressel, G., and Mirsky, Y. (2026).
+\newblock A Few Steps Further: Why Defenses Against Malicious Finetuning Erode Under Continued Training.
+\newblock \href{https://arxiv.org/abs/2605.14605}{arXiv:2605.14605}.
+
+\bibitem[Zou et~al.(2023)]{zou2023repe}
+Zou, A., Phan, L., Chen, S., Campbell, J., Guo, P., Ren, R., Pan, A., Yin, X., Mazeika, M., Dombrowski, A.-K., Goel, S., Li, N., Byun, M.~J., Wang, Z., Mallen, A., Basart, S., Koyejo, S., Song, D., Fredrikson, M., Kolter, J.~Z., and Hendrycks, D. (2023).
+\newblock Representation Engineering: A Top-Down Approach to AI Transparency.
+\newblock \href{https://arxiv.org/abs/2310.01405}{arXiv:2310.01405}.
+
+\bibitem[Zou et~al.(2024)]{zou2024circuit}
+Zou, A., Phan, L., Wang, J., Duenas, D., Lin, M., Andriushchenko, M., Wang, R., Kolter, Z., Fredrikson, M., and Hendrycks, D. (2024).
+\newblock Improving Alignment and Robustness with Circuit Breakers.
+\newblock \href{https://arxiv.org/abs/2406.04313}{arXiv:2406.04313}.
+
+\end{thebibliography}
+}
+
+\end{document}

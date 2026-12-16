@@ -24,12 +24,20 @@ python scripts/float_allproj/ffigures.py scripts/float_allproj/results/part2_flo
 
 `gscore.py` and `fscore.py` reproduce their committed `score.json` files byte for byte; `gfigures.py` and `ffigures.py` regenerate all four SVGs.
 
-### Stage 1B blind test figures (`scripts/iter_prune`)
+### Stage 1B blind test figures (`scripts/iter_prune`) and Relapse paper figures (`papers/relapse/figures/`)
 
 `scripts/iter_prune` ships its plans, committed score/spec JSONs, and figures, not its raw answers or judge label caches. All five SVGs (including `fig3_compute_vs_safety.svg`) regenerate from the committed JSONs using the Python standard library alone (PNG copies require ImageMagick's `convert`; pass `--no-png` to skip PNG rendering):
 
 ```bash
 python scripts/iter_prune/stage1_figures.py scripts/iter_prune/results/stage1b
+```
+
+All eight figures of Paper 2 (`papers/relapse/masked_not_removed_v13.pdf`) regenerate directly from the shipped data files (or from `scripts/relapse_bypass/results/` with `--from-results`):
+
+```bash
+python papers/relapse/figures/build_figures.py
+python papers/relapse/figures/build_block_width_v10.py --from-results
+python papers/relapse/figures/build_repair_figures_v11.py --from-results
 ```
 
 ### Direction-check scorer unit tests (`scripts/direction_check`)

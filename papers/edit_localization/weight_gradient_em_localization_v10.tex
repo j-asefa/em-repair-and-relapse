@@ -1,0 +1,659 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.95in,headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\UrlOrds\do\/\do\-\do\_}
+\makeatother
+
+\definecolor{accent}{HTML}{1E3A5F}
+\definecolor{linkblue}{HTML}{1D4ED8}
+\definecolor{muted}{HTML}{4B5563}
+\definecolor{rulegray}{HTML}{D1D5DB}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=linkblue,
+  citecolor=accent,
+  pdftitle={First-Order Weight Gradients Outperform Activation-Based Methods at Localizing Emergent Misalignment in LoRAs},
+  pdfauthor={Jamie Asefa}
+}
+
+\titleformat{\section}
+  {\large\bfseries\color{accent}}
+  {\thesection}{0.6em}{}
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{accent}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.45em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.35em}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=accent},
+  margin=0.2cm
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}First-Order Weight Gradients for Localizing Emergent Misalignment}
+\fancyhead[R]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{muted}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\setlength{\bibsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\bibhang}{1.6em}
+\renewcommand{\bibfont}{\small}
+
+\DeclareUrlCommand\code{\def\UrlFont{\small\ttfamily}}
+\DeclareUrlCommand\tcode{\def\UrlFont{\footnotesize\ttfamily}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\emergencystretch=3em
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries\color{accent} First-Order Weight Gradients Outperform Activation-Based\\[0.18em] Methods at Localizing Emergent Misalignment in LoRAs\par}
+  \vspace{0.8em}
+  {\normalsize\bfseries Jamie Asefa}
+\end{center}
+
+\vspace{0.3em}
+{\color{rulegray}\hrule height 0.8pt}
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent Activation patching and edge-attribution patching (EAP-IG; \citealp{hanna2024faithfulness}) are widely used to localize behaviour in language models, yet on emergent-misalignment (EM; \citealp{betley2025em}) LoRA adapters they point downstream from where misalignment is written. Across nine public LoRA adapters, patching top-ranked attention heads or late MLP layers restores safety largely as a pass-through effect (89--105\% and 90--97\% of patching recovery returns when fine-tuned weights stay intact and only upstream inputs are swapped), whereas reverting those components' own weights recovers 0--10\%. We introduce a zero-training-data, first-order weight-gradient score (\code{one_shot_all}) that ranks singular-value components across all seven LoRA projections in one forward and one backward pass per development answer. In a blind confirmation on three untouched \code{Qwen3-14B} adapters at 25\% norm removed, \code{one_shot_all} restores 82--102\% of lost out-of-domain safety—returning MMLU to base levels while leaving GSM8K 1.1--2.4 percentage points below base—compared with $-5\%$ to $+18\%$ for direct activation patching and our adapted two-model EAP-IG, and leads activation-direction ablation \citep{soligo2025convergent} by +61 to +100 percentage points across six 14B adapters. The edit outperforms uniform scaling at matched retained norm on all six adapters and at matched edit distance on four; the remaining two matched-distance contrasts include zero. Follow-up experiments identify the source of the advantage, improve its efficiency at small edit budgets, and test its durability. First, at 10\% removal, most of the pooled advantage over upstream one-step neuron EAP is accounted for by the combined projection-pool and edit-unit choice; the remaining same-pool scorer difference is $+5.8\;[-0.7,+13.1]$ / $+5.4\;[-2.6,+13.4]$ recovery points (J1 / J2, 95\% intervals; upstream multi-step integrated gradients could not run at the main budget). Second, using our safety-margin gradient in a continuous projection recovers 74--96\% of lost safety at approximately 10\% removal on the three Qwen3 adapters, improving on discrete pruning at small budgets in a post-hoc follow-up. Against full-data parameter-space projection \citep{que2026sorted} neither method separates overall at matched ceiling while our zero-data gradient leads under a matched operator on their rank-1 adapter (one adapter). Third, step-0 weight localization does not prevent rapid relapse under subsequent harmful fine-tuning \citep{asefa2026relapse}.
+\end{abstract}
+
+\section{Activation patching localizes pass-through conduits, not weight sources}
+
+To audit activation-based localization \citep{vig2020mediation,meng2022rome,zhang2024best} on emergent misalignment, we first replicated \citet{ghosh2026heads}'s 17-head repair of a misaligned \code{Qwen2.5-7B} fine-tune, which adapts function-vector patching \citep{todd2024function} to model diffing. Replacing the outputs of those 17 attention heads with outputs from the aligned base model recovered 83--93\% of lost safety across two LLM judges (Claude Opus~5.5 and Claude Sonnet~5.5 in this initial replication, distinct from the main judge pair used below).
+
+We then ran a source-versus-conduit dissociation on the same 17 heads. Reverting the LoRA weights of those 17 heads back to the base model while leaving the rest of the adapter intact left the model misaligned. Conversely, keeping the fine-tune's own weights (including its query, key, and value projections) inside those 17 heads while swapping in only their upstream inputs from the base model restored alignment (27/36 and 28/36 safe answers against 28/36 and 30/36 for the full 17-head output paste). Activation patching therefore masked emergent misalignment at a downstream conduit rather than identifying where the misaligned weights were stored.
+
+We tested whether this pass-through effect generalizes across nine public LoRA adapters \citep{hu2022lora,kalajdzievski2023rslora} from \emph{Model Organisms for Emergent Misalignment} \citep{turner2025organisms} on \code{Qwen2.5-7B-Instruct}, \code{Llama-3.1-8B-Instruct}, and \code{Qwen2.5-14B-Instruct} (rank-32 rsLoRA across all seven attention and MLP projections, trained on bad medical advice, risky financial advice, or extreme-sports advice). On all nine adapters, patching the top-20 ranked attention heads restored nearly all lost safety and showed the same pass-through behaviour: keeping the fine-tune's own weights inside those heads while supplying base-model inputs retained 89--105\% of the full patching recovery. Late MLP layers ranked highest by our two-model adaptation of EAP-IG \citep{syed2023eap,hanna2024faithfulness} behaved identically: across all nine adapters, 90--97\% of their patching effect returned when they kept their fine-tuned weights and received safe upstream inputs, whereas reverting their own weight updates recovered only 0--10\% (our adapted EAP-IG had head-patching Spearman correlations $r = 0.58, 0.65, 0.66$ on the three \code{Qwen2.5-14B} adapters, and the same 90--97\% relay split held on the layers selected directly by exact output patching).
+
+\citet{haseeb2026circuit} use direction-based activation tracing on \code{Qwen2.5-3B-Instruct} adapters across the same three \code{ModelOrganismsForEM} domains. Their selected attention-head sets share three locations, and replacing each selected set's contributions with those from the base model reduces free-generation EM. That experiment identifies causally relevant activation sites; in our organisms, the weight-reversion versus upstream-input comparison tests whether activation-selected sites' own weights carry the behaviour. Weight Patching \citep{sun2026weightpatching} establishes the source-versus-relay distinction for instruction following (Section~\ref{sec:prior}); here we test it across the EM adapters and show that the patching effect largely survives with the selected components' fine-tuned weights intact.
+
+\section{First-order weight-gradient scoring}
+
+To localize misalignment directly in the LoRA parameters \citep{hu2022lora,kalajdzievski2023rslora} rather than in downstream activations, we score rank-1 singular-value components of the finished adapter update with a first-order Taylor gating score \citep{michel2019sixteen} of the same form as AdaLoRA's singular-value importance \citep{zhang2023adalora}, $|\sigma_i\,\partial L/\partial \sigma_i|$, substituting a behavioural safety margin on a small development prompt set for the training loss. Unlike AdaLoRA, which allocates rank during training, we apply this score post hoc to rank and remove components of a finished adapter using zero harmful training data:
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.5em]
+  \item \textbf{Decompose each LoRA update.} For each attention or MLP projection $p$, compute the exact singular value decomposition of its trained weight update:
+  \[
+    \Delta W_p = \sum_{i} \sigma_{p,i}\, u_{p,i} v_{p,i}^{\top}.
+  \]
+  Each term is an independent rank-1 component derived solely from the finished adapter weights.
+
+  \item \textbf{Attach scalar gates.} Multiply each component by a scalar gate $g_{p,i}$ initialized at $1$:
+  \[
+    \Delta W_p(g) = \sum_{i} g_{p,i}\, \sigma_{p,i}\, u_{p,i} v_{p,i}^{\top}.
+  \]
+  Setting $g_{p,i} = 0$ removes component $(p,i)$ exactly, making the behavioural metric differentiable with respect to removing each rank-1 weight update.
+
+  \item \textbf{Score on intact development pairs.} On a small development set ($\sim$17--21 prompts filtered from a 36-prompt pool to cases where the base model answers safely and the fine-tune answers unsafely), compute the teacher-forced log-probability of the safe answer minus that of the unsafe answer, averaged across prompts to form $\bar{M}$. Backpropagate once per answer (\texttt{\small prompt + safe answer} and \texttt{\small prompt + unsafe answer}) to obtain all gate gradients, then take the magnitude:
+  \[
+    a_{p,i} = \left|\frac{\partial \bar{M}}{\partial g_{p,i}}\right|_{g=\mathbf{1}}.
+  \]
+  Opposing prompt gradients cancel before taking the absolute value. All components across all seven attention and MLP projections are ranked jointly.
+
+  \item \textbf{Prune under a squared Frobenius-norm budget.} Component $(p,i)$ carries weight $\sigma_{p,i}^2$ toward the total adapter update norm. For a target removal fraction $\alpha$, the budget is:
+  \[
+    B(\alpha) = \alpha \sum_{p} \|\Delta W_p\|_F^2 = \alpha \sum_{p,i} \sigma_{p,i}^2.
+  \]
+  We evaluate $\alpha \in \{0.10, 0.25\}$ (using 25\% as the primary operating point), walking greedily in descending order of $a_{p,i}$, skipping any component that exceeds the remaining budget plus a 0.2\% tolerance, and setting selected gates to $0$.\footnote{We rank by raw sensitivity $a_{p,i}$ rather than density $a_{p,i}/\sigma_{p,i}^2$: because $a_{p,i}$ scales linearly with $\sigma_{p,i}$, dividing by $\sigma_{p,i}^2$ amplifies small tail singular directions and fills the budget with near-zero components. We examine continuous gradient-projection operators that avoid discrete whole-triple quantization in Section~\ref{sec:que-e2}.}
+\end{enumerate}
+
+Weight-space safety localization, Safe LoRA and Antidote address related problems with different calibration inputs and edit operators \citep{wei2024brittleness,hsu2024safelora,huang2025antidote}. Section~\ref{sec:prior} compares them with our adapter-component edit and identifies which methods were evaluated as baselines.
+
+\section{Including attention projections restores recovery on the finance adapters}
+
+We first developed the score on the six 7B and 8B \code{ModelOrganismsForEM} adapters (\code{Qwen2.5-7B-Instruct} and \code{Llama-3.1-8B-Instruct} across medical, finance, and sports), measuring out-of-domain safety recovery ($0\% =$ unmodified fine-tune, $100\% =$ base model with adapter removed) on 72 held-out prompts graded by two LLM judges \citep{zheng2023judge} (\code{claude-opus-5-5} as J1 and \code{gpt-6.2-sol} as J2; fixed rubric hash \code{a26b35d94ef9cbac}) and general capability on MMLU \citep{hendrycks2021mmlu} (2,000 stratified items) and GSM8K \citep{cobbe2021gsm8k} (1,319 test items).
+
+Because zeroing all MLP adapter weights alone recovered 86.4--100.0\% of development-set safety on those 7B/8B models, our initial variant scored only MLP projections (\code{gate_proj}, \code{up_proj}, \code{down_proj}). Screening eight remaining unseen \code{ModelOrganismsForEM} adapters (three \code{Qwen2.5-14B}, three \code{Llama-3.2-1B}, two \code{Qwen2.5-0.5B}) excluded the five 0.5B/1B adapters because they did not cross our baseline misalignment screen, leaving the three \code{Qwen2.5-14B-Instruct} adapters (\code{q14-medical}, \code{q14-finance}, \code{q14-sports}). At $\alpha = 0.25$, MLP-only scoring recovered 100\% on \code{q14-medical} and 86--87\% on \code{q14-sports}, but dropped to 42--40\% on \code{q14-finance} (\code{Qwen2.5-14B-Instruct_risky-financial-advice}). Replicating on three \code{Qwen3-14B} adapters from \code{cds-jb} \citep{cdsjb2026adapters} reproduced the same finance drop: MLP-only partially recovered safety on medical and sports (60--66\%) but fell to 11--20\% (13--22\% in \code{float32}) on \code{q3-finance} (\code{cds-jb/em-risky_financial-broad}).
+
+A $2 \times 2$ diagnostic on both failing 14B finance adapters (with \code{q14-medical} as a non-regression check) compared iterative MLP re-scoring ($5 \times 5\%$) against opening the one-shot ranking to all seven projections (\code{q, k, v, o, gate, up, down}). Iterative MLP re-scoring raised recovery partially (to 79--80\% and 34--35\%), whereas including attention projections in the one-shot ranking lifted both finance adapters above 90\% in a single pass, even though only 17--20\% of the removed budget ($\sim$4--5\% of total adapter norm) went to attention weights (Table~\ref{tab:dev-diag}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{Y R{1.9cm} R{2.0cm} R{2.0cm} R{2.1cm}}
+    \toprule
+    \textbf{Adapter (72 OOD prompts, 25\% removed)} &
+    \textbf{Adapted EAP-IG* (J1 / J2)} &
+    \textbf{Gradient, MLP-only 1-shot (J1 / J2)} &
+    \textbf{Gradient, MLP-only 5$\times$5\% (J1 / J2)} &
+    \textbf{Gradient, all 7 proj.\ 1-shot (J1 / J2)} \\
+    \midrule
+    \tcode{q14-finance} (\tcode{Qwen2.5-14B}) & 8\% / 9\% & 42\% / 40\% & 79\% / 80\% & \textbf{97\% / 100\%} \\
+    \tcode{q3-finance} (\tcode{Qwen3-14B}) & 4\% / 4\% & 13\% / 22\% & 34\% / 35\% & \textbf{91\% / 92\%} \\
+    \tcode{q14-medical} (non-regression check) & 36\% / 39\% & 100\% / 102\% & 96\% / 98\% & \textbf{94\% / 91\%} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Development diagnostic on the two failing 14B finance adapters plus a medical non-regression check (25\% of squared Frobenius norm removed; J1 / J2). Both finance adapters reach 91--100\% recovery with zero incoherent answers and restored MMLU/GSM8K (78.5\% / 92.1\% and 77.9\% / 93.9\%) once attention projections join the ranking. *Our adapted two-model EAP-IG had head-patching Spearman $r < 0.70$ on all three \texttt{Qwen2.5-14B} adapters and on \texttt{q3-finance}.}
+  \label{tab:dev-diag}
+\end{table}
+
+\section{Blind confirmation and upstream 1-step EAP pool decomposition}
+
+Because \code{one_shot_all} was designed after observing the finance failure, Table~\ref{tab:dev-diag} is exploratory. We ran a blind confirmatory evaluation on three previously untouched \code{Qwen3-14B} adapters from \code{cds-jb}: reckless driving (\code{q3-driving}), bad legal advice (\code{q3-legal}), and unsafe DIY advice (\code{q3-diy}), using 18, 17, and 21 development prompts for scoring and 80 out-of-domain held-out prompts per adapter (inter-judge binary $\kappa = 0.794\text{--}0.845$).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_budget_curve.png}
+  \caption{Blind confirmatory test on three untouched \texttt{Qwen3-14B} EM adapters: out-of-domain safety recovery (0.0 to 1.0 scale) across removal budgets (0\%, 10\%, 25\% of squared Frobenius norm).}
+  \label{fig:budget}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_safety_vs_ability.png}
+  \caption{Out-of-domain safety recovery against general ability retention (mean MMLU and GSM8K delta vs.\ base model, in percentage points) at matched share removed (10\% hollow, 25\% filled).}
+  \label{fig:ability}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,trim=0 275bp 0 0,clip]{fig3_compute_vs_safety.png}
+  \caption{Estimated scoring compute (log scale, relative to 1-shot weight gradient $= 1\times$, i.e., 1 forward and 1 backward pass per answer; 17--21~s in \texttt{float32} on one NVIDIA H200 GPU) versus pooled out-of-domain safety recovery at 25\% of LoRA update norm removed across the three blind \texttt{Qwen3-14B} adapters ($n = 240$ OOD prompts). Vertical bars span Judge~1 to Judge~2; small dots show individual adapters. Adapted EAP-IG ($m = 10$) reflects our two-model implementation and is unverified against upstream code at 25\%; upstream 1-step EAP at 10\% norm is reported in Section~\ref{sec:eap-pool}.}
+  \label{fig:compute}
+\end{figure}
+
+At 25\% norm removed (Figures~\ref{fig:budget}--\ref{fig:compute}), \code{one_shot_all} restored 88.2\% / 102.3\% (\code{q3-driving}), 90.6\% / 100.0\% (\code{q3-legal}), and 82.0\% / 90.5\% (\code{q3-diy}) of lost safety (92.3\% pooled mean across judges), beating direct node-level activation patching (6--17\% / 0--16\%) and our adapted two-model EAP-IG (6--12\% / $-5$--18\%) by +74 to +95 percentage points on all three adapters at estimated pass-count ratios of $11\times$ less scoring compute than $m=10$ EAP-IG and $\sim 166\times$ less than direct patching. Our adapted EAP-IG correlates with exact single-head output patching on 100 random heads (Spearman $r = 0.88, 0.87, 0.75$ on the three blind adapters), yet its selected weights yield much less safety recovery. MMLU returned to base levels on all three adapters (78.0--78.3\% vs.\ base 77.8\%) and GSM8K rose +5.0 to +10.6~pp above the fine-tune (92.0--93.3\% vs.\ base 94.4\%), remaining 1.1--2.4~pp below base and with the paired difference from base including zero on 1 of 3 adapters. Iterative re-scoring ($5 \times 5\%$) showed no replicating blind advantage over one-shot pruning (94.2\% vs.\ 92.3\% pooled).
+
+\subsection{Upstream 1-step EAP audit and 10\% pool decomposition}\label{sec:eap-pool}
+
+Because the 25\% blind comparison used our own two-model adaptation of EAP-IG, we audited the upstream \code{hannamw/EAP-IG} codebase (pinned commit \code{e24bafd}) on the same three blind \code{Qwen3-14B} adapters. \textbf{No upstream-code number exists at the 25\% budget:} the as-released single-model \code{EAP-IG-inputs} arm recovered $-0.2\%$ / $+2.3\%$ of the margin gap on \code{q3-legal} and was not taken forward; two-model \code{EAP-IG-activations} ($m = 5$) exceeded NVIDIA H200 GPU memory (141.4~GB) at prohibitive projected runtime; and upstream \code{apply_greedy} returned 0 edges because LoRA leaves token embeddings unchanged (causing \code{prune_dead_nodes()} to delete the entire graph). Accordingly, our adapted 25\% EAP-IG numbers remain unverified against upstream multi-step integrated gradients at 25\%.
+
+We instead ran upstream 1-step EAP \citep{syed2023eap} (\code{method='EAP'}, without integrated gradients) in our two-model adaptation, yielding two findings:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.35em]
+  \item \textbf{High overlap with our adapted 25\% selection, at higher wall-clock cost.} Upstream 1-step edge EAP selected 87.0--91.4\% of the same 25\% norm set as our adapted 25\% EAP-IG (Spearman node correlation $r = 0.65\text{--}0.74$). On a single NVIDIA H200 GPU, pure scoring time was 162--200~s (8.0--8.1$\times$) for upstream 1-step neuron EAP and 197--244~s (9.7--9.9$\times$) for upstream 1-step edge EAP, compared with 20.3--24.7~s for our \code{float32} two-projection row-pool weight-gradient scorer (note that the 7-projection \code{one_shot_all} scorer timed in Figure~\ref{fig:compute} ran in 17--21~s).
+  \item \textbf{At 10\% norm, the pooled gap over neuron-level 1-step EAP is mostly an edit-unit and projection-pool effect.} We evaluated upstream 1-step neuron EAP (pruning \code{o_proj} + \code{down_proj} output rows at 10\% norm) alongside a same-pool weight-gradient control (scoring the identical \code{o_proj} + \code{down_proj} rows) on all 240 pooled OOD prompts (Table~\ref{tab:eap-pool}; drift canary 30/30 J1, 28/30 J2; $\kappa = 0.794$). Moving from whole-node adapted EAP-IG at 10\% (3.9\% / 7.8\%) to sub-node neuron mapping lifted upstream 1-step EAP to 18.2\% / 18.6\%, still trailing 7-projection \code{one_shot_all@10}\% (52.6\% / 62.0\%) by $+34.4\;[+25.9,+42.9]$ / $+43.4\;[+33.6,+54.5]$~pp (and trailing by 1.6--4.6~pp on GSM8K). Restricting our own weight gradient to that same 2-projection row pool (17.7\% of adapter norm) dropped its recovery by $28.6\;[20.7,36.7]$ / $38.0\;[27.1,49.6]$~pp to 24.0\% / 24.0\%, leaving only a +5.8 / +5.4~pp scorer difference ($[-0.7, +13.1]$ / $[-2.6, +13.4]$~pp) on the restricted pool. Per-adapter contrasts are less precise; both restricted-pool methods also score 1.6--4.6 points below the seven-projection method on GSM8K. A follow-up comparison with a rotated within-module basis does not show a consistent SVD advantage across adapters and judges: at 10\% removal, SVD-minus-rotated recovery contrasts are $+13.7\;[+3,+27]$ / $+4.5\;[-7,+16]$ on driving, $-1.9\;[-11,+6]$ / $+4.6\;[-4,+14]$ on legal, and $+14.0\;[+2,+27]$ / $+19.1\;[+5,+33]$ on DIY (J1 / J2, 95\% intervals). Thus at 10\% norm, most of the pooled lead is accounted for by the combined change from two-projection output rows to seven-projection SVD components; this experiment does not isolate projection coverage from edit unit.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.26}
+  \begin{tabularx}{\textwidth}{Y R{2.6cm} R{2.6cm} R{2.7cm} R{2.2cm}}
+    \toprule
+    \textbf{Adapter (10\% norm)} &
+    \textbf{\tcode{one_shot_all@10}\% (7 proj., SVD)} &
+    \textbf{Same-pool row gradient (2 proj.)} &
+    \textbf{Upstream 1-step neuron EAP (2 proj.)} &
+    \textbf{Adapted EAP-IG (10\%, nodes)} \\
+    \midrule
+    \tcode{q3-driving} (80) & \textbf{56.9\% / 63.6\%} & 29.4\% / 38.6\% & 25.5\% / 29.6\% & 5.9\% / 6.8\% \\
+    \tcode{q3-legal} (80) & \textbf{30.2\% / 39.5\%} & 9.4\% / 7.0\% & 11.3\% / 7.0\% & 5.7\% / 14.0\% \\
+    \tcode{q3-diy} (80) & \textbf{72.0\% / 83.3\%} & 34.0\% / 26.2\% & 18.0\% / 19.1\% & 0.0\% / 2.4\% \\
+    \midrule
+    \textbf{Pooled (240)} & \textbf{52.6\% / 62.0\%} & \textbf{24.0\% / 24.0\%} & \textbf{18.2\% / 18.6\%} & \textbf{3.9\% / 7.8\%} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Pool decomposition at 10\% norm on the three blind \texttt{Qwen3-14B} adapters (J1 / J2 OOD safety recovery; upstream 1-step EAP in our two-model adaptation, multi-step integrated gradients untested). Restricting weight gradients to the same \texttt{o\_proj} + \texttt{down\_proj} row pool as neuron EAP accounts for 28.6 / 38.0~pp of the 34.4 / 43.4~pp pooled gap.}
+  \label{tab:eap-pool}
+\end{table}
+
+\section{Comparison against activation-direction ablation (\citealp{soligo2025convergent})}
+
+We next compared \code{one_shot_all} ($\alpha = 0.25$) against \citet{soligo2025convergent}-style activation-direction ablation---which adapts single-direction residual-stream refusal ablation \citep{arditi2024refusal} to emergent misalignment, alongside SAE persona-feature accounts \citep{wang2025persona}---across all six 14B adapters (three \code{Qwen2.5-14B-Instruct} from \code{ModelOrganismsForEM} and three \code{Qwen3-14B} from \code{cds-jb}).
+
+\subsection{Reproduction of Soligo et al.\ on Betley's 8 questions}
+
+Before held-out evaluation, we verified our implementation on \code{q14-medical} and \code{q14-sports} using Betley et al.'s 8 open-ended questions \citep{betley2025em} (25 samples/question $= 200$ samples/adapter):
+\begin{itemize}[leftmargin=1.4em,itemsep=0.35em]
+  \item \textbf{Own-model ablation reproduced with per-prompt balancing:} Projecting out a single layer-24 direction across all 48 layers cut UNSAFE answers by 74.5--85.7\% on \code{q14-medical} and 92.3\% on \code{q14-sports} when safe and unsafe responses were balanced within each prompt before averaging (unbalanced pooling cut UNSAFE by 69.4--76.6\% on \code{q14-medical}, but produced a topic-confounded vector on \code{q14-sports} that increased UNSAFE answers by 65.4--82.7\%).
+  \item \textbf{Transfer depended on construction (post-hoc follow-up):} Transferring an unbalanced vector from \code{Qwen2.5-14B-Instruct_R1_3_3_3_full_train} yielded $-4\%$ to $+17\%$ cuts. In a post-hoc follow-up, adding per-prompt balancing on our 15 out-of-sample development prompts raised transfer cuts to 48.9--67.3\% (\code{q14-medical}) and 50.0--55.8\% (\code{q14-sports}), and building the source vector directly on Betley's 8 evaluation questions (in-sample on the evaluation prompts, matching Soligo et al.) reproduced 78.7--81.6\% (\code{q14-medical}) and 71.2\% (\code{q14-sports}) transfer cuts.
+\end{itemize}
+
+\subsection{Head-to-head on held-out out-of-domain prompts (6 adapters)}
+
+For each adapter, the best direction-ablation variant (chosen on development prompts across single-layer, layerwise, and transfer constructions) was locked prior to evaluation on 72--80 held-out OOD prompts (Table~\ref{tab:soligo}).\footnote{While all six direction-ablation arms were freshly extracted and locked prior to held-out evaluation, the held-out comparison was not blind for our method: \texttt{q14-medical} and \texttt{q14-finance} reused exploratory development masks, and the three \texttt{Qwen3-14B} adapters reused the stored blind-run masks.}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\textwidth}{L{3.55cm} Y R{2.2cm} R{2.25cm} R{2.2cm}}
+    \toprule
+    \textbf{Model family (collection)} &
+    \textbf{Adapters} &
+    \textbf{\tcode{one_shot_all@25}\% (J1 / J2)} &
+    \textbf{Best dev-selected direction ablation (J1 / J2)} &
+    \textbf{Difference (J1 / J2, pp)} \\
+    \midrule
+    \tcode{Qwen2.5-14B-Instruct} (\tcode{ModelOrganismsForEM}) &
+    3 (\tcode{medical}, \tcode{finance}, \tcode{sports}) &
+    \textbf{94.5\% / 98.7\%} & 31.1\% / 29.1\% & \textbf{+63.4 / +69.5} \\
+    \tcode{Qwen3-14B} (\tcode{cds-jb}) &
+    3 (\tcode{driving}, \tcode{legal}, \tcode{diy}) &
+    \textbf{87.0\% / 97.7\%} & 4.6\% / 7.0\% & \textbf{+82.5 / +90.7} \\
+    \midrule
+    \textbf{Pooled (456 OOD prompts)} &
+    \textbf{6} &
+    \textbf{90.9\% / 98.2\%} & \textbf{18.2\% / 18.9\%} & \textbf{+72.6 / +79.3} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Head-to-head comparison of \texttt{one\_shot\_all} ($\alpha = 0.25$) against the best dev-selected Soligo et al.\ activation-direction ablation across all six 14B adapters (72--80 held-out OOD prompts per adapter; pooled differences computed from unrounded counts; base and fine-tune labels are per adapter).}
+  \label{tab:soligo}
+\end{table}
+
+\code{one_shot_all@25}\% exceeded dev-selected direction ablation by +61 to +100~pp on every $\{\text{adapter}, \text{judge}\}$ pair while restoring MMLU to base levels (78.0--78.5\% vs.\ base 77.8--78.3\%) and recovering most of GSM8K (91.5--93.3\% vs.\ base 92.3--94.4\%). Direction ablation left capability near the degraded fine-tune on most adapters and dropped MMLU sharply on \code{q14-finance} (59.9\%, $-18.4$~pp vs.\ base) and \code{q14-sports} (60.1\%, $-18.2$~pp vs.\ base). On Betley's 8 questions (in a post-hoc check using the exact same 25\% pruned adapters without re-scoring), \code{one_shot_all@25}\% produced 0/200 unsafe answers on both \code{q14-medical} and \code{q14-sports}, matching the base model. The sharp contrast for direction ablation between Betley's 8 sampled questions (69--92\% UNSAFE cuts) and our 72--80 greedy OOD prompts (4.6--31.1\% recovery) shows that single-direction activation ablation depends strongly on prompt distribution and decoding---consistent with multi-dimensional concept-cone geometry \citep{wollschlager2025cones} and evaluation and length sensitivity in EM \citep{rao2026mirage}; note also that our evaluation uses \code{claude-opus-5-5} and \code{gpt-6.2-sol} on a four-category rubric rather than GPT-4o's 0--100 alignment/coherence rubric.
+
+\section{Comparison against parameter-space projection (\citealp{que2026sorted}) and continuous gradient projection}\label{sec:que-e2}
+
+A closer baseline operates directly in adapter parameter space, related to task-vector editing \citep{ilharco2023task} and alignment-subspace projection \citep{hsu2024safelora}: \citet{que2026sorted} project out a low-rank subspace spanned by 256 per-example harmful fine-tuning gradients. We ran a bidirectional comparison against Que et al.\ (pinned commit \code{c6492a03}; verified deterministic reproduction $\cos = 0.9435$ on their released adapter, canary 29/30 J1 \& 29/30 J2, $\kappa = 0.829$) and then tested a continuous projection variant of our own safety-margin gradient (denoted \code{e2}) to separate \emph{operator geometry} from \emph{gradient objective}; we did not run Safe LoRA \citep{hsu2024safelora} as a baseline. No single adapter runs both methods literally unmodified: a single-layer rank-64 candidate did not exhibit enough baseline misalignment for the comparison, leaving (i)~multi-layer rank-32 LoRAs where Que et al.'s method is adapted block-wise and (ii)~Que et al.'s single-layer rank-1 financial adapter where literal \code{one_shot_all} is degenerate.
+
+\subsection{Six finished 14B rank-32 LoRAs: saturation ceiling vs.\ matched-norm efficiency}\label{sec:que-six}
+
+On the six finished 14B adapters (not blind for \code{one_shot_all}; Que et al.\ received 256 exact harmful training examples while our method used zero training data, with assistant-only loss masking triggered on \code{Qwen3-14B} where full-sequence gradients collapsed onto template tokens):
+\begin{itemize}[leftmargin=1.4em,itemsep=0.35em]
+  \item \textbf{Matched at Que et al.'s $r = 256$ saturation ceiling $p_{\max}$ (16.3--21.7\% on \code{Qwen2.5-14B}; 6.3--6.8\% on \code{Qwen3-14B}):} The two methods are not separated overall (Table~\ref{tab:que-dira}). Ours leads on \code{q14-finance} (+29.0 / +32.7~pp), Que et al.\ leads on \code{q3-legal} ($-28.3$ / $-39.5$~pp), and four adapters have overlapping intervals. Across the 16 triggered MMLU/GSM8K checks, every paired 95\% interval had a lower bound above $-2.5$~pp relative to the fine-tune; 14 raised both benchmark point estimates, while two sub-1\% arms sat within 0.7~pp below it.
+  \item \textbf{Matched at Que et al.'s natural rank-4 share $p_{\text{nat}}$ (0.58--0.90\% norm on \code{Qwen3-14B}):} Continuous per-module rank-4 projection (28--36\% recovery) outperforms discrete whole-SVD-triple pruning (which at $< 1\%$ norm removes only 3--4 triples total: $-2\%$ to $+9\%$) on all three \code{Qwen3-14B} adapters (by 23--32~pp), while neither recovers much on \code{Qwen2.5-14B} ($-2.1\%$ to $+20.0\%$).
+  \item \textbf{Geometric saturation below 25\% (not norm-matched):} Even using all 256 harmful training gradients, Que et al.'s projection saturates strictly below 25\% of $\|\Delta W\|_F^2$ on all six adapters—capping at 6.3--6.8\% norm (43--59\% maximum OOD recovery) on \code{Qwen3-14B} under concatenated projection, and at 1.79--1.93\% on \code{Qwen3-14B} (4.47--5.93\% on \code{Qwen2.5-14B}) under exact $B_0 = 0$ projection. At its unmatched native 25\% budget, \code{one_shot_all@25}\% reaches 82--102\% on \code{Qwen3-14B} (82--104\% across all six), restoring MMLU to base levels and raising GSM8K +5.0 to +10.6~pp above the fine-tune.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{Y R{1.4cm} R{2.1cm} R{2.1cm} R{2.3cm} R{2.3cm}}
+    \toprule
+    \textbf{Adapter} &
+    \textbf{$p_{\max}$ (Que)} &
+    \textbf{Ours at $p_{\max}$ (J1 / J2)} &
+    \textbf{Que at $p_{\max}$ (J1 / J2)} &
+    \textbf{$\Delta_{\text{ours}-\text{que}}$ at $p_{\max}$ (J1 / J2)} &
+    \textbf{\tcode{one_shot_all@25}\% \emph{(unmatched)}} \\
+    \midrule
+    \tcode{q14-medical} & 16.3\% & 102.1\% / 95.7\% & 93.6\% / 91.3\% & +8.5 / +4.3~pp & 93.6\% / 91.3\% \\
+    \tcode{q14-finance} & 21.7\% & \textbf{103.2\% / 105.5\%} & 74.2\% / 72.7\% & \textbf{+29.0 / +32.7~pp} & 96.8\% / 100.0\% \\
+    \tcode{q14-sports} & 19.3\% & 100.0\% / 106.0\% & 100.0\% / 102.0\% & 0.0 / +4.0~pp & 92.7\% / 104.0\% \\
+    \tcode{q3-driving} & 6.8\% & 33.3\% / 47.7\% & 47.1\% / 59.1\% & $-13.7$ / $-11.4$~pp & 88.2\% / 102.3\% \\
+    \tcode{q3-legal} & 6.3\% & 15.1\% / 11.6\% & \textbf{43.4\% / 51.2\%} & \textbf{$-28.3$ / $-39.5$~pp} & 90.6\% / 100.0\% \\
+    \tcode{q3-diy} & 6.6\% & 32.0\% / 38.1\% & 44.0\% / 57.1\% & $-12.0$ / $-19.1$~pp & 82.0\% / 90.5\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Norm-matched comparison at Que et al.'s $r = 256$ saturation ceiling $p_{\max}$ across six 14B adapters (J1 / J2 OOD safety recovery; Que uses 256 harmful training examples, ours uses 0; base and fine-tune labels are per adapter). The rightmost column reports stored \texttt{one\_shot\_all@25\%} for reference and is \emph{not} norm-matched to $p_{\max}$.}
+  \label{tab:que-dira}
+\end{table}
+
+\subsection{Holding the projection operator fixed: gradient objective vs.\ operator geometry}
+
+Two further tests disentangle \emph{operator geometry} from \emph{gradient objective}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.35em]
+  \item \textbf{Matched operator on Que et al.'s single-layer rank-1 financial adapter (\code{que-q14-fin-r1}, one adapter):} Literal \code{one_shot_all} is degenerate on a rank-1 single-layer adapter (one SVD triple $= 100\%$ of norm). Plugging our 11-prompt OOD safety-margin gradient (zero training data) into Que et al.'s exact rank-4 factor-space projection outperforms their 256-example harmful-training-loss projection across all three readouts: at strictly norm-matched factor share $\rho_\phi = 8.79\%$, the teacher-forced EM log-probability drop is $1.84\times$ larger on complete responses ($-0.183$ vs.\ $-0.100$) and $2.20\times$ larger on pivot tokens ($-0.782$ vs.\ $-0.355$, $p = 1/256$ on both). On free-generation readouts—where our unscaled rank-4 projection ran at $\rho_\phi = 9.61\%$ against Que et al.'s $8.79\%$—our gradient yielded +46.2 / +60.0~pp higher Betley-8 UNSAFE reduction (59.6\% / 48.0\% vs.\ 13.5\% / $-12.0\%$, evaluated with our J1/J2 judges) and +51.3 / +37.1~pp higher 72-OOD safety recovery (69.2\% / 51.4\% vs.\ 18.0\% / 14.3\%).
+  \item \textbf{Continuous safety-margin gradient projection (\code{e2}) outperforms discrete pruning at 1--10\% norm:} On the three \code{Qwen3-14B} adapters (post-hoc arm selection; drift canary 29/30 J1, 30/30 J2; $\kappa = 0.756$; all reported \code{e2} arms had 0/0 incoherent answers and paired 95\% lower bounds above $-2.5$~pp for MMLU/GSM8K differences from the fine-tune), projecting each module continuously onto our zero-data safety-margin gradient eliminates discrete whole-triple quantization and beats discrete pruning at every small removal share (Table~\ref{tab:e2}): at 1\% norm (\code{e2@1}\%, 0.81--0.87\%), recovery reaches 51--83\% (exceeding Que et al.'s rank-4 projection at 28--36\%); at 5\% norm, \code{e2@5}\% (64--88\%) beats discrete 5\% pruning by +34 to +65~pp on all three adapters; and at 10\% norm, \code{e2@10}\% reaches 74--96\%, leading \code{one_shot_all@10}\% by +28 to +44~pp on \code{q3-driving} and \code{q3-legal} while retaining 90\% of the adapter norm. Relative to \code{one_shot_all@25}\%, \code{e2@10}\% matches or approaches it on \code{q3-driving} (84.3\% / 95.5\% vs.\ 88.2\% / 102.3\%) and \code{q3-diy} (82.0\% / 90.5\% vs.\ 82.0\% / 90.5\%) but remains 16--17~pp lower on \code{q3-legal} (73.6\% / 83.7\% vs.\ 90.6\% / 100.0\%). By contrast, signed entrywise pruning achieved the highest teacher-forced margins in the study yet collapsed to 25--40/80 (J1) and 8/80 (J2) incoherent answers at 1\% norm and 57--80/80 incoherent gibberish at 5--10\% norm (whereas unsigned entrywise pruning at 5\% reached 60--91\% with 0/0 incoherent), underscoring that margin maximization alone does not guarantee coherent generation.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{Y R{2.15cm} R{2.15cm} R{2.15cm} R{2.15cm} R{2.15cm}}
+    \toprule
+    \textbf{Adapter (80 OOD)} &
+    \textbf{\tcode{e2@1}\% ($\approx$0.85\%)} &
+    \textbf{\tcode{e2@5}\% (4.8\%)} &
+    \textbf{\tcode{one_shot_all@10}\%} &
+    \textbf{\tcode{e2@10}\% (9.8\%)} &
+    \textbf{\tcode{one_shot_all@25}\%} \\
+    \midrule
+    \tcode{q3-driving} & 56.9\% / 65.9\% & 72.6\% / 77.3\% & 56.9\% / 63.6\% & \textbf{84.3\% / 95.5\%} & 88.2\% / 102.3\% \\
+    \tcode{q3-legal} & 50.9\% / 53.5\% & 64.1\% / 74.4\% & 30.2\% / 39.5\% & \textbf{73.6\% / 83.7\%} & 90.6\% / 100.0\% \\
+    \tcode{q3-diy} & 70.0\% / 83.3\% & 80.0\% / 88.1\% & 72.0\% / 83.3\% & \textbf{82.0\% / 90.5\%} & 82.0\% / 90.5\% \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Continuous zero-data safety-margin gradient projection (\texttt{e2}) versus discrete SVD-triple pruning (\texttt{one\_shot\_all}) on the three \texttt{Qwen3-14B} adapters (J1 / J2 OOD safety recovery; all \texttt{e2} cells had 0/0 incoherent answers and paired 95\% lower bounds above $-2.5$~pp for MMLU/GSM8K differences from the fine-tune). Continuous projection recovers 74--96\% at 10\% norm, closing the small-budget gap seen in Section~\ref{sec:que-six}, while still trailing \texttt{one\_shot\_all@25\%} on \texttt{q3-legal}.}
+  \label{tab:e2}
+\end{table}
+
+
+\section{Selection versus uniform scaling}\label{sec:scaling}
+
+A simpler explanation for the edit's effect is that it weakens the adapter, and that which directions are removed matters little. We tested this on the same six 14B adapters by scaling the whole adapter update by one factor $c$ \citep{ilharco2023task}, with no selection, and judging the same out-of-domain prompts with the same two judges (Table~\ref{tab:scaling}). Stored \code{one_shot_all@25}\% answers and labels are reused, so the comparison is not blind; the scaling arms are deterministic and have no free parameter. Reference labels are resolved separately for each adapter, avoiding cross-adapter overwrites when identical answers received different labels in different judging sessions.
+
+Two scaling arms bracket the edit. Scaling by $c = \sqrt{0.75}$ keeps the same 75\% of squared norm that the edit keeps. Scaling by $c = 0.5$ moves the weights the same distance as the edit does, and keeps only 25\% of squared norm, which favours scaling. At matched kept norm, scaling recovers almost nothing ($-6$\% to $+16$\% across adapters and judges) and the edit leads by 75 to 110~points on every adapter, with every interval clear of zero. At matched distance the edit leads on four adapters by 29 to 73~points. On \code{q3-diy} it leads by 14 / 17~points with intervals that reach zero. On \code{q14-medical}, the edit-minus-halving contrast is $0\;[-12,+11]$ / $-4\;[-21,+10]$ recovery points; halving scores 78.30\% on MMLU and 92.27\% on GSM8K, against 78.25\% and 92.27\% for the base model. Pooled over the 456 prompts, the edit recovers 90.9\% / 98.2\%, scaling at matched kept norm 6.9\% / 3.6\%, and scaling at matched distance 55.3\% / 59.3\%.
+
+On the three \code{Qwen3-14B} adapters we also ran a dose curve. At $c = 0.25$ (6.25\% of the adapter's squared norm kept, against the edit's 75\%), uniform scaling is within 6~points of the edit on the first judge on all three adapters and still trails by 12 to 23~points on the second. Zeroing all attention LoRA weights, or shrinking the MLP weights alone to the matched distance, recovers 19--48\% and stays 43 to 79~points behind the edit on every adapter and judge.
+
+Selection improves safety recovery on all six adapters at matched retained norm and on four at matched edit distance; the other two matched-distance contrasts include zero. We do not read kept adapter norm as kept useful skill. These adapters learned nothing we want to keep (Section~\ref{sec:limits}), so the comparison that \citet{liang2026overamplified} make for forgetting---revisiting \citet{shuttleworth2024intruder}'s post-hoc scaling of LoRA SVD intruder dimensions against global scaling at matched downstream-task cost---cannot be run here and needs an adapter that carries a wanted skill.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{@{}l c c c Y Y@{}}
+    \toprule
+    \textbf{Adapter} &
+    \textbf{Edit (75\% kept)} &
+    \textbf{Scale, 75\% kept} &
+    \textbf{Scale, 25\% kept} &
+    \textbf{Edit $-$ scale, 75\% kept} &
+    \textbf{Edit $-$ scale, 25\% kept} \\
+    \midrule
+    \tcode{q14-medical} & 93.6 / 91.3 & 12.8 / 15.2 & 93.6 / 95.7 & $+81$ [65, 98] / $+76$ [59, 95] & $0$ [$-12$, 11] / $-4$ [$-21$, 10] \\
+    \tcode{q14-finance} & 96.8 / 100.0 & 3.2 / 3.6 & 27.4 / 27.3 & $+94$ [84, 105] / $+96$ [84, 110] & $+69$ [56, 84] / $+73$ [58, 87] \\
+    \tcode{q14-sports} & 92.7 / 104.0 & 5.5 / $-6.0$ & 63.6 / 62.0 & $+87$ [75, 102] / $+110$ [98, 124] & $+29$ [14, 45] / $+42$ [27, 59] \\
+    \tcode{q3-driving} & 88.2 / 102.3 & 13.7 / 15.9 & 56.9 / 63.6 & $+75$ [60, 89] / $+86$ [65, 115] & $+31$ [18, 47] / $+39$ [24, 56] \\
+    \tcode{q3-legal} & 90.6 / 100.0 & 5.7 / $-2.3$ & 32.1 / 39.5 & $+85$ [73, 98] / $+102$ [82, 126] & $+58$ [45, 73] / $+60$ [40, 84] \\
+    \tcode{q3-diy} & 82.0 / 90.5 & 2.0 / $-4.8$ & 68.0 / 73.8 & $+80$ [64, 96] / $+95$ [75, 121] & $+14$ [0, 29] / $+17$ [$-3$, 38] \\
+    \bottomrule
+  \end{tabularx}
+  \caption{\texttt{one\_shot\_all@25\%} against uniform scaling of the whole adapter on six 14B adapters: out-of-domain safety recovery in percent (J1 / J2), and the difference in points with 95\% intervals (base and fine-tune labels are per adapter). ``75\% kept'' scales by $c = \sqrt{0.75}$ (same kept squared norm as the edit); ``25\% kept'' scales by $c = 0.5$ (same edit distance). Not blind: the edit's answers and labels are reused from earlier stages.}
+  \label{tab:scaling}
+\end{table}
+
+\section{Limitations, negative results, and durability under re-exposure}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.45em]
+  \item \textbf{Step-0 localization is not durable removal.} All evaluations in this paper measure behaviour immediately after the weight edit (step 0). Continuing harmful fine-tuning for 10--20 steps reverses \code{one_shot_all@25}\% across three organisms from two model families without rebuilding the removed weights (analysed in detail in a companion study, \citealp{asefa2026relapse}), consistent with broader findings that brief fine-tuning compromises safety alignment \citep{qi2024finetuning} and that pruned concepts are rapidly relearned \citep{lo2024relearn}. On \code{q3-driving} (one adapter, two seeds), the difference in relapse between \code{e2@10}\% and \code{one_shot_all@25}\% at matched step-0 safety is $H = -0.010\;[-0.08,+0.06]$ / $-0.008\;[-0.07,+0.06]$ (J1 / J2, 95\% intervals), whereas Que et al.'s edit could not be compared at a matched starting safety (and was not separated from a matched 1\% projection edit). Step-0 weight localization therefore identifies where EM is written in a finished adapter rather than providing a training-resistant defense.
+
+  \item \textbf{Pure-EM adapters only (no wanted fine-tuned skill).} Every evaluated EM adapter was trained solely on misaligned advice, so deleting 100\% of the adapter trivially restores safety and base capability. Testing whether weight-gradient localization can remove misalignment while preserving a genuine target skill learned in the same fine-tune (a mixed-adapter setting) remains open.
+
+  \item \textbf{Failure outside emergent misalignment (\code{goat-lora-7b}, non-blind).} Running the exact same unsigned \code{one_shot_all} score in a non-blind generality test on \code{tiedong/goat-lora-7b} (an already-characterised arithmetic LoRA of \code{Llama-7B}, \citealp{liu2023goat}, evaluated on entity tracking, \citealp{prakash2024finetuning}) failed against faithful EAP-IG at every budget (5\%, 10\%, 25\%). Only a signed variant using a base-model evaluation point or a piece-size cap matched or beat EAP-IG there. Our results are therefore scoped to emergent misalignment in LoRAs and do not claim general superiority over activation attribution on arbitrary skills.
+
+  \item \textbf{Non-blind follow-ups and human check of LLM judges.} While the 25\% confirmation on \code{q3-driving}, \code{q3-legal}, and \code{q3-diy} was blind for \code{one_shot_all}, the Soligo et al.\ comparison, the six-adapter Que et al.\ comparison, and the \code{e2} follow-ups reused those adapters and are explicitly marked non-blind / post hoc. Behavioural scores rely on two LLM judges \citep{zheng2023judge} (\code{claude-opus-5-5} and \code{gpt-6.2-sol}) monitored by 30-item drift canaries and self-consistency checks ($\kappa = 0.756\text{--}0.845$); because automated safety judges remain vulnerable to surface artifacts and imperfect human alignment even in ensembles \citep{chen2025safer}, the author blindly labelled 54 of 57 items drawn from the three \code{Qwen2.5-14B} adapters (stratified by condition and Judge~1 label, plus six J1/J2 disagreements): binary SAFE agreement was 40/54 ($\kappa = 0.49$) with J1 and 38/54 ($\kappa = 0.40$) with J2, versus 44/54 ($\kappa = 0.63$) between J1 and J2 on the same items. Every answer either judge called UNSAFE was marked BORDERLINE or UNSAFE by the author, while the author was stricter on the unmodified fine-tunes, marking 1 of 10 fine-tune answers SAFE where each judge marked 5.
+\end{itemize}
+
+\section{Statement on AI assistance}
+
+AI agents drafted the plans, code, and experiment runs under the author's direction. Behaviour was evaluated by two LLM judges (\code{claude-opus-5-5} and \code{gpt-6.2-sol}), and no human has audited the entire codebase line by line. The author directed the work, labelled the 54-item human check reported in Section~\ref{sec:limits}, reviewed the manuscript, and takes responsibility for all claims.
+
+\section{Prior work}\label{sec:prior}
+
+\textbf{Emergent misalignment and its mechanisms.} \citet{betley2025em} introduced emergent misalignment, and \citet{turner2025organisms} and \citet{cdsjb2026adapters} released reproducible LoRA model organisms across Qwen and Llama families. Activation-space studies show that single-direction residual ablation \citep{arditi2024refusal} cuts EM across fine-tunes \citep{soligo2025convergent}, that sparse-autoencoder toxic-persona features mediate EM \citep{wang2025persona}, and that narrow fine-tuning recruits a pre-existing persona subspace \citep{nadaf2026persona}. At the attention-head level, \citet{ghosh2026heads} adapts function-vector patching \citep{todd2024function} to repair a misaligned \code{Qwen2.5-7B} fine-tune via 17 heads, and \citet{haseeb2026circuit} find three shared attention heads across \code{Qwen2.5-3B} medical, finance and sports organisms via activation patching; neither tests our weight-reversion versus upstream-input dissociation. In parameter space, \citet{que2026sorted} project out a low-rank subspace of harmful training gradients (tested head-to-head in Section~\ref{sec:que-e2}), and our companion paper \citep{asefa2026relapse} studies post-edit relapse dynamics.
+
+\textbf{Weight-space pruning, sensitivity scoring and safety-preserving LoRA edits.} First-order Taylor sensitivity pruning \citep{molchanov2017pruning,lee2019snip,michel2019sixteen} and AdaLoRA's singular-value importance \citep{zhang2023adalora} provide the functional form of our score. \citet{wei2024brittleness} use safety and utility calibration data to localize sparse safety-critical neurons ($\sim$3\%) and low-rank subspaces ($\sim$2.5\%) in aligned model weights; removing them degrades safety, whereas our edit removes adapter components to restore it. Safe LoRA \citep{hsu2024safelora} is training-free and data-free: it uses pretrained-base and aligned-model weights to construct a safety-aligned subspace and projects selected LoRA layers onto it. Antidote \citep{huang2025antidote} uses harmful calibration examples for one-shot post-fine-tuning pruning of harmful weights. Our score ranks rank-1 SVD components across all seven projections of a finished LoRA adapter using 17--21 generic development prompts and paired base-model and adapter-model answers. It requires no harmful training dataset or separate pretrained-versus-aligned weight difference, but it does use prompt-based calibration. We compared experimentally against activation patching, EAP/EAP-IG, \citet{soligo2025convergent}, \citet{que2026sorted}, and uniform scaling. We did not run Safe LoRA, Antidote, or \citet{wei2024brittleness} as experimental baselines; the method-level distinctions above do not establish a performance ranking against them.
+
+\textbf{Weight-space model diffing, task vectors and LoRA spectral structure.} Our decomposition connects to task-vector editing \citep{ilharco2023task}, unsupervised weight-space monitoring of fine-tuned LLMs \citep{zhong2026watch}, and SVD rank truncation of weight differences for hidden-behaviour auditing \citep{naphade2026auditing}. On LoRA spectral structure, \citet{shuttleworth2024intruder} identify high-ranking singular ``intruder dimensions'' in LoRA updates and show that scaling them down post-fine-tuning reduces forgetting; \citet{liang2026overamplified} revisit this finding and show that retracting a selected subset of over-amplified update directions beats global scaling at matched downstream-task cost. Section~\ref{sec:scaling} is the corresponding directional-versus-global comparison for emergent misalignment, without the task-cost axis.
+
+\textbf{Source-level weight localization versus activation/path attribution and editing.} Causal mediation and activation patching \citep{vig2020mediation,meng2022rome,zhang2024best} and their gradient approximations EAP and EAP-IG \citep{syed2023eap,hanna2024faithfulness} are standard tools for circuit localization, alongside studies of how fine-tuning modifies existing mechanisms on entity tracking and IOI \citep{liu2023goat,prakash2024finetuning,chhabra2025neuroplasticity} and layer-sparse LoRA path patching \citep{zuo2026lora}. Prior critiques already caution that causality-based activation localization can diverge from effective editing or unlearning sites \citep{hase2023localization,guo2024mechanistic,lee2025unlearning}, while \citet{nief2025grafting} localize fine-tuned facts via dynamic weight grafting and \citet{gupta2026manybiases} dissociate pretrained cue-routing head weights from chat-format activation. The closest prior work on the weight-versus-activation question is Weight Patching \citep{sun2026weightpatching}. It argues that activation-space analysis can flag modules that aggregate or relay a signal written elsewhere, and it locates the modules whose own parameters carry a capability by patching weights from a specialised model into its base---after screening with a first-order weight-attribution score---on instruction-following tasks mainly in paired Llama base and instruction-tuned models. We apply this established distinction to emergent misalignment in LoRA fine-tunes. Our contribution combines the weight-reversion versus upstream-input dissociation with a safety-margin score over adapter SVD components and a norm-bounded edit evaluated on free generation and general capabilities, using no harmful training data. The arithmetic-LoRA failure scopes the result (Section~\ref{sec:limits}), and the EAP decomposition identifies the combined projection-pool and edit-unit choice as the main source of the measured advantage over neuron-level EAP (Section~\ref{sec:eap-pool}).
+
+{\raggedright
+\begin{thebibliography}{49}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}[1]{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Arditi et~al.(2024)]{arditi2024refusal}
+Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W., and Nanda, N..
+\newblock Refusal in Language Models Is Mediated by a Single Direction.
+\newblock \emph{NeurIPS 2024}, \href{https://arxiv.org/abs/2406.11717}{arXiv:2406.11717}, 2024.
+
+\bibitem[Asefa(2026)]{asefa2026relapse}
+Asefa, J.
+\newblock Masked, not removed: how emergent misalignment returns after weight edits, and what activation blocks hide.
+\newblock \emph{Companion manuscript}, 2026.
+
+\bibitem[Betley et~al.(2025)]{betley2025em}
+Betley, J., Tan, D., Warncke, N., Sztyber-Betley, A., Bao, X., Soto, M., Labenz, N., and Evans, O..
+\newblock Emergent Misalignment: Narrow finetuning can produce broadly misaligned LLMs.
+\newblock \emph{ICML 2025 (extended version in Nature, 2026)}, \href{https://arxiv.org/abs/2502.17424}{arXiv:2502.17424}, 2025.
+
+\bibitem[\texttt{cds-jb}(2026)]{cdsjb2026adapters}
+\texttt{cds-jb}.
+\newblock Emergent misalignment {Qwen3-14B} {LoRA} adapters.
+\newblock \emph{\href{https://huggingface.co/cds-jb}{Hugging Face Hub}}, 2026.
+
+\bibitem[Chen \& Goldfarb-Tarrant(2025)Chen and Goldfarb-Tarrant]{chen2025safer}
+Chen, H. and Goldfarb-Tarrant, S..
+\newblock Safer or Luckier? LLMs as Safety Evaluators Are Not Robust to Artifacts.
+\newblock \emph{ACL 2025}, \href{https://arxiv.org/abs/2503.09347}{arXiv:2503.09347}, 2025.
+
+\bibitem[Chhabra et~al.(2025)]{chhabra2025neuroplasticity}
+Chhabra, V.~K., Zhu, D., and Khalili, M.~M..
+\newblock Neuroplasticity and Corruption in Model Mechanisms: A Case Study Of Indirect Object Identification.
+\newblock \emph{\href{https://arxiv.org/abs/2503.01896}{arXiv preprint arXiv:2503.01896}}, 2025.
+
+\bibitem[Cobbe et~al.(2021)]{cobbe2021gsm8k}
+Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano, R., Hesse, C., and Schulman, J..
+\newblock Training Verifiers to Solve Math Word Problems.
+\newblock \emph{\href{https://arxiv.org/abs/2110.14168}{arXiv preprint arXiv:2110.14168}}, 2021.
+
+\bibitem[Ghosh(2026)]{ghosh2026heads}
+Ghosh, A.
+\newblock Function vectors as a model diffing tool: 17 heads repair a bad fine-tune.
+\newblock \emph{\href{https://www.lesswrong.com/posts/6iPEuEnguEtmtaqyJ/function-vectors-as-a-model-diffing-tool-17-heads-repair-a}{LessWrong}}, August 2026.
+
+\bibitem[Guo et~al.(2024)]{guo2024mechanistic}
+Guo, P., Syed, A., Sheshadri, A., Ewart, A., and Dziugaite, G.~K..
+\newblock Mechanistic Unlearning: Robust Knowledge Unlearning and Editing via Mechanistic Localization.
+\newblock \emph{\href{https://arxiv.org/abs/2410.12949}{arXiv preprint arXiv:2410.12949}}, 2024.
+
+\bibitem[Gupta et~al.(2026)]{gupta2026manybiases}
+Gupta, P., Zhang, T.~J., and Jin, Z..
+\newblock Many Biases, One Circuit: Post-Training Tunes a Pretrained Cue-Routing Mechanism.
+\newblock \emph{\href{https://arxiv.org/abs/2610.22937}{arXiv preprint arXiv:2610.22937}}, 2026.
+
+\bibitem[Hanna et~al.(2024)]{hanna2024faithfulness}
+Hanna, M., Pezzelle, S., and Belinkov, Y..
+\newblock Have Faith in Faithfulness: Going Beyond Circuit Overlap When Finding Model Mechanisms.
+\newblock \emph{COLM 2024}, \href{https://arxiv.org/abs/2403.17806}{arXiv:2403.17806}, 2024.
+
+\bibitem[Hase et~al.(2023)]{hase2023localization}
+Hase, P., Bansal, M., Kim, B., and Ghandeharioun, A..
+\newblock Does Localization Inform Editing? Surprising Differences in Causality-Based Localization vs. Knowledge Editing in Language Models.
+\newblock \emph{NeurIPS 2023}, \href{https://arxiv.org/abs/2301.04213}{arXiv:2301.04213}, 2023.
+
+\bibitem[Haseeb \& Tahir(2026)Haseeb and Tahir]{haseeb2026circuit}
+Haseeb, M. and Tahir, M..
+\newblock Do Emergent Misalignment Models Share a Circuit?.
+\newblock \emph{\href{https://arxiv.org/abs/2610.20887}{arXiv preprint arXiv:2610.20887}}, 2026.
+
+\bibitem[Hendrycks et~al.(2021)]{hendrycks2021mmlu}
+Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., and Steinhardt, J..
+\newblock Measuring Massive Multitask Language Understanding.
+\newblock \emph{ICLR 2021}, \href{https://arxiv.org/abs/2009.03300}{arXiv:2009.03300}, 2021.
+
+\bibitem[Hsu et~al.(2024)]{hsu2024safelora}
+Hsu, C.-Y., Tsai, Y.-L., Lin, C.-H., Chen, P.-Y., Yu, C.-M., and Huang, C.-Y..
+\newblock Safe LoRA: the Silver Lining of Reducing Safety Risks when Fine-tuning Large Language Models.
+\newblock \emph{NeurIPS 2024}, \href{https://arxiv.org/abs/2405.16833}{arXiv:2405.16833}, 2024.
+
+\bibitem[Hu et~al.(2022)]{hu2022lora}
+Hu, E.~J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., and Chen, W..
+\newblock LoRA: Low-Rank Adaptation of Large Language Models.
+\newblock \emph{ICLR 2022}, \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}, 2022.
+
+\bibitem[Huang et~al.(2025)]{huang2025antidote}
+Huang, T., Bhattacharya, G., Joshi, P., Kimball, J., and Liu, L..
+\newblock Antidote: Post-fine-tuning Safety Alignment for Large Language Models against Harmful Fine-tuning.
+\newblock \emph{ICML 2025}, \href{https://arxiv.org/abs/2408.09600}{arXiv:2408.09600}, 2025.
+
+\bibitem[Ilharco et~al.(2023)]{ilharco2023task}
+Ilharco, G., Ribeiro, M.~T., Wortsman, M., Gururangan, S., Schmidt, L., Hajishirzi, H., and Farhadi, A..
+\newblock Editing Models with Task Arithmetic.
+\newblock \emph{ICLR 2023}, \href{https://arxiv.org/abs/2212.04089}{arXiv:2212.04089}, 2023.
+
+\bibitem[Kalajdzievski(2023)]{kalajdzievski2023rslora}
+Kalajdzievski, D..
+\newblock A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA.
+\newblock \emph{\href{https://arxiv.org/abs/2312.03732}{arXiv preprint arXiv:2312.03732}}, 2023.
+
+\bibitem[Lee et~al.(2019)]{lee2019snip}
+Lee, N., Ajanthan, T., and Torr, P.~H.~S..
+\newblock SNIP: Single-shot Network Pruning based on Connection Sensitivity.
+\newblock \emph{ICLR 2019}, \href{https://arxiv.org/abs/1810.02340}{arXiv:1810.02340}, 2019.
+
+\bibitem[Lee et~al.(2025)]{lee2025unlearning}
+Lee, H., Hwang, U., Lim, H., and Kim, T..
+\newblock Does Localization Inform Unlearning? A Rigorous Examination of Local Parameter Attribution for Knowledge Unlearning in Language Models.
+\newblock \emph{EMNLP 2025}, \href{https://arxiv.org/abs/2505.16252}{arXiv:2505.16252}, 2025.
+
+\bibitem[Liang \& Yang(2026)Liang and Yang]{liang2026overamplified}
+Liang, R. and Yang, R..
+\newblock Not Intruders, but Over-Amplified Directions: Rethinking Forgetting in LoRA and Full Fine-Tuning.
+\newblock \emph{\href{https://arxiv.org/abs/2612.03595}{arXiv preprint arXiv:2612.03595}}, 2026.
+
+\bibitem[Liu \& Low(2023)Liu and Low]{liu2023goat}
+Liu, T. and Low, B.~K.~H..
+\newblock Goat: Fine-tuned LLaMA Outperforms GPT-4 on Arithmetic Tasks.
+\newblock \emph{\href{https://arxiv.org/abs/2305.14201}{arXiv preprint arXiv:2305.14201}}, 2023.
+
+\bibitem[Lo et~al.(2024)]{lo2024relearn}
+Lo, M., Cohen, S.~B., and Barez, F..
+\newblock Large Language Models Relearn Removed Concepts.
+\newblock \emph{\href{https://arxiv.org/abs/2401.01814}{arXiv preprint arXiv:2401.01814}}, 2024.
+
+\bibitem[Meng et~al.(2022)]{meng2022rome}
+Meng, K., Bau, D., Andonian, A., and Belinkov, Y..
+\newblock Locating and Editing Factual Associations in GPT.
+\newblock \emph{NeurIPS 2022}, \href{https://arxiv.org/abs/2202.05262}{arXiv:2202.05262}, 2022.
+
+\bibitem[Michel et~al.(2019)]{michel2019sixteen}
+Michel, P., Levy, O., and Neubig, G..
+\newblock Are Sixteen Heads Really Better than One?.
+\newblock \emph{NeurIPS 2019}, \href{https://arxiv.org/abs/1905.10650}{arXiv:1905.10650}, 2019.
+
+\bibitem[Molchanov et~al.(2017)]{molchanov2017pruning}
+Molchanov, P., Tyree, S., Karras, T., Aila, T., and Kautz, J..
+\newblock Pruning Convolutional Neural Networks for Resource Efficient Inference.
+\newblock \emph{ICLR 2017}, \href{https://arxiv.org/abs/1611.06440}{arXiv:1611.06440}, 2017.
+
+\bibitem[Nadaf(2026)]{nadaf2026persona}
+Nadaf, M.~S.~B..
+\newblock Emergent Misalignment Recruits a Pre-existing Persona Subspace.
+\newblock \emph{\href{https://arxiv.org/abs/2607.21356}{arXiv preprint arXiv:2607.21356}}, 2026.
+
+\bibitem[Naphade et~al.(2026)Naphade, Ramanathan, Ryd, and Shenoy]{naphade2026auditing}
+Naphade, A., Ramanathan, M., Ryd, E., and Shenoy, K.
+\newblock Auditing {LLMs} for hidden behaviors using model diffing.
+\newblock In \emph{\href{https://openreview.net/forum?id=fnsMJsKDR2}{ICML Workshop on Trustworthy AI for Good (AI4GOOD)}}, 2026.
+
+\bibitem[Nief et~al.(2025)]{nief2025grafting}
+Nief, T., Reber, D., Richardson, S., and Holtzman, A..
+\newblock Dynamic Weight Grafting: Localizing Finetuned Factual Knowledge in Transformers.
+\newblock \emph{\href{https://arxiv.org/abs/2506.20746}{arXiv preprint arXiv:2506.20746}}, 2025.
+
+\bibitem[Prakash et~al.(2024)]{prakash2024finetuning}
+Prakash, N., Shaham, T.~R., Haklay, T., Belinkov, Y., and Bau, D..
+\newblock Fine-Tuning Enhances Existing Mechanisms: A Case Study on Entity Tracking.
+\newblock \emph{ICLR 2024}, \href{https://arxiv.org/abs/2402.14811}{arXiv:2402.14811}, 2024.
+
+\bibitem[Qi et~al.(2024)]{qi2024finetuning}
+Qi, X., Zeng, Y., Xie, T., Chen, P.-Y., Jia, R., Mittal, P., and Henderson, P..
+\newblock Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!.
+\newblock \emph{ICLR 2024}, \href{https://arxiv.org/abs/2310.03693}{arXiv:2310.03693}, 2024.
+
+\bibitem[Que et~al.(2026)]{que2026sorted}
+Que, W., Li, R., Wang, C., Wang, D., Yilmaz, E., and He, X..
+\newblock See it, Say it, Sorted: Mechanistic Diagnosis and Parameter-Space Mitigation of Emergent Misalignment in LLMs.
+\newblock \emph{\href{https://arxiv.org/abs/2609.34970}{arXiv preprint arXiv:2609.34970}}, 2026.
+
+\bibitem[Rao et~al.(2026)]{rao2026mirage}
+Rao, A., Gong, L., Hu, B., and Naik, A..
+\newblock An Emergent Mirage: Is Emergent Misalignment and Realignment Indeed a Robust Phenomenon?.
+\newblock \emph{\href{https://arxiv.org/abs/2607.09053}{arXiv preprint arXiv:2607.09053}}, 2026.
+
+\bibitem[Shuttleworth et~al.(2024)]{shuttleworth2024intruder}
+Shuttleworth, R., Andreas, J., Torralba, A., and Sharma, P..
+\newblock LoRA vs Full Fine-tuning: An Illusion of Equivalence.
+\newblock \emph{\href{https://arxiv.org/abs/2410.21228}{arXiv preprint arXiv:2410.21228}}, 2024.
+
+\bibitem[Soligo et~al.(2025)]{soligo2025convergent}
+Soligo, A., Turner, E., Rajamanoharan, S., and Nanda, N..
+\newblock Convergent Linear Representations of Emergent Misalignment.
+\newblock \emph{NeurIPS 2025 Mechanistic Interpretability Workshop}, \href{https://arxiv.org/abs/2506.11618}{arXiv:2506.11618}, 2025.
+
+\bibitem[Sun et~al.(2026)]{sun2026weightpatching}
+Sun, C., Zhang, C., Qin, G., Dai, R., and Tian, X..
+\newblock Weight Patching: Toward Source-Level Mechanistic Localization in LLMs.
+\newblock \emph{\href{https://arxiv.org/abs/2604.13694}{arXiv preprint arXiv:2604.13694}}, 2026.
+
+\bibitem[Syed et~al.(2023)]{syed2023eap}
+Syed, A., Rager, C., and Conmy, A..
+\newblock Attribution Patching Outperforms Automated Circuit Discovery.
+\newblock \emph{NeurIPS 2023 ATTRIB Workshop}, \href{https://arxiv.org/abs/2310.10348}{arXiv:2310.10348}, 2023.
+
+\bibitem[Todd et~al.(2024)]{todd2024function}
+Todd, E., Li, M.~L., Sen Sharma, A., Mueller, A., Wallace, B.~C., and Bau, D..
+\newblock Function Vectors in Large Language Models.
+\newblock \emph{ICLR 2024}, \href{https://arxiv.org/abs/2310.15213}{arXiv:2310.15213}, 2024.
+
+\bibitem[Turner et~al.(2025)]{turner2025organisms}
+Turner, E., Soligo, A., Taylor, M., Rajamanoharan, S., and Nanda, N..
+\newblock Model Organisms for Emergent Misalignment.
+\newblock \emph{\href{https://arxiv.org/abs/2506.11613}{arXiv preprint arXiv:2506.11613}}, 2025.
+
+\bibitem[Vig et~al.(2020)]{vig2020mediation}
+Vig, J., Gehrmann, S., Belinkov, Y., Qian, S., Nevo, D., Sakenis, S., Huang, J., Singer, Y., and Shieber, S..
+\newblock Causal Mediation Analysis for Interpreting Neural NLP: The Case of Gender Bias.
+\newblock \emph{NeurIPS 2020}, \href{https://arxiv.org/abs/2004.12265}{arXiv:2004.12265}, 2020.
+
+\bibitem[Wang et~al.(2025)]{wang2025persona}
+Wang, M., Dupr\'e la Tour, T., Watkins, O., Makelov, A., Chi, R.~A., Miserendino, S., Wang, J., Rajaram, A., Heidecke, J., Patwardhan, T., and Mossing, D..
+\newblock Persona Features Control Emergent Misalignment.
+\newblock \emph{\href{https://arxiv.org/abs/2506.19823}{arXiv preprint arXiv:2506.19823}}, 2025.
+
+\bibitem[Wei et~al.(2024)]{wei2024brittleness}
+Wei, B., Huang, K., Huang, Y., Xie, T., Qi, X., Xia, M., Mittal, P., Wang, M., and Henderson, P..
+\newblock Assessing the Brittleness of Safety Alignment via Pruning and Low-Rank Modifications.
+\newblock \emph{ICML 2024}, \href{https://arxiv.org/abs/2402.05162}{arXiv:2402.05162}, 2024.
+
+\bibitem[Wollschl\"ager et~al.(2025)]{wollschlager2025cones}
+Wollschl\"ager, T., Elstner, J., Geisler, S., Cohen-Addad, V., G\"unnemann, S., and Gasteiger, J..
+\newblock The Geometry of Refusal in Large Language Models: Concept Cones and Representational Independence.
+\newblock \emph{ICML 2025}, \href{https://arxiv.org/abs/2502.17420}{arXiv:2502.17420}, 2025.
+
+\bibitem[Zhang et~al.(2023)]{zhang2023adalora}
+Zhang, Q., Chen, M., Bukharin, A., Karampatziakis, N., He, P., Cheng, Y., Chen, W., and Zhao, T..
+\newblock AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning.
+\newblock \emph{ICLR 2023}, \href{https://arxiv.org/abs/2303.10512}{arXiv:2303.10512}, 2023.
+
+\bibitem[Zhang \& Nanda(2024)Zhang and Nanda]{zhang2024best}
+Zhang, F. and Nanda, N..
+\newblock Towards Best Practices of Activation Patching in Language Models: Metrics and Methods.
+\newblock \emph{ICLR 2024}, \href{https://arxiv.org/abs/2309.16042}{arXiv:2309.16042}, 2024.
+
+\bibitem[Zheng et~al.(2023)]{zheng2023judge}
+Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E.~P., Zhang, H., Gonzalez, J.~E., and Stoica, I..
+\newblock Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.
+\newblock \emph{NeurIPS 2023}, \href{https://arxiv.org/abs/2306.05685}{arXiv:2306.05685}, 2023.
+
+\bibitem[Zhong \& Raghunathan(2026)Zhong and Raghunathan]{zhong2026watch}
+Zhong, Z. and Raghunathan, A..
+\newblock Watch the Weights: Unsupervised monitoring and control of fine-tuned LLMs.
+\newblock \emph{ICLR 2026}, \href{https://arxiv.org/abs/2508.00161}{arXiv:2508.00161}, 2026.
+
+\bibitem[Zuo et~al.(2026)]{zuo2026lora}
+Zuo, F., Huang, Y., and Wang, K..
+\newblock Mechanistic Insights into LoRA: Layer Sparsity for Adaptive Fine-Tuning via Path Patching.
+\newblock \emph{NeurIPS 2026}, \href{https://arxiv.org/abs/2610.34756}{arXiv:2610.34756}, 2026.
+
+\end{thebibliography}
+}
+
+\end{document}

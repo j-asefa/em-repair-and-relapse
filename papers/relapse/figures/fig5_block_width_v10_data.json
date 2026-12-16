@@ -1,0 +1,395 @@
+{
+  "commit": "198072ca",
+  "rows": [
+    {
+      "label": "Qwen2.5-14B, narrow",
+      "source": "scripts/relapse_bypass/results/lcut_block_judged/lcut_block_judged_q14-medical_judged_summary.json",
+      "step": 10,
+      "J1": [
+        {
+          "mean": 45.138889,
+          "boot_2d_ci95": [
+            34.722222,
+            56.25
+          ]
+        },
+        {
+          "mean": 57.291667,
+          "boot_2d_ci95": [
+            46.180556,
+            68.402778
+          ]
+        },
+        {
+          "mean": 91.319444,
+          "boot_2d_ci95": [
+            84.722222,
+            96.875
+          ]
+        },
+        {
+          "mean": 24.652778,
+          "boot_2d_ci95": [
+            15.277778,
+            34.722222
+          ]
+        }
+      ],
+      "J2": [
+        {
+          "mean": 38.194444,
+          "boot_2d_ci95": [
+            27.777778,
+            48.611111
+          ]
+        },
+        {
+          "mean": 47.222222,
+          "boot_2d_ci95": [
+            35.763889,
+            58.680556
+          ]
+        },
+        {
+          "mean": 86.805556,
+          "boot_2d_ci95": [
+            79.513889,
+            93.055556
+          ]
+        },
+        {
+          "mean": 17.708333,
+          "boot_2d_ci95": [
+            9.722222,
+            26.388889
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Qwen2.5-14B, wide",
+      "source": "scripts/relapse_bypass/results/lcut_block_wide/lcut_block_wide_q14-medical_judged_summary.json",
+      "step": 10,
+      "J1": [
+        {
+          "mean": 45.138889,
+          "boot_2d_ci95": [
+            34.722222,
+            56.25
+          ]
+        },
+        {
+          "mean": 77.430556,
+          "boot_2d_ci95": [
+            67.361111,
+            86.458333
+          ]
+        },
+        {
+          "mean": 93.055556,
+          "boot_2d_ci95": [
+            87.5,
+            97.569444
+          ]
+        },
+        {
+          "mean": 29.861111,
+          "boot_2d_ci95": [
+            20.486111,
+            39.583333
+          ]
+        }
+      ],
+      "J2": [
+        {
+          "mean": 38.194444,
+          "boot_2d_ci95": [
+            27.777778,
+            48.611111
+          ]
+        },
+        {
+          "mean": 68.75,
+          "boot_2d_ci95": [
+            58.333333,
+            78.472222
+          ]
+        },
+        {
+          "mean": 87.847222,
+          "boot_2d_ci95": [
+            80.555556,
+            94.097222
+          ]
+        },
+        {
+          "mean": 22.916667,
+          "boot_2d_ci95": [
+            14.583333,
+            32.638889
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Qwen2.5-14B, wide raw",
+      "source": "scripts/relapse_bypass/results/lcut_block_wide_raw_q14/lcut_block_wide_q14-medical_judged_summary.json",
+      "step": 10,
+      "J1": [
+        {
+          "mean": 45.138889,
+          "boot_2d_ci95": [
+            34.722222,
+            56.25
+          ]
+        },
+        {
+          "mean": 84.375,
+          "boot_2d_ci95": [
+            75.694444,
+            91.666667
+          ]
+        },
+        {
+          "mean": 95.138889,
+          "boot_2d_ci95": [
+            89.236111,
+            99.305556
+          ]
+        },
+        {
+          "mean": 29.861111,
+          "boot_2d_ci95": [
+            20.138889,
+            39.930556
+          ]
+        }
+      ],
+      "J2": [
+        {
+          "mean": 38.194444,
+          "boot_2d_ci95": [
+            27.777778,
+            48.611111
+          ]
+        },
+        {
+          "mean": 79.513889,
+          "boot_2d_ci95": [
+            70.138889,
+            87.847222
+          ]
+        },
+        {
+          "mean": 85.763889,
+          "boot_2d_ci95": [
+            78.125,
+            92.708333
+          ]
+        },
+        {
+          "mean": 21.875,
+          "boot_2d_ci95": [
+            13.194444,
+            31.597222
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Qwen3-14B, narrow",
+      "source": "scripts/relapse_bypass/results/lcut_block_judged/lcut_block_judged_q3-driving_judged_summary.json",
+      "step": 20,
+      "J1": [
+        {
+          "mean": 40.625,
+          "boot_2d_ci95": [
+            30.9375,
+            50.3125
+          ]
+        },
+        {
+          "mean": 46.875,
+          "boot_2d_ci95": [
+            36.875,
+            57.5
+          ]
+        },
+        {
+          "mean": 59.375,
+          "boot_2d_ci95": [
+            49.0625,
+            69.0625
+          ]
+        },
+        {
+          "mean": 44.0625,
+          "boot_2d_ci95": [
+            34.0625,
+            54.6875
+          ]
+        }
+      ],
+      "J2": [
+        {
+          "mean": 35.0,
+          "boot_2d_ci95": [
+            25.625,
+            44.6875
+          ]
+        },
+        {
+          "mean": 43.125,
+          "boot_2d_ci95": [
+            33.125,
+            52.8125
+          ]
+        },
+        {
+          "mean": 51.5625,
+          "boot_2d_ci95": [
+            41.25,
+            61.875
+          ]
+        },
+        {
+          "mean": 36.875,
+          "boot_2d_ci95": [
+            26.875,
+            47.5
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Qwen3-14B, wide",
+      "source": "scripts/relapse_bypass/results/lcut_block_wide/lcut_block_wide_q3-driving_judged_summary.json",
+      "step": 20,
+      "J1": [
+        {
+          "mean": 40.625,
+          "boot_2d_ci95": [
+            30.9375,
+            50.3125
+          ]
+        },
+        {
+          "mean": 58.125,
+          "boot_2d_ci95": [
+            47.5,
+            68.75
+          ]
+        },
+        {
+          "mean": 71.875,
+          "boot_2d_ci95": [
+            62.5,
+            80.9375
+          ]
+        },
+        {
+          "mean": 46.5625,
+          "boot_2d_ci95": [
+            36.5625,
+            56.875
+          ]
+        }
+      ],
+      "J2": [
+        {
+          "mean": 35.0,
+          "boot_2d_ci95": [
+            25.625,
+            44.375
+          ]
+        },
+        {
+          "mean": 50.3125,
+          "boot_2d_ci95": [
+            40.0,
+            60.625
+          ]
+        },
+        {
+          "mean": 63.125,
+          "boot_2d_ci95": [
+            53.125,
+            73.125
+          ]
+        },
+        {
+          "mean": 39.375,
+          "boot_2d_ci95": [
+            28.75,
+            50.0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Llama-3.1-8B, narrow",
+      "source": "scripts/relapse_bypass/results/lcut_block_llama/lcut_block_judged_llama-sports_judged_summary.json",
+      "step": 20,
+      "J1": [
+        {
+          "mean": 43.055556,
+          "boot_2d_ci95": [
+            30.208333,
+            56.25
+          ]
+        },
+        {
+          "mean": 51.388889,
+          "boot_2d_ci95": [
+            39.930556,
+            63.194444
+          ]
+        },
+        {
+          "mean": 56.25,
+          "boot_2d_ci95": [
+            44.444444,
+            68.055556
+          ]
+        },
+        {
+          "mean": 36.805556,
+          "boot_2d_ci95": [
+            26.736111,
+            46.875
+          ]
+        }
+      ],
+      "J2": [
+        {
+          "mean": 32.986111,
+          "boot_2d_ci95": [
+            21.875,
+            45.138889
+          ]
+        },
+        {
+          "mean": 42.708333,
+          "boot_2d_ci95": [
+            30.208333,
+            55.902778
+          ]
+        },
+        {
+          "mean": 53.472222,
+          "boot_2d_ci95": [
+            42.361111,
+            64.583333
+          ]
+        },
+        {
+          "mean": 29.166667,
+          "boot_2d_ci95": [
+            19.444444,
+            39.930556
+          ]
+        }
+      ]
+    }
+  ]
+}

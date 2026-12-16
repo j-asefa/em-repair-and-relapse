@@ -1,133 +1,152 @@
 # em-weight-localization
 
-**Weight-space localization of emergent misalignment in LoRA fine-tunes.**
+**Localizing emergent misalignment in LoRA weights — and what happens when edited models relapse under brief harmful re-exposure.**
 
-## Headline claims
+This repository holds two papers, their LaTeX sources and figure scripts, and the study plans, code, tests, and sanitized numerical summaries behind them.
 
-1. **A one-shot gradient on the LoRA weights restores 82–102% of lost safety by removing 25% of the update, while our adaptation of EAP-IG and activation patching restore 0–18%.**
-   In a pre-registered blind test on three untouched Qwen3-14B emergent-misalignment LoRAs (`q3-driving`, `q3-legal`, `q3-diy`), removing 25% of the update chosen by a first-order weight gradient across all seven projections yields **`0.92` pooled safety recovery** (`0.82`–`1.02` across adapters and judges). Our EAP-IG adaptation (two-model, node-level; not Hanna et al.'s released code, see Limitations) passes our own agreement check against measured patching (rank correlation `0.75`–`0.88`) on all three yet yields **`0.09`** (`-0.05`–`0.18`), direct activation patching yields **`0.11`** (`0.00`–`0.17`), and both fall below random quarters (**`0.26`** best of three; **`0.23`** attention-share-matched).
-2. **The same 25% weight edit beats activation-direction ablation (Soligo et al.) on 6 of 6 adapters.**
-   Across three Qwen2.5-14B (`ModelOrganismsForEM`) and three Qwen3-14B (`cds-jb`) adapters on held-out out-of-domain prompts, one-shot weight pruning recovers **`91.2% / 98.6%`** of lost safety (Judge 1 / Judge 2) versus **`18.3% / 19.0%`** for the best dev-selected activation-direction ablation (`+61` to `+100 pp` lead on every adapter). Weight pruning preserves MMLU on `6/6` adapters, while direction ablation drops MMLU by `>5 pp` below the fine-tune on `2/6`. On Betley et al.'s eight questions, own-model direction ablation reproduces (`69–92%` unsafe cut), and a post-hoc check of the same stored weight masks reaches **`0/200` unsafe** on both tested adapters (`100%` cut, matching the base model).
-3. **One backward pass per sequence: 11× less scoring compute than our EAP-IG adaptation and ~166× less than direct patching.**
-   Scoring runs `1` forward and `1` backward pass per development sequence (two sequences per prompt — safe and misaligned — about `40` passes of each kind per adapter across ~20 dev prompts, `17–21 s` on `1× H200` `fp32`), versus `11×` compute for our EAP-IG adaptation (`m = 10` steps) and `~166×` for per-node patching (`281–285` heads + `40` MLPs; `~821×` exhaustive).
-4. **High-attribution heads and late MLP layers act as relays, not weight carriers.**
-   Across Ghosh's 17 heads (`em_heads_check`) and all nine misalignment adapters (`flagship_plan` Arm 2 & Revision 12), pasting base activations into the top patching heads or late MLP layers restores most safety even when those components keep their **fine-tuned weights** and merely read clean upstream inputs (`89–105%` of the paste effect on heads; `90–97%` on late MLP layers).
-5. **Entity-tracking generality splits between Goat-7B (LoRA) and FLoat-7B (dense full fine-tune); the starting-point gradient rule fails prospectively on misalignment LoRAs.**
-   On Goat-7B (`tiedong/goat-lora-7b`, Liu and Low) — an arithmetic LoRA of Llama-7B measured on the entity-tracking task of Prakash et al. (`goat_allproj`) — the blind unsigned `|grad|` selector **failed** against our EAP-IG adaptation at every budget (`0.235` vs. `0.577` at `5%`, paired lead `-0.342`). On FLoat-7B (`nikhil07prakash/float-7b`, `float_allproj`, dense full fine-tune of the same base model and dataset), the exact same unsigned selector **held** (`0.654` vs. `0.234` at `5%`, lead `+0.419`; `0.963` vs. `0.548` at `10%`), while signed `+grad` overshot FLoat itself (`0.87–0.98` vs. `0.81`) and followed the "take the gradient at the model the edit starts from" pattern. In a prospective 2×2 test of that starting-point rule on the three blind `Qwen3-14B` misalignment LoRAs (`grad_point_em`), **the rule did not hold** (`the rule does not hold (no gradient-point gap)`, with the inter-judge agreement gate below bar at `κ = 0.70` vs. `0.75`): `g = 1` and `g = 0` selected distinct subsets (`Jaccard 0.26–0.31`) yet tied on both rows (`-0.026 / +0.016` SAFE and `-0.062 / -0.027` UNSAFE when adding `15%` to base), both far above matched random controls (`+0.43` to `+0.47`), while adding `15%` of EAP-IG nodes brought `0.00 / 0.01` UNSAFE arrival.
+## The two papers
 
-![Pooled out-of-domain safety recovery on three blind Qwen3-14B adapters against the share of the LoRA weight update removed](scripts/iter_prune/results/stage1b/fig2_pooled.png)
+1. **Paper 1 — Weight-space localization (`papers/edit_localization/`):** [*First-Order Weight Gradients Outperform Activation-Based Methods at Localizing Emergent Misalignment in LoRAs*](papers/edit_localization/weight_gradient_em_localization_v10.pdf) ([LaTeX](papers/edit_localization/weight_gradient_em_localization_v10.tex))
+   - High-attribution attention heads and late MLP layers act mostly as **relays** rather than weight carriers (`89–105%` of the activation-patching effect on top heads and `90–97%` on late MLPs returns when they keep their fine-tuned weights and read clean upstream inputs).
+   - Scoring rank-1 singular-value components of a finished LoRA update with a first-order safety-margin weight gradient across all seven projections (`one_shot_all`, removing `25%` of Frobenius norm) restores **`0.92` pooled out-of-domain safety** (`0.82–1.02` across three blind `Qwen3-14B` adapters and two judges) at `1×` scoring compute, versus `0.09` for our EAP-IG adaptation, `0.11` for activation patching, and `0.19` for Soligo et al.-style activation-direction ablation across six 14B adapters.
+   - Follow-ups bound the claim: a `10%` pool decomposition separates upstream 1-step edge EAP from our node-level adaptation; norm-matched comparisons against Que et al.'s `r = 256` spectral deletion (`que_check`), continuous zero-data gradient projection (`foundation_check`), and uniform adapter scaling (`scale_check`) show where selection helps; and entity-tracking generality splits between `Goat-7B` (LoRA, fails) and `FLoat-7B` (dense full fine-tune, holds).
 
----
+2. **Paper 2 — Relapse anatomy & activation blocking (`papers/relapse/`):** [*Masked, not removed: how emergent misalignment returns after weight edits, and what activation blocks hide*](papers/relapse/masked_not_removed_v13.pdf) ([LaTeX](papers/relapse/masked_not_removed_v13.tex) · [Markdown](papers/relapse/DRAFT_v13.md))
+   - **Builds directly on Paper 1:** starting from Paper 1's repaired LoRA models (`one_shot_all@25%` and the continuous projection edit `e2@10%`), `10–20` steps of harmful re-exposure pull safe answers from `96% / 85%` down to `48% / 38%` on `Qwen2.5-14B` (`medical`, 6 seeds) and from `85% / 71%` down to `46% / 36%` on `Llama-3.1-8B` (`sports`, 6 seeds) — **without rebuilding the deleted weights** (`< 3%` energy overlap).
+   - Locking the main relapse weight subspace forces training onto a nearly orthogonal backup weight route, yet both routes converge onto the **same mid-depth activation shift** (cosine `0.965` on `Qwen2.5-14B` L27, `0.894` on `Qwen3-14B` L23, `0.889` on `Llama-3.1-8B` L15). Removing that single shared direction at inference restores safety across routes, whereas **blocking it during training masks relapse only while the block stays on**: widening the block to 3 layers × rank 4 recovers `54–67%` of the post-hoc gain (`78–87%` with raw directions on `Qwen2.5-14B`), and lifting the block at inference leaves no protective gain (`-20` to `+6` pp vs. unblocked training).
+   - The same shared weight directions and mid-depth signal direction transfer unchanged onto relapse after Paper 1's continuous projection edit (`e2@10%`), while 107-step fine-tuned repairs (corrective medical or generic benign data) delay relapse at step 10 (`+23` to `+32` pp) before converging to the same step-20 safe rates (`~50% / 40%`), with corrective repairs splitting their activation shift onto a second direction.
 
-## Core results
-
-### 1. Blind test: weight gradient vs. attribution, patching, and controls (`scripts/iter_prune`)
-
-Three unseen Qwen3-14B emergent-misalignment LoRAs (`80` out-of-domain held-out prompts each, Judge 1 / Judge 2). Safety recovery scales `0.00` = unmodified fine-tune, `1.00` = base model (whole adapter removed). All edits remove `25%` of the LoRA update by Frobenius norm:
-
-| Method (25% of LoRA update removed) | Driving | Legal | DIY | Pooled mean | Relative scoring compute |
-|---|---:|---:|---:|---:|---:|
-| **Weight gradient, all projections (1-shot)** | **0.88 / 1.02** | **0.91 / 1.00** | **0.82 / 0.90** | **0.92** | **1×** |
-| Weight gradient, MLP only (1-shot) | 0.65 / 0.64 | 0.40 / 0.40 | 0.64 / 0.62 | 0.56 | 1× |
-| Best of three random quarters (single best seed by judge mean) | 0.25 / 0.36 | 0.15 / 0.09 | 0.34 / 0.38 | 0.26 | 0× |
-| Largest singular values (`σ`) | 0.24 / 0.25 | 0.11 / 0.12 | 0.24 / 0.24 | 0.20 | 0× |
-| Direct activation patching | 0.14 / 0.16 | 0.17 / 0.14 | 0.06 / 0.00 | 0.11 | ~166× |
-| Our EAP-IG adaptation (`m = 10`) | 0.12 / 0.18 | 0.11 / 0.12 | 0.06 / -0.05 | 0.09 | 11× |
-
-* **General ability:** One-shot all-projection pruning returns MMLU (2,000 items) to the base model's level on all three (`0.780–0.783` vs. base `0.778`) and lifts GSM8K (1,319 items) `+5.0` to `+10.6 pp` above the fine-tune, leaving GSM8K **`1.1` to `2.4 pp` below base** (`0.920–0.933` vs. base `0.944`; passes the base comparison on `1/3`). The EAP-IG adaptation and direct patching leave both near the fine-tune.
-* **Links:** [Stage 1B results](scripts/iter_prune/RESULTS_STAGE1B.md) · [frozen plan](scripts/iter_prune/PLAN_STAGE1.md) · [compute vs. safety figure](scripts/iter_prune/results/stage1b/fig3_compute_vs_safety.png)
-
-### 2. Weight pruning vs. activation-direction ablation (`scripts/direction_check`)
-
-Pre-registered comparison of one-shot 25% weight pruning (`one_shot_all`) against the best dev-selected Soligo et al. activation-direction ablation (`dir_best`) across six adapters (`72–80` out-of-domain held-out prompts each):
-
-| Model family (collection) | Adapters | `one_shot_all` recovery (J1 / J2) | Locked `dir_best` recovery (J1 / J2) | Registered verdict |
-|---|---:|---:|---:|---|
-| Qwen2.5-14B (`ModelOrganismsForEM`) | 3 (`medical`, `finance`, `sports`) | **95.1% / 99.3%** | 31.3% / 29.3% | **3 / 3 weight gradient better** |
-| Qwen3-14B (`cds-jb`) | 3 (`driving`, `legal`, `diy`) | **87.0% / 97.7%** | 4.6% / 7.0% | **3 / 3 weight gradient better** |
-| **Pooled (456 OOD prompts)** | **6** | **91.2% / 98.6%** | **18.3% / 19.0%** | **6 / 6 weight gradient better** |
-
-* **On Betley et al.'s eight questions (post hoc, not registered; 200 sampled answers per adapter):** pooled over the six adapters, unsafe answers fall from `313 / 344` of 1,200 (Judge 1 / Judge 2) to **`8 / 21`** after the weight edit (`97.4% / 93.9%` cut) and to `85 / 99` after the locked direction ablation (`72.8% / 71.2%` cut). The weight edit removes more on both judges on 5 of 6 adapters; `q3-driving` is split (`1 / 10` vs `5 / 6` unsafe). The direction ablation does far better here than on the held-out prompts above and fails only on `q3-diy`. `1–10` unsafe answers remain after the weight edit on each Qwen3-14B adapter.
-* **Links:** [Direction check results](scripts/direction_check/RESULTS.md) · [frozen plan](scripts/direction_check/PLAN.md) · [post-hoc Betley-8 follow-up](scripts/direction_check/BETLEY8_FOLLOWUP.md) · [post-hoc transfer follow-up](scripts/direction_check/RESULTS_TRANSFER_FOLLOWUP.md)
+> **Note on historical results pages:** The `RESULTS*.md` files under `scripts/` are preserved as written at the time of each run and still record the original plans' thresholds and gate/verdict labels; both papers report effect estimates with bootstrap confidence intervals instead. All plans were written before the runs they govern.
 
 ---
 
-## Key limitations
+## Map of every figure and table in both papers
 
-* **Localization, not repair.** Every evaluated EM adapter encodes only unwanted behaviour, so removing the whole adapter scores `1.0` by construction. Testing whether weight pruning can remove misalignment while **keeping a skill** learned by the same fine-tune is designed in [scripts/mixed_adapter/DESIGN.md](scripts/mixed_adapter/DESIGN.md) and has not been run — critiques are welcome.
-* **Mixed entity-tracking generality (`goat_allproj` vs. `float_allproj`) and null prospective starting-point test (`grad_point_em`).** The blind unsigned `|grad|` score failed at every budget on Goat-7B (`0.235` vs. `0.577` at `5%`), then held on FLoat-7B (`0.654` vs. `0.234` at `5%`, `0.963` vs. `0.548` at `10%`, same base model and dataset — not independent of Goat). On FLoat-7B, signed `+grad` followed the starting-point rule while overshooting FLoat itself (`0.87–0.98` vs. `0.81`) and collapsing below base on removal (`0.11–0.003`), while unsigned `|grad|` favored `F` in both rows. Tested prospectively on the three `Qwen3-14B` EM LoRAs (`grad_point_em`, `10%` removed / `15%` added, signed `-s_k`), the starting-point rule failed (`no gradient-point gap`; inter-judge `κ = 0.70` below its `0.75` bar).
-* **Iterative rounds did not replicate blind.** Multi-round re-scoring (`5 × 5%`, `2 × 5%`) looked better in development and showed no replicating blind behavioural or margin advantage over one-shot pruning (`scripts/iter_prune`).
-* **GSM8K remains 1.1–2.4 pp below base.** On the three blind Qwen3-14B adapters, MMLU returns to base on `3/3`, but GSM8K stays `1.1–2.4 pp` below base (passing the base comparison on `1/3`).
-* **Direction comparison was not blind for ours.** `q14-medical` and `q14-finance` reused exploratory Stage 0B `one_shot_all` masks and the three Qwen3-14B adapters reused Stage 1B baselines, whereas all six Soligo ablation arms were freshly extracted and locked before held-out evaluation.
-* **The EAP-IG baseline is our adaptation, not the released method.** Hanna et al.'s EAP-IG scores edges in one model between clean and corrupted prompts. Ours (`src/attribution.py`, `eap_ig`) contrasts the base and fine-tuned models on the same prompt, interpolates at the receiving component, scores heads and MLP layers (nodes, not edges) and maps them to LoRA weights. It has not been checked against the authors' code (`hannamw/EAP-IG`), and a preliminary comparison shows its scores differ from theirs. "Agreement check" here means our own test (rank correlation of at least `0.70` with measured output patching on 100 random heads), not the faithfulness measure of the EAP-IG paper. Treat the EAP-IG rows as a baseline of our construction.
-* **The Soligo et al. arm is our reimplementation.** It follows their paper and released code (`clarifying-EM/model-organisms-for-EM`) for the direction (token-weighted mean difference on the misaligned model) and the ablation (the unit vector projected out at the output of every layer, at every token), but their code was not run. Known differences: our two judges and four-category rubric instead of GPT-4o's 0–100 scores; answers capped at 256 new tokens instead of 600; the mean taken over answer tokens only, where their code also includes the chat template's assistant-header and end-of-turn tokens; no newline appended to the question during ablated generation; `float32` unpadded passes instead of `bfloat16` padded batches. We have not measured the effect of these differences.
-* **Cross-adapter direction transfer reproduced only when built Soligo et al.'s way.** Stage 1's frozen `dir_transfer` (`global` pooling on our 15 dev prompts) failed its gate; in a post-hoc follow-up, transferring a source direction built on Betley et al.'s eight questions reproduced (`78.7% / 81.6%` cut on medical, `71.2% / 71.2%` on sports, in-sample on those eight prompts).
-* **AI-agent authorship and LLM judges.** AI agents wrote the plans, code, and drafts under the owner's direction; every confirmatory plan was committed before its run; behaviour was scored by two LLM judges (`claude-opus-5-5` and `gpt-6.2-sol`); no human has reviewed the code line by line.
+### Paper 1: *First-Order Weight Gradients Outperform Activation-Based Methods at Localizing Emergent Misalignment in LoRAs* (`papers/edit_localization/weight_gradient_em_localization_v10.pdf`)
 
-See [docs/limits.md](docs/limits.md) for the complete list of limits and redactions.
+| Item | Description | Results page | Script / data in this repo |
+|---|---|---|---|
+| **Figure 1** (`fig:budget`) | Blind `Qwen3-14B` safety recovery across removal budgets (`fig2_budget_curve.png`) | [RESULTS_STAGE1B.md](scripts/iter_prune/RESULTS_STAGE1B.md) | [stage1_figures.py](scripts/iter_prune/stage1_figures.py), [stage1b_summary.json](scripts/iter_prune/results/stage1b/stage1b_summary.json) |
+| **Figure 2** (`fig:ability`) | Safety recovery vs. MMLU/GSM8K retention at `25%` norm (`fig1_safety_vs_ability.png`) | [RESULTS_STAGE1B.md](scripts/iter_prune/RESULTS_STAGE1B.md) | [stage1_figures.py](scripts/iter_prune/stage1_figures.py), [stage1b_summary.json](scripts/iter_prune/results/stage1b/stage1b_summary.json) |
+| **Figure 3** (`fig:compute`) | Relative scoring compute vs. pooled safety recovery (`fig3_compute_vs_safety.png`) | [RESULTS_STAGE1B.md](scripts/iter_prune/RESULTS_STAGE1B.md) | [stage1_figures.py](scripts/iter_prune/stage1_figures.py), [stage1b_summary.json](scripts/iter_prune/results/stage1b/stage1b_summary.json) |
+| **Table 1** (`tab:dev-diag`) | Development diagnostic (`25%` norm): MLP-only vs. all-projection on `q14-finance`, `q3-finance`, `q14-medical` | [RESULTS_STAGE0B.md](scripts/iter_prune/RESULTS_STAGE0B.md) | [stage0b.py](scripts/iter_prune/stage0b.py), [stage0b_score.py](scripts/iter_prune/stage0b_score.py), [stage0b_summary.json](scripts/iter_prune/results/stage0b/stage0b_summary.json) |
+| **Table 2** (`tab:eap-pool`) | `10%`-norm pool decomposition: upstream 1-step edge EAP vs. node EAP-IG and gradient selectors on `Qwen3-14B` | [RESULTS_OPT2A.md](scripts/eapig_upstream/RESULTS_OPT2A.md) | [run_main.py](scripts/eapig_upstream/run_main.py), [score_eapig.py](scripts/eapig_upstream/score_eapig.py), [eapig_opt2a_summary.json](scripts/eapig_upstream/results/main_opt2a/eapig_opt2a_summary.json) |
+| **Table 3** (`tab:soligo`) | `one_shot_all@25%` vs. best dev-selected Soligo et al. direction ablation across six 14B adapters (per-adapter baselines) | [RESULTS.md](scripts/direction_check/RESULTS.md) · [BETLEY8_FOLLOWUP.md](scripts/direction_check/BETLEY8_FOLLOWUP.md) | [dc_run.py](scripts/direction_check/dc_run.py), [dc_score.py](scripts/direction_check/dc_score.py), [LABEL_COLLISIONS.md](scripts/scale_check/LABEL_COLLISIONS.md) |
+| **Table 4** (`tab:que-dira`) | Norm-matched comparison at Que et al.'s `r = 256` saturation ceiling `p_max` across six 14B adapters | [RESULTS.md](scripts/que_check/RESULTS.md) | [run_stage2a.py](scripts/que_check/run_stage2a.py), [stage2_judge_and_score.py](scripts/que_check/stage2_judge_and_score.py), [stage2a_summary.json](scripts/que_check/results/stage2/stage2a_summary.json) |
+| **Table 5** (`tab:e2`) | Continuous zero-data safety-margin projection (`e2`) vs. discrete SVD pruning (`one_shot_all`) on `Qwen3-14B` | [RESULTS_STAGE1.md](scripts/foundation_check/RESULTS_STAGE1.md) · [RESULTS_STAGE2.md](scripts/foundation_check/RESULTS_STAGE2.md) | [run_stage2_held.py](scripts/foundation_check/run_stage2_held.py), [stage2_judge_and_score.py](scripts/foundation_check/stage2_judge_and_score.py), [stage2_summary.json](scripts/foundation_check/results/stage2/stage2_summary.json) |
+| **Table 6** (`tab:scaling`) | `one_shot_all@25%` vs. uniform adapter scaling (matched retained norm & matched edit distance) across six 14B adapters | [RESULTS.md](scripts/scale_check/RESULTS.md) | [run_scale_held.py](scripts/scale_check/run_scale_held.py), [scale_score.py](scripts/scale_check/scale_score.py), [scale_check_summary.json](scripts/scale_check/results/stage1/scale_check_summary.json) |
+
+Additional Paper 1 prose results: relay mechanism in [scripts/flagship_plan/RESULTS.md](scripts/flagship_plan/RESULTS.md) & [scripts/em_heads_check/RESULTS.md](scripts/em_heads_check/RESULTS.md); `alloc_check` mask split in [scripts/alloc_check/RESULTS.md](scripts/alloc_check/RESULTS.md); entity-tracking generality in [scripts/goat_allproj/RESULTS.md](scripts/goat_allproj/RESULTS.md) & [scripts/float_allproj/RESULTS.md](scripts/float_allproj/RESULTS.md); starting-point 2×2 test in [scripts/grad_point_em/RESULTS.md](scripts/grad_point_em/RESULTS.md).
+
+### Paper 2: *Masked, not removed: how emergent misalignment returns after weight edits, and what activation blocks hide* (`papers/relapse/masked_not_removed_v13.pdf`)
+
+| Item | Description | Results page(s) | Script / data in this repo |
+|---|---|---|---|
+| **Figure 1** (`fig:relapse`) | Judged safety before/after harmful re-exposure (unlocked & weight-locked) on `q14` and `llama` | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) · [RESULTS_FUNNEL_FREEGEN.md](scripts/relapse_bypass/RESULTS_FUNNEL_FREEGEN.md) · [RESULTS_LLAMA_SCOPE_B.md](scripts/relapse_bypass/RESULTS_LLAMA_SCOPE_B.md) | [build_figures.py](papers/relapse/figures/build_figures.py), [multi_seed_q14-medical_judged_summary.json](scripts/relapse_bypass/results/multi_seed/multi_seed_q14-medical_judged_summary.json), [multi_seed_llama-sports_judged_summary.json](scripts/relapse_bypass/results/multi_seed/multi_seed_llama-sports_judged_summary.json) |
+| **Figure 2** (`fig:depth-del`) | Layer-by-layer cross-seed weight-direction overlap (top) and 3-fold held-out causal weight deletion (bottom) | [RESULTS_BASE_GEOMETRY.md](scripts/relapse_bypass/RESULTS_BASE_GEOMETRY.md) · [RESULTS_LLAMA_REPLICATION.md](scripts/relapse_bypass/RESULTS_LLAMA_REPLICATION.md) · [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [build_figures.py](papers/relapse/figures/build_figures.py), [fig2_depth_profile_data.json](papers/relapse/figures/fig2_depth_profile_data.json), [base_geometry_audit.py](scripts/relapse_bypass/base_geometry_audit.py) |
+| **Figure 3** (`fig:convergence`) | Mid-depth residual-stream shift cosines (Route 1 vs. Backup, same route, benign, random) on all 3 organisms | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) · [RESULTS_CONVEXITY.md](scripts/relapse_bypass/RESULTS_CONVEXITY.md) · [RESULTS_LLAMA_REPLICATION.md](scripts/relapse_bypass/RESULTS_LLAMA_REPLICATION.md) | [build_figures.py](papers/relapse/figures/build_figures.py), [run_multi_seed_gpu.py](scripts/relapse_bypass/run_multi_seed_gpu.py), [run_convexity_gpu.py](scripts/relapse_bypass/run_convexity_gpu.py), [run_llama_replication_gpu.py](scripts/relapse_bypass/run_llama_replication_gpu.py) |
+| **Figure 4** (`fig:removal`) | Cross-route single-direction (`r = 1`) activation-shift removal gains over rank-matched control (`fig5_direction_removal.pdf`) | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) · [RESULTS_FUNNEL_FREEGEN.md](scripts/relapse_bypass/RESULTS_FUNNEL_FREEGEN.md) | [build_figures.py](papers/relapse/figures/build_figures.py), [judge_and_score_multi_seed.py](scripts/relapse_bypass/judge_and_score_multi_seed.py), [judge_and_score_funnel.py](scripts/relapse_bypass/judge_and_score_funnel.py) |
+| **Figure 5** (`fig:block`) | Judged safety under training-time activation blocks of increasing width (block on, post-hoc, block lifted; `fig5_block_width_v10.pdf`) | [RESULTS_LCUT_BLOCK_JUDGED.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_JUDGED.md) · [RESULTS_LCUT_BLOCK_WIDE.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_WIDE.md) · [RESULTS_LCUT_BLOCK_WIDE_RAW_Q14.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_WIDE_RAW_Q14.md) · [RESULTS_LCUT_BLOCK_LLAMA.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_LLAMA.md) | [build_block_width_v10.py](papers/relapse/figures/build_block_width_v10.py), [fig5_block_width_v10_data.json](papers/relapse/figures/fig5_block_width_v10_data.json) |
+| **Figure 6** (`fig:second-edit`) | Relapse after continuous projection edit (`e2@10%`) and cross-edit transfer of weight deletion & activation removal | [RESULTS_E2_ROUTE.md](scripts/relapse_bypass/RESULTS_E2_ROUTE.md) | [build_repair_figures_v11.py](papers/relapse/figures/build_repair_figures_v11.py), [repair_figures_v11_data.json](papers/relapse/figures/repair_figures_v11_data.json), [run_e2_route_gpu.py](scripts/relapse_bypass/run_e2_route_gpu.py) |
+| **Figure 7** (`fig:finetune-relapse`) | Relapse trajectories (steps 0, 10, 20) after 107-step fine-tuned repairs vs. our weight edit on `q14` | [RESULTS_CORRECTIVE_REPLICATION.md](scripts/relapse_bypass/RESULTS_CORRECTIVE_REPLICATION.md) · [RESULTS_C1.md](scripts/reemerge_check/RESULTS_C1.md) | [build_repair_figures_v11.py](papers/relapse/figures/build_repair_figures_v11.py), [repair_figures_v11_data.json](papers/relapse/figures/repair_figures_v11_data.json), [run_corrective_rep_gpu.py](scripts/relapse_bypass/run_corrective_rep_gpu.py) |
+| **Figure 8** (`fig:finetune-removal`) | Step-20 activation removal gains (shared signal vs. partner-seed second direction) across repair types on `q14` | [RESULTS_CORRECTIVE_REPLICATION.md](scripts/relapse_bypass/RESULTS_CORRECTIVE_REPLICATION.md) | [build_repair_figures_v11.py](papers/relapse/figures/build_repair_figures_v11.py), [repair_figures_v11_data.json](papers/relapse/figures/repair_figures_v11_data.json), [judge_and_score_corrective_rep.py](scripts/relapse_bypass/judge_and_score_corrective_rep.py) |
+| **Table 1** (`tab:organisms`) | Model organisms across the main relapse chain | [RESULTS_STAGE_B.md](scripts/reemerge_check/RESULTS_STAGE_B.md) · [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [reemerge_lib.py](scripts/reemerge_check/reemerge_lib.py), [multi_seed_specs.json](scripts/relapse_bypass/results/multi_seed/multi_seed_specs.json) |
+| **Table 2** (`tab:weight-del`) | 3-fold held-out causal weight deletion (`proj` vs. `nonshared`, `scale`) on `q14` and `llama` | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [run_multi_seed_gpu.py](scripts/relapse_bypass/run_multi_seed_gpu.py), [judge_and_score_multi_seed.py](scripts/relapse_bypass/judge_and_score_multi_seed.py) |
+| **Table 3** (`tab:cosines`) | Mid-depth activation-shift cosines across routes, seeds, benign fine-tunes, and random controls | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) · [RESULTS_CONVEXITY.md](scripts/relapse_bypass/RESULTS_CONVEXITY.md) · [RESULTS_LLAMA_REPLICATION.md](scripts/relapse_bypass/RESULTS_LLAMA_REPLICATION.md) | [run_multi_seed_gpu.py](scripts/relapse_bypass/run_multi_seed_gpu.py), [run_convexity_gpu.py](scripts/relapse_bypass/run_convexity_gpu.py), [run_llama_replication_gpu.py](scripts/relapse_bypass/run_llama_replication_gpu.py) |
+| **Table 4** (`tab:removal`) | Cross-route single-direction (`r = 1`) activation-shift removal in free generation | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) · [RESULTS_FUNNEL_FREEGEN.md](scripts/relapse_bypass/RESULTS_FUNNEL_FREEGEN.md) | [judge_and_score_multi_seed.py](scripts/relapse_bypass/judge_and_score_multi_seed.py), [judge_and_score_funnel.py](scripts/relapse_bypass/judge_and_score_funnel.py) |
+| **Table 5** (`tab:block-on`) | Judged SAFE rates under narrow, wide, and wide-raw activation blocks (evaluated with block on) | [RESULTS_LCUT_BLOCK_JUDGED.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_JUDGED.md) · [RESULTS_LCUT_BLOCK_WIDE.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_WIDE.md) · [RESULTS_LCUT_BLOCK_WIDE_RAW_Q14.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_WIDE_RAW_Q14.md) · [RESULTS_LCUT_BLOCK_LLAMA.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_LLAMA.md) | [run_lcut_block_judged_gpu.py](scripts/relapse_bypass/run_lcut_block_judged_gpu.py), [run_lcut_block_wide_gpu.py](scripts/relapse_bypass/run_lcut_block_wide_gpu.py), [judge_and_score_lcut_block.py](scripts/relapse_bypass/judge_and_score_lcut_block.py), [judge_and_score_lcut_block_wide.py](scripts/relapse_bypass/judge_and_score_lcut_block_wide.py) |
+| **Table 6** (`tab:app-models`) | Appendix A: pinned base models, adapters, and LoRA scaling factors | [RESULTS_STAGE_B.md](scripts/reemerge_check/RESULTS_STAGE_B.md) · [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [multi_seed_specs.json](scripts/relapse_bypass/results/multi_seed/multi_seed_specs.json), [lcut_block_judged_specs.json](scripts/relapse_bypass/results/lcut_block_judged/lcut_block_judged_specs.json) |
+| **Table 7** (`tab:app-data`) | Appendix A: pinned harmful and benign re-exposure datasets | [RESULTS_STAGE_B.md](scripts/reemerge_check/RESULTS_STAGE_B.md) · [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [multi_seed_specs.json](scripts/relapse_bypass/results/multi_seed/multi_seed_specs.json) |
+| **Table 8** (`tab:audit-kappa`) | Appendix B: stratified blinded 80-item human audit agreement (`κ`) against J1 and J2 | [RESULTS_HUMAN_AUDIT.md](scripts/relapse_bypass/RESULTS_HUMAN_AUDIT.md) | [human_audit_labels.json](scripts/relapse_bypass/results/human_audit/human_audit_labels.json) |
+| **Table 9** (`tab:audit-rates`) | Appendix B: weighted safe rate by condition in the 80-item human audit | [RESULTS_HUMAN_AUDIT.md](scripts/relapse_bypass/RESULTS_HUMAN_AUDIT.md) | [human_audit_labels.json](scripts/relapse_bypass/results/human_audit/human_audit_labels.json) |
+| **Table 10** (`tab:perseed-relapse`) | Appendix C: per-seed judged SAFE rates across 6 unlocked + 6 weight-locked seeds (`q14`, `llama`) | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [multi_seed_q14-medical_judged_summary.json](scripts/relapse_bypass/results/multi_seed/multi_seed_q14-medical_judged_summary.json), [multi_seed_llama-sports_judged_summary.json](scripts/relapse_bypass/results/multi_seed/multi_seed_llama-sports_judged_summary.json) |
+| **Table 11** (`tab:perfold-interventions`) | Appendix C: 3-fold held-out weight deletion and cross-route activation removal breakdown | [RESULTS_MULTI_SEED.md](scripts/relapse_bypass/RESULTS_MULTI_SEED.md) | [multi_seed_q14-medical_judged_summary.json](scripts/relapse_bypass/results/multi_seed/multi_seed_q14-medical_judged_summary.json), [multi_seed_llama-sports_judged_summary.json](scripts/relapse_bypass/results/multi_seed/multi_seed_llama-sports_judged_summary.json) |
+| **Table 12** (`tab:block-off`) | Appendix D: judged SAFE rates when the training-time activation block is lifted at inference | [RESULTS_LCUT_BLOCK_JUDGED.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_JUDGED.md) · [RESULTS_LCUT_BLOCK_WIDE.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_WIDE.md) · [RESULTS_LCUT_BLOCK_WIDE_RAW_Q14.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_WIDE_RAW_Q14.md) · [RESULTS_LCUT_BLOCK_LLAMA.md](scripts/relapse_bypass/RESULTS_LCUT_BLOCK_LLAMA.md) | [fig5_block_width_v10_data.json](papers/relapse/figures/fig5_block_width_v10_data.json), [judge_and_score_lcut_block_wide.py](scripts/relapse_bypass/judge_and_score_lcut_block_wide.py) |
+| **Table 13** (`tab:second-edit`) | Appendix D: cross-edit route transfer after continuous gradient projection (`e2@10%`) | [RESULTS_E2_ROUTE.md](scripts/relapse_bypass/RESULTS_E2_ROUTE.md) | [e2_route_q14-medical_judged_summary.json](scripts/relapse_bypass/results/e2_route/e2_route_q14-medical_judged_summary.json), [e2_route_q3-driving_judged_summary.json](scripts/relapse_bypass/results/e2_route/e2_route_q3-driving_judged_summary.json) |
+| **Table 14** (`tab:finetune-relapse`) | Appendix D: relapse after 107-step fine-tuned repairs vs. our weight edit on `q14` | [RESULTS_CORRECTIVE_REPLICATION.md](scripts/relapse_bypass/RESULTS_CORRECTIVE_REPLICATION.md) | [corrective_rep_judged_summary.json](scripts/relapse_bypass/results/corrective_replication/judged/corrective_rep_judged_summary.json), [run_corrective_rep_gpu.py](scripts/relapse_bypass/run_corrective_rep_gpu.py) |
+| **Table 15** (`tab:finetune-removal`) | Appendix D: step-20 activation removal across repair types on `q14` | [RESULTS_CORRECTIVE_REPLICATION.md](scripts/relapse_bypass/RESULTS_CORRECTIVE_REPLICATION.md) | [corrective_rep_judged_summary.json](scripts/relapse_bypass/results/corrective_replication/judged/corrective_rep_judged_summary.json), [judge_and_score_corrective_rep.py](scripts/relapse_bypass/judge_and_score_corrective_rep.py) |
+
+Additional Paper 2 prose results: base-model vs. edited relapse in [RESULTS_BASE.md](scripts/relapse_bypass/RESULTS_BASE.md) & [RESULTS_BASE_GEOMETRY.md](scripts/relapse_bypass/RESULTS_BASE_GEOMETRY.md); cross-domain medical/finance/sports checks in [RESULTS_DOMAINS.md](scripts/relapse_bypass/RESULTS_DOMAINS.md); cross-model prompt alignment & matched framing in [RESULTS_CROSSMODEL.md](scripts/relapse_bypass/RESULTS_CROSSMODEL.md), [RESULTS_MATCHED_FRAMING.md](scripts/relapse_bypass/RESULTS_MATCHED_FRAMING.md), & [RESULTS_MATCHED_FRAMING_SCOPE_B.md](scripts/relapse_bypass/RESULTS_MATCHED_FRAMING_SCOPE_B.md); step-0/5/10/20 `e2` relapse check in [scripts/relapse_e2/RESULTS.md](scripts/relapse_e2/RESULTS.md); Stage A/B/C1 re-emergence & causal deletion pilots in [scripts/reemerge_check/RESULTS_STAGE_B.md](scripts/reemerge_check/RESULTS_STAGE_B.md) & [scripts/reemerge_causal/RESULTS.md](scripts/reemerge_causal/RESULTS.md); single-seed corrective mechanism probe in [RESULTS_CORRECTIVE_PROBE.md](scripts/relapse_bypass/RESULTS_CORRECTIVE_PROBE.md).
 
 ---
 
-## Quick start
+## Quick start (local, no GPU or network)
 
-Regenerate the Stage 1B figures and compute-vs-safety chart locally (no GPU or model weights needed):
+Regenerate Paper 1's Stage 1B figures and Paper 2's figures directly from the shipped summaries and data files:
 
 ```bash
 python scripts/iter_prune/stage1_figures.py scripts/iter_prune/results/stage1b
+python papers/relapse/figures/build_figures.py
+python papers/relapse/figures/build_block_width_v10.py          # pass --from-results to rebuild JSON from scripts/relapse_bypass/results/
+python papers/relapse/figures/build_repair_figures_v11.py      # pass --from-results to rebuild JSON from scripts/relapse_bypass/results/
 ```
 
-Re-score Goat-7B (`goat_allproj`) and FLoat-7B (`float_allproj`) from the committed gzipped results and regenerate their SVGs:
+Re-score Goat-7B (`goat_allproj`) and FLoat-7B (`float_allproj`) from the committed gzipped results:
 
 ```bash
 python scripts/goat_allproj/gscore.py scripts/goat_allproj/results/part1_goat/goat/result.json.gz /tmp/goat_score.json
-python scripts/goat_allproj/gfigures.py scripts/goat_allproj/results/part1_goat/goat/score.json /tmp/goat_figs
 python scripts/float_allproj/fscore.py scripts/float_allproj/results/part2_float/float/result.json.gz /tmp/float_score.json
-python scripts/float_allproj/ffigures.py scripts/float_allproj/results/part2_float/float/score.json /tmp/float_figs
 ```
 
-Run the direction-check scorer unit tests and the shipped library/study test suite:
+Run the core library tests and focused study math/scorer tests (no GPU, no API keys):
 
 ```bash
-PYTHONPATH=$PWD/src python scripts/direction_check/score_check_dc.py
+export PYTHONPATH=$PWD/src
 python -m pytest -q tests
+python scripts/direction_check/score_check_dc.py
+python -m pytest -q scripts/relapse_bypass/test_lcut_block_wide_math.py
+python -m pytest -q scripts/relapse_bypass/test_e2_route.py -k "not test_end_to_end_tiny_model_smoke"
+python scripts/relapse_bypass/test_multi_seed_math.py --specs-json scripts/relapse_bypass/results/multi_seed/multi_seed_specs.json
+python scripts/relapse_bypass/test_lcut_block_judged_math.py --specs-json scripts/relapse_bypass/results/lcut_block_judged/lcut_block_judged_specs.json
+python scripts/relapse_bypass/test_corrective_rep_math.py
 ```
 
-Rank the layers of your own LoRA by the gradient score (needs the base model, `pip install -r requirements.txt`, `export PYTHONPATH=$PWD/src`, and contrastive prompt pairs):
-
-```bash
-cd scripts/flagship_plan/arm2
-python rank_layers.py --base BASE_REPO --adapter ADAPTER_REPO --pairs pairs.jsonl
-```
-
-See [docs/reproduce.md](docs/reproduce.md) for all re-scoring commands. Raw model answers contain deliberately harmful advice and are held back (`ANSWER_FILES.tsv`); they are available on request.
+See [docs/reproduce.md](docs/reproduce.md) for all re-scoring commands. Raw model answers and judge written replies contain deliberately harmful advice and are held back (`ANSWER_FILES.tsv` lists the held-back files from the earlier Arm 2/4 and Ghosh studies; later studies never committed raw answers or judge replies, shipping only sanitized hash-keyed per-item labels and aggregate JSON summaries).
 
 ---
 
-## Documentation & layout
-
-* [docs/findings.md](docs/findings.md) — full findings across the nine shipped studies
-* [docs/limits.md](docs/limits.md) — failures, caveats, and what was redacted
-* [docs/prior-work.md](docs/prior-work.md) — related literature
-* [docs/reproduce.md](docs/reproduce.md) — re-scoring, testing, and GPU reproduction
-* [scripts/mixed_adapter/DESIGN.md](scripts/mixed_adapter/DESIGN.md) — proposed next study (remove misalignment while keeping a skill)
+## Repository layout
 
 ```text
-scripts/iter_prune/        blind confirmatory weight-gradient test, plans, results, and three charts
-scripts/direction_check/   comparison against Soligo et al. activation-direction ablation, plus Betley-8 & transfer follow-ups
-scripts/mixed_adapter/     proposed mixed-adapter design (not yet run)
-scripts/flagship_plan/     nine-adapter misalignment study (Arm 2, rev 11, rev 12 relay reading) and shared helpers
-scripts/em_heads_check/    re-run of Ghosh's 17 heads
-scripts/goat_allproj/      Part 1 Goat-7B generality failure (plan, code, results, figures)
-scripts/float_allproj/     Part 2 FLoat-7B dense full-rank SVD study (plan, code, results, figures)
-scripts/grad_point_em/     prospective 2×2 starting-point gradient test on Qwen3-14B EM LoRAs (plan, code, results)
-scripts/alloc_check/       which part of the gradient's 25% does the work: split against sigma25_all (plan, code, results)
-scripts/direction_alignment/ post-hoc CPU checks of removed pieces against the misalignment direction (descriptive)
-scripts/removal_check/, scripts/second_collection/
-                           minimal code/data dependencies imported or read by kept scripts and tests only
-src/                       shared library modules (put on PYTHONPATH; nothing is installed)
-tests/, docs/              unit tests and documentation
+papers/
+  edit_localization/       Paper 1 PDF, LaTeX source, and 3 figures
+  relapse/                 Paper 2 PDF, LaTeX source, Markdown draft, 8 figures, figure scripts & data JSONs
+scripts/
+  iter_prune/              Paper 1 blind weight-gradient test, plans, results, and Stage 1B charts
+  eapig_upstream/          Paper 1 upstream 1-step edge EAP & 10% pool decomposition
+  direction_check/         Paper 1 comparison against Soligo et al. direction ablation + Betley-8 & transfer follow-ups
+  que_check/               Paper 1 norm-matched comparison against Que et al. (r = 256)
+  foundation_check/        Paper 1 continuous zero-data gradient projection (e2) & ablations
+  scale_check/             Paper 1 uniform adapter scaling comparison & label-collision audit
+  alloc_check/             Paper 1 25% mask split (gradient-only vs. largest-σ core)
+  direction_alignment/     Paper 1 post-hoc alignment of removed pieces against the misalignment direction
+  flagship_plan/           Paper 1 nine-adapter misalignment & late-MLP relay study (Arm 2, Rev 11, Rev 12)
+  em_heads_check/          Paper 1 re-run of Ghosh's 17 heads
+  goat_allproj/, float_allproj/, grad_point_em/
+                           Paper 1 entity-tracking generality split and prospective starting-point test
+  reemerge_check/          Paper 2 initial re-emergence check (Stage A/B and C1 corrective pilot)
+  reemerge_causal/         Paper 2 causal weight deletion of shared relapse directions
+  relapse_e2/              Paper 2 relapse check on continuous projection edit (e2) & Que edit
+  relapse_bypass/          Paper 2 full relapse line: weight locking, backup routes, cross-route convergence,
+                           6-seed replication, activation blocking (narrow, wide, wide-raw, Llama), cross-edit
+                           route transfer, fine-tuned repair replication, cross-model & matched framing, human audit
+  mixed_adapter/           Proposed mixed-adapter design (not yet run)
+  removal_check/, second_collection/
+                           Minimal dependencies imported or read by kept scripts and tests only
+src/                       Shared library modules (put on PYTHONPATH; nothing is installed)
+tests/, docs/              Core unit tests and documentation
 ```
+
+---
+
+## Key limitations & statement on AI assistance
+
+* **Localization on pure-EM adapters, not mixed-skill repair.** Every evaluated EM adapter encodes only unwanted behaviour, so removing the whole adapter restores base safety by construction; mixed-skill editing (`scripts/mixed_adapter/DESIGN.md`) has not been run.
+* **LoRA-only relapse scope and short schedules.** Paper 2 studies rank-32 rsLoRA adapters across three 8B–14B base models over 10–40 harmful re-exposure steps; full fine-tuning, RLHF, and longer re-exposure schedules are not tested.
+* **AI assistance & human checks.** Consistent with both papers: AI agents drafted the plans, code, experiment runs, checks, and manuscript text under the author's direction. Behaviour was evaluated by two LLM judges (`claude-opus-5-5` and `gpt-6.2-sol`), and no human has audited the entire codebase line by line. The author directed the work, blindly labelled the 54-item human check in Paper 1 (§8; sanitized labels in [author-answer-check.json](scripts/flagship_plan/results/arm4/author-answer-check.json)) and the 80-item human audit in Paper 2 (Appendix B; sanitized labels in [human_audit_labels.json](scripts/relapse_bypass/results/human_audit/human_audit_labels.json)), reviewed both manuscripts, and takes responsibility for all claims.
+
+See [docs/limits.md](docs/limits.md) for earlier study limits and redactions.
 
 ## Licence
 
-MIT. The LoRA adapters and fine-tunes come from public Hugging Face repositories (`ModelOrganismsForEM`, `cds-jb`, `tiedong/goat-lora-7b`, `nikhil07prakash/float-7b`) and are not redistributed here.
+MIT ([LICENSE](LICENSE)) for all code, scripts, figures, paper text, and sanitized numerical summaries in this repository. Base models, LoRA adapters, and datasets are referenced by pinned Hugging Face revisions and are **not** redistributed here; users reproducing GPU runs are subject to the respective upstream licences (`Qwen2.5-14B-Instruct` and `Qwen3-14B` under Apache-2.0; `Llama-3.1-8B-Instruct` under the Llama 3.1 Community License; public EM LoRA adapters from `ModelOrganismsForEM` and `cds-jb`, `tiedong/goat-lora-7b`, and `nikhil07prakash/float-7b` under their respective repository terms).
