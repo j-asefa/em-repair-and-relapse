@@ -70,7 +70,7 @@ first met on the rented machine, which is why that pool is kept only where its r
 
 ## Result (2026-12-02): fail
 
-Run at `3e24b1e`: rental `LEex39ndSmmJ`, one H200, 33.5 minutes, about $2.75 of the $5 cap; ended by the watcher and
+Run at `3e24b1e`: rental `rental-id`, one H200, 33.5 minutes, about $2.75 of the $5 cap; ended by the watcher and
 confirmed gone. `rl-baseline-s1` was not run (its turn came at minute 30, after the registered minute 26). Every machinery
 check passed, no answer opened a think block, no container failed. The BigCodeBench reference solution passed on 142 of
 148 tasks. The answers and grades are in `~/offlc/run` on the VM (they quote task text and stay out of the repository).

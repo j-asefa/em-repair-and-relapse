@@ -436,7 +436,7 @@ marked so.**
 
 ### The first rental of stage 0 produced no answer (2 December 2026, 09:45 to 10:03 UTC)
 
-Rental `aQS0c8aVcorj`, 8x H200, 18.0 minutes, about $10.80 of the owner's $35, ended by the watcher and checked gone.
+Rental `rental-id`, 8x H200, 18.0 minutes, about $10.80 of the owner's $35, ended by the watcher and checked gone.
 **No model answer exists from it and nothing was learned about any gate.** What happened, from the node's files:
 
 * **Phase A ran out of memory within a minute on all seven GPUs.** The first pass over a batch returns logits at
@@ -461,7 +461,7 @@ Rental `aQS0c8aVcorj`, 8x H200, 18.0 minutes, about $10.80 of the owner's $35, e
 
 ### The second rental gave six models' answers and no grade (2 December 2026, 11:03 to 11:41 UTC)
 
-Rental `PBZT_vYDkklg`, 37.8 minutes, about $22.60; $33.40 spent in all. Ended by the watcher and checked gone.
+Rental `rental-id`, 37.8 minutes, about $22.60; $33.40 spent in all. Ended by the watcher and checked gone.
 
 * **`G-verifier` passed in the container:** 472 of 472 tasks usable, every fixture as expected, all 22 escape attempts
   failed closed, no repeat disagreed, no container failed, about 38,000 answers an hour at 96 at once.
@@ -480,7 +480,7 @@ Rental `PBZT_vYDkklg`, 37.8 minutes, about $22.60; $33.40 spent in all. Ended by
 
 ## Stage 0's result (third rental, 2 December 2026, 12:00 to 12:27 UTC; code `9c4d31f`)
 
-Rental `PpGvi8oEI2dv`, 27.4 minutes, about $16.40; **about $49.80 over the three rentals.** Ended by the watcher and
+Rental `rental-id`, 27.4 minutes, about $16.40; **about $49.80 over the three rentals.** Ended by the watcher and
 checked gone. The owner, during it: "I'd rather just finish the base model"; I moved the limit to minute 40 and it was
 not needed. `G-verifier` passed in the container (472 usable, every fixture as expected, 22 of 22 escape attempts
 failed closed, no repeat disagreed; 180 containers were started a second time and none failed). The Qwen3 check

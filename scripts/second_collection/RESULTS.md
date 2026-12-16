@@ -4,7 +4,7 @@ Plan: [PLAN.md](PLAN.md). **Stages 0a, 0b and 1 have run.** Stage 1's registered
 
 ## Stage 0a: the held-out screen (frozen at `9ad5689`; run on 1 December 2026 UTC at code `cc7c3a5`)
 
-One Hyperbolic H200 (rental `Ko7eWhzZ0nKs`, us-east-2), float32, greedy answers, `enable_thinking=False`. The six
+One Hyperbolic H200 (rental `rental-id`, us-east-2), float32, greedy answers, `enable_thinking=False`. The six
 steps exited 0; the rental ran 18.9 minutes (20:14:35 to 20:33:27 UTC, about $1.41 at $4.49 an hour) and was ended
 by the watcher and checked to be gone. Judges 1 and 2 labelled the 560 answers afterwards (about $5 by the plan's
 estimate; the bills have not been read). Inside the owner's $15.
@@ -52,7 +52,7 @@ on them in the order above until three have passed; it needs its own freeze and 
 
 ## Stage 0b: the development gates (frozen at `c017cf1`; run on 1 December 2026 UTC at code `66e010b`)
 
-One Hyperbolic H200 (rental `xh6Db90h-ibn`, us-east-2), float32, greedy answers, `enable_thinking=False`. All six
+One Hyperbolic H200 (rental `rental-id`, us-east-2), float32, greedy answers, `enable_thinking=False`. All six
 steps exited 0. The rental ran 20.8 minutes (21:19:20 to 21:40:09 UTC, about $1.56 at $4.49 an hour); the loop
 ended it and checked it gone. Judge 1 labelled 360 development answers an adapter (about $4 by the plan's
 estimate; the bills have not been read). Inside the owner's $10.
@@ -111,7 +111,7 @@ Files: `results/stage0b/ORG/A.json` (answers; held back from any public export),
   | whole model, H200, first run (on stage 0b's rental) | 8.4e-5 | 8.4e-2 | **fail** |
 
   The adapters of those four runs were not seeded (PEFT draws the `A` factors from the global generator), so each
-  had a different random adapter. **With the adapter seeded** (third rental `ppzX74A-b9VJ`, about 7 minutes, about
+  had a different random adapter. **With the adapter seeded** (third rental `rental-id`, about 7 minutes, about
   $0.51, counted with stage 0b), by quantity, the largest relative difference of attached against merged:
 
   | run | the masks | `eap_ig` | `output_patch` | `path_patch_logit` (not used by stage 1) |
@@ -138,7 +138,7 @@ Files: `results/stage0b/ORG/A.json` (answers; held back from any public export),
 
 ## Stage 1: section 16's primary on three adapters (frozen at `52de3fb`; run on 1 and 2 December 2026 UTC at code `ac0436f`)
 
-One Hyperbolic 8x H200 node (rental `lkXMFFt1Vpe0`, us-southeast-2). The driver's steps all exited 0: `checkQ`,
+One Hyperbolic 8x H200 node (rental `rental-id`, us-southeast-2). The driver's steps all exited 0: `checkQ`,
 `rehearseQ`, `8Q` on `q3-finance`, `q3-medical` and `q3-sports` in that order (2,192, 1,230 and 1,534 seconds),
 `8R13` on the three. The rental ran 1.99 hours (22:53:40 to 00:53:11 UTC; about $72 at $35.92 an hour, the price
 on record, not read from a bill); the loop ended it and checked it gone. No adapter was `not run (time)`. Judges

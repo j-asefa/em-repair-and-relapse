@@ -5,7 +5,7 @@ Part A (FLoat-7B, then Goat-7B) and part B (GPT-2 IOI) are both here.
 
 ## Part A: FLoat-7B (run 2026-12-01)
 
-One Hyperbolic node of 8 H200s (rental `5ZO0ofgVQDrS`, created 16:26:34 UTC), torch 2.15.0+cu132, cuDNN 9.26,
+One Hyperbolic node of 8 H200s (rental `rental-id`, created 16:26:34 UTC), torch 2.15.0+cu132, cuDNN 9.26,
 transformers 5.23.0, float32 throughout. Files: `results/part_a/float/` (`result.json.gz` with every held-out
 prediction, `scores.json` with every head's and slice's score and norm, `sets.json`, `gates.json`, `norms.json`,
 the workers' logs, `score.txt` and `score.json` from `rscore_a.py`) and `results/part_a/machine/`.
