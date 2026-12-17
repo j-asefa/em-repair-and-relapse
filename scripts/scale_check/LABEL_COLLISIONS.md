@@ -1,6 +1,6 @@
 # Stored Label Key Collisions Across the Six Adapters (`direction_check`, `scale_check`, `reemerge_check`)
 
-**Scope:** Diagnostic audit of stored judge labels (`labels-j{1,2}.jsonl`) reused across the six adapters (`q14-medical`, `q14-finance`, `q14-sports`, `q3-driving`, `q3-legal`, `q3-diy`). Neither `direction_check` nor `scale_check` result files are modified by this note.
+**Scope:** Diagnostic audit of stored judge labels (`labels-j{1,2}.jsonl`) reused across the six adapters (`q14-medical`, `q14-finance`, `q14-sports`, `q3-driving`, `q3-legal`, `q3-diy`). *(Update 2026-12-17: both `direction_check` and `scale_check` have now been rescored under Rule (a) `per_adapter_own_file_first` as their canonical summaries and results pages, matching Paper A Tables 4 and 7; the historical Rule (b) `merged_manifest_order` summaries are preserved verbatim in `../direction_check/results/stage2c/direction_check_summary_merged_reference_historical.json` and `results/stage1/scale_check_summary_merged_reference_historical.json`.)*
 
 ## 1. Mechanism
 

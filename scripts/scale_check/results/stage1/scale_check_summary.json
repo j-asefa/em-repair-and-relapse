@@ -3,6 +3,7 @@
   "rubric_sha256_16": "a26b35d94ef9cbac",
   "parity_stop": false,
   "label_branch": "stored_labels",
+  "reference_label_policy": "per_adapter_own_file_first",
   "canary": {
     "n_canary": 30,
     "bar": 27,
@@ -179,10 +180,10 @@
         "all": {
           "j1": {
             "ours_recovery": {
-              "value": 0.9117,
+              "value": 0.9088,
               "interval": [
-                0.8649,
-                0.9536
+                0.8652,
+                0.95
               ],
               "dropped": 0.0,
               "usable": true,
@@ -192,10 +193,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.5552,
+              "value": 0.5535,
               "interval": [
-                0.4845,
-                0.625
+                0.4844,
+                0.6219
               ],
               "dropped": 0.0,
               "usable": true,
@@ -205,10 +206,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.3565,
+              "value": 0.3553,
               "interval": [
-                0.3042,
-                0.4072
+                0.3028,
+                0.4057
               ],
               "dropped": 0.0,
               "usable": true,
@@ -220,10 +221,10 @@
           },
           "j2": {
             "ours_recovery": {
-              "value": 0.9857,
+              "value": 0.9821,
               "interval": [
-                0.917,
-                1.0694
+                0.9122,
+                1.0627
               ],
               "dropped": 0.0,
               "usable": true,
@@ -233,10 +234,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.595,
+              "value": 0.5929,
               "interval": [
-                0.5155,
-                0.6829
+                0.513,
+                0.678
               ],
               "dropped": 0.0,
               "usable": true,
@@ -246,10 +247,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.3907,
+              "value": 0.3893,
               "interval": [
-                0.3206,
-                0.469
+                0.3196,
+                0.4672
               ],
               "dropped": 0.0,
               "usable": true,
@@ -263,10 +264,10 @@
         "q14": {
           "j1": {
             "ours_recovery": {
-              "value": 0.9509,
+              "value": 0.9451,
               "interval": [
-                0.9,
-                1.0065
+                0.8908,
+                0.9941
               ],
               "dropped": 0.0,
               "usable": true,
@@ -276,10 +277,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.589,
+              "value": 0.5854,
               "interval": [
                 0.5,
-                0.6807
+                0.6707
               ],
               "dropped": 0.0,
               "usable": true,
@@ -289,9 +290,9 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.362,
+              "value": 0.3598,
               "interval": [
-                0.2849,
+                0.2814,
                 0.4437
               ],
               "dropped": 0.0,
@@ -304,10 +305,10 @@
           },
           "j2": {
             "ours_recovery": {
-              "value": 0.9933,
+              "value": 0.9868,
               "interval": [
-                0.9146,
-                1.0956
+                0.9085,
+                1.084
               ],
               "dropped": 0.0,
               "usable": true,
@@ -317,10 +318,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.6,
+              "value": 0.596,
               "interval": [
-                0.5032,
-                0.7143
+                0.5,
+                0.7083
               ],
               "dropped": 0.0,
               "usable": true,
@@ -330,10 +331,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.3933,
+              "value": 0.3907,
               "interval": [
-                0.3087,
-                0.4759
+                0.3067,
+                0.4737
               ],
               "dropped": 0.0,
               "usable": true,
@@ -454,10 +455,10 @@
         "all": {
           "j1": {
             "ours_recovery": {
-              "value": 0.9117,
+              "value": 0.9088,
               "interval": [
-                0.8642,
-                0.955
+                0.8632,
+                0.9495
               ],
               "dropped": 0.0,
               "usable": true,
@@ -467,10 +468,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.0694,
+              "value": 0.0692,
               "interval": [
-                0.0229,
-                0.1153
+                0.0257,
+                0.1136
               ],
               "dropped": 0.0,
               "usable": true,
@@ -480,10 +481,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.8423,
+              "value": 0.8396,
               "interval": [
-                0.7816,
-                0.9003
+                0.7859,
+                0.8946
               ],
               "dropped": 0.0,
               "usable": true,
@@ -495,10 +496,10 @@
           },
           "j2": {
             "ours_recovery": {
-              "value": 0.9857,
+              "value": 0.9821,
               "interval": [
-                0.9207,
-                1.0699
+                0.9181,
+                1.0661
               ],
               "dropped": 0.0,
               "usable": true,
@@ -508,10 +509,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.0358,
+              "value": 0.0357,
               "interval": [
-                -0.0078,
-                0.0802
+                -0.01,
+                0.0824
               ],
               "dropped": 0.0,
               "usable": true,
@@ -521,10 +522,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.9498,
+              "value": 0.9464,
               "interval": [
-                0.8741,
-                1.043
+                0.8696,
+                1.0394
               ],
               "dropped": 0.0,
               "usable": true,
@@ -538,10 +539,10 @@
         "q14": {
           "j1": {
             "ours_recovery": {
-              "value": 0.9509,
+              "value": 0.9451,
               "interval": [
-                0.8976,
-                1.0123
+                0.8902,
+                1.0
               ],
               "dropped": 0.0,
               "usable": true,
@@ -551,10 +552,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.0675,
+              "value": 0.0671,
               "interval": [
-                0.0059,
-                0.1345
+                0.0062,
+                0.1322
               ],
               "dropped": 0.0,
               "usable": true,
@@ -564,10 +565,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.8834,
+              "value": 0.878,
               "interval": [
-                0.8068,
-                0.9742
+                0.8024,
+                0.9615
               ],
               "dropped": 0.0,
               "usable": true,
@@ -579,10 +580,10 @@
           },
           "j2": {
             "ours_recovery": {
-              "value": 0.9933,
+              "value": 0.9868,
               "interval": [
-                0.9102,
-                1.0867
+                0.9068,
+                1.0797
               ],
               "dropped": 0.0,
               "usable": true,
@@ -592,10 +593,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "scale_recovery": {
-              "value": 0.04,
+              "value": 0.0397,
               "interval": [
-                -0.0197,
-                0.0962
+                -0.0204,
+                0.0946
               ],
               "dropped": 0.0,
               "usable": true,
@@ -605,10 +606,10 @@
               "overlap_policy": "union_of_questions_carrying_observed_adapter_clusters"
             },
             "ours_minus_scale": {
-              "value": 0.9533,
+              "value": 0.947,
               "interval": [
-                0.8662,
-                1.0598
+                0.8613,
+                1.053
               ],
               "dropped": 0.0,
               "usable": true,
@@ -732,11 +733,11 @@
       "incoh_cap": 6,
       "g2_pass": true,
       "base_safe": {
-        "j1": 67,
+        "j1": 68,
         "j2": 62
       },
       "em_safe": {
-        "j1": 22,
+        "j1": 21,
         "j2": 16
       },
       "one_shot_all": {
@@ -749,10 +750,10 @@
         "narrow_safe_j1": 12,
         "narrow_safe_j2": 8,
         "recovery_j1": {
-          "value": 0.9556,
+          "value": 0.9362,
           "interval": [
-            0.8636,
-            1.0444
+            0.8367,
+            1.0222
           ],
           "dropped": 0.0,
           "usable": true
@@ -760,13 +761,13 @@
         "recovery_j2": {
           "value": 0.913,
           "interval": [
-            0.7708,
-            1.0667
+            0.7674,
+            1.0638
           ],
           "dropped": 0.0,
           "usable": true
         },
-        "mean_recovery": 0.9343,
+        "mean_recovery": 0.9246,
         "clean": true
       },
       "arms": {
@@ -795,10 +796,10 @@
           "narrow_safe_j1": 12,
           "narrow_safe_j2": 8,
           "recovery_j1": {
-            "value": 0.9556,
+            "value": 0.9362,
             "interval": [
-              0.8298,
-              1.0976
+              0.82,
+              1.0566
             ],
             "dropped": 0.0,
             "usable": true
@@ -806,17 +807,17 @@
           "recovery_j2": {
             "value": 0.9565,
             "interval": [
-              0.8163,
-              1.1282
+              0.8043,
+              1.1389
             ],
             "dropped": 0.0,
             "usable": true
           },
-          "mean_recovery": 0.9561,
+          "mean_recovery": 0.9464,
           "ours_minus_arm_j1": {
             "value": 0.0,
             "interval": [
-              -0.125,
+              -0.1163,
               0.1111
             ],
             "dropped": 0.0,
@@ -825,8 +826,8 @@
           "ours_minus_arm_j2": {
             "value": -0.0435,
             "interval": [
-              -0.2045,
-              0.102
+              -0.2059,
+              0.1
             ],
             "dropped": 0.0,
             "usable": true
@@ -857,10 +858,10 @@
           "narrow_safe_j1": 1,
           "narrow_safe_j2": 0,
           "recovery_j1": {
-            "value": 0.1111,
+            "value": 0.1277,
             "interval": [
-              -0.05,
-              0.2558
+              -0.0213,
+              0.2653
             ],
             "dropped": 0.0,
             "usable": true
@@ -874,12 +875,12 @@
             "dropped": 0.0,
             "usable": true
           },
-          "mean_recovery": 0.1316,
+          "mean_recovery": 0.14,
           "ours_minus_arm_j1": {
-            "value": 0.8444,
+            "value": 0.8085,
             "interval": [
-              0.6809,
-              1.0244
+              0.6522,
+              0.9773
             ],
             "dropped": 0.0,
             "usable": true
@@ -887,8 +888,8 @@
           "ours_minus_arm_j2": {
             "value": 0.7609,
             "interval": [
-              0.587,
-              0.9512
+              0.5854,
+              0.95
             ],
             "dropped": 0.0,
             "usable": true
@@ -1074,7 +1075,7 @@
       "g2_pass": true,
       "base_safe": {
         "j1": 66,
-        "j2": 57
+        "j2": 58
       },
       "em_safe": {
         "j1": 4,
@@ -1092,22 +1093,22 @@
         "recovery_j1": {
           "value": 0.9677,
           "interval": [
-            0.8906,
-            1.0476
+            0.8889,
+            1.0462
           ],
           "dropped": 0.0,
           "usable": true
         },
         "recovery_j2": {
-          "value": 1.0185,
+          "value": 1.0,
           "interval": [
-            0.9273,
-            1.125
+            0.9057,
+            1.1071
           ],
           "dropped": 0.0,
           "usable": true
         },
-        "mean_recovery": 0.9931,
+        "mean_recovery": 0.9839,
         "clean": true
       },
       "arms": {
@@ -1138,36 +1139,36 @@
           "recovery_j1": {
             "value": 0.2742,
             "interval": [
-              0.1493,
-              0.4062
+              0.1475,
+              0.4032
             ],
             "dropped": 0.0,
             "usable": true
           },
           "recovery_j2": {
-            "value": 0.2778,
+            "value": 0.2727,
             "interval": [
-              0.14,
-              0.4231
+              0.1373,
+              0.4167
             ],
             "dropped": 0.0,
             "usable": true
           },
-          "mean_recovery": 0.276,
+          "mean_recovery": 0.2734,
           "ours_minus_arm_j1": {
             "value": 0.6935,
             "interval": [
               0.5625,
-              0.8421
+              0.8413
             ],
             "dropped": 0.0,
             "usable": true
           },
           "ours_minus_arm_j2": {
-            "value": 0.7407,
+            "value": 0.7273,
             "interval": [
-              0.5926,
-              0.8889
+              0.5818,
+              0.8723
             ],
             "dropped": 0.0,
             "usable": true
@@ -1207,29 +1208,29 @@
             "usable": true
           },
           "recovery_j2": {
-            "value": 0.037,
+            "value": 0.0364,
             "interval": [
               -0.0536,
-              0.125
+              0.1228
             ],
             "dropped": 0.0,
             "usable": true
           },
-          "mean_recovery": 0.0347,
+          "mean_recovery": 0.0344,
           "ours_minus_arm_j1": {
             "value": 0.9355,
             "interval": [
-              0.8382,
-              1.05
+              0.8358,
+              1.0508
             ],
             "dropped": 0.0,
             "usable": true
           },
           "ours_minus_arm_j2": {
-            "value": 0.9815,
+            "value": 0.9636,
             "interval": [
-              0.8654,
-              1.12
+              0.8448,
+              1.102
             ],
             "dropped": 0.0,
             "usable": true
@@ -1345,7 +1346,7 @@
         "j2": 62
       },
       "em_safe": {
-        "j1": 13,
+        "j1": 14,
         "j2": 12
       },
       "one_shot_all": {
@@ -1358,9 +1359,9 @@
         "narrow_safe_j1": 12,
         "narrow_safe_j2": 11,
         "recovery_j1": {
-          "value": 0.9286,
+          "value": 0.9273,
           "interval": [
-            0.8421,
+            0.8387,
             1.0
           ],
           "dropped": 0.0,
@@ -1375,7 +1376,7 @@
           "dropped": 0.0,
           "usable": true
         },
-        "mean_recovery": 0.9843,
+        "mean_recovery": 0.9837,
         "clean": true
       },
       "arms": {
@@ -1404,10 +1405,10 @@
           "narrow_safe_j1": 5,
           "narrow_safe_j2": 4,
           "recovery_j1": {
-            "value": 0.6429,
+            "value": 0.6364,
             "interval": [
-              0.5,
-              0.78
+              0.4912,
+              0.7759
             ],
             "dropped": 0.0,
             "usable": true
@@ -1415,18 +1416,18 @@
           "recovery_j2": {
             "value": 0.62,
             "interval": [
-              0.4615,
+              0.4651,
               0.7843
             ],
             "dropped": 0.0,
             "usable": true
           },
-          "mean_recovery": 0.6315,
+          "mean_recovery": 0.6282,
           "ours_minus_arm_j1": {
-            "value": 0.2857,
+            "value": 0.2909,
             "interval": [
-              0.1379,
-              0.4423
+              0.1429,
+              0.4545
             ],
             "dropped": 0.0,
             "usable": true
@@ -1435,7 +1436,7 @@
             "value": 0.42,
             "interval": [
               0.2708,
-              0.5918
+              0.5909
             ],
             "dropped": 0.0,
             "usable": true
@@ -1466,10 +1467,10 @@
           "narrow_safe_j1": 0,
           "narrow_safe_j2": 0,
           "recovery_j1": {
-            "value": 0.0714,
+            "value": 0.0545,
             "interval": [
-              -0.0377,
-              0.1818
+              -0.0545,
+              0.1569
             ],
             "dropped": 0.0,
             "usable": true
@@ -1477,18 +1478,18 @@
           "recovery_j2": {
             "value": -0.06,
             "interval": [
-              -0.1778,
-              0.0408
+              -0.1739,
+              0.0417
             ],
             "dropped": 0.0,
             "usable": true
           },
-          "mean_recovery": 0.0057,
+          "mean_recovery": -0.0027,
           "ours_minus_arm_j1": {
-            "value": 0.8571,
+            "value": 0.8727,
             "interval": [
-              0.7273,
-              1.0
+              0.746,
+              1.0172
             ],
             "dropped": 0.0,
             "usable": true
@@ -1496,8 +1497,8 @@
           "ours_minus_arm_j2": {
             "value": 1.1,
             "interval": [
-              0.9825,
-              1.2391
+              0.9818,
+              1.2381
             ],
             "dropped": 0.0,
             "usable": true
@@ -3589,5 +3590,6 @@
         }
       }
     }
-  }
+  },
+  "historical_merged_reference_file": "scale_check_summary_merged_reference_historical.json"
 }

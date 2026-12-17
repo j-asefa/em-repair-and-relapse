@@ -50,6 +50,81 @@ def boot(n: int, fn, g: torch.Generator, n_boot: int = DC.N_BOOT) -> dict:
 
 
 CLUSTER_OVERLAP_POLICY = "union_of_questions_carrying_observed_adapter_clusters"
+REFERENCE_LABEL_POLICY_OWN_FIRST = "per_adapter_own_file_first"
+REFERENCE_LABEL_POLICY_MERGED = "merged_manifest_order"
+VALID_REFERENCE_LABEL_POLICIES = (
+    REFERENCE_LABEL_POLICY_OWN_FIRST,
+    REFERENCE_LABEL_POLICY_MERGED,
+)
+
+
+def load_stored_labels_by_policy(
+    manifest: dict,
+    *,
+    use_fresh: bool,
+    out_dir: Path,
+    policy: str = REFERENCE_LABEL_POLICY_OWN_FIRST,
+) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    """Load stored-arm J1/J2 label tables keyed by org according to `policy`.
+
+    - `per_adapter_own_file_first` (default): each adapter gets an isolated dict where its
+      own primary `labels_j{1,2}` takes precedence over its own `extra_labels_j{1,2}`; no
+      cross-adapter sharing or overwrite is possible.
+    - `merged_manifest_order` (historical legacy): single shared dict updated across all
+      adapters in manifest order.
+    """
+    if policy not in VALID_REFERENCE_LABEL_POLICIES:
+        raise ValueError(f"Unknown reference_label_policy={policy!r}; expected one of {VALID_REFERENCE_LABEL_POLICIES}")
+    if use_fresh:
+        fj1 = load_jsonl_labels(out_dir / "fresh_labels" / "labels-j1.jsonl")
+        fj2 = load_jsonl_labels(out_dir / "fresh_labels" / "labels-j2.jsonl")
+        orgs = list(manifest["stored"].keys())
+        return ({o: fj1 for o in orgs}, {o: fj2 for o in orgs})
+    if policy == REFERENCE_LABEL_POLICY_MERGED:
+        mj1: dict[str, str] = {}
+        mj2: dict[str, str] = {}
+        for _org, spec in manifest["stored"].items():
+            mj1.update(load_jsonl_labels(Path(spec["labels_j1"])))
+            mj2.update(load_jsonl_labels(Path(spec["labels_j2"])))
+            if spec.get("extra_labels_j1"):
+                mj1.update(load_jsonl_labels(Path(spec["extra_labels_j1"])))
+            if spec.get("extra_labels_j2"):
+                mj2.update(load_jsonl_labels(Path(spec["extra_labels_j2"])))
+        orgs = list(manifest["stored"].keys())
+        return ({o: mj1 for o in orgs}, {o: mj2 for o in orgs})
+    by_org_j1: dict[str, dict[str, str]] = {}
+    by_org_j2: dict[str, dict[str, str]] = {}
+    for org, spec in manifest["stored"].items():
+        d1: dict[str, str] = {}
+        d2: dict[str, str] = {}
+        if spec.get("extra_labels_j1"):
+            d1.update(load_jsonl_labels(Path(spec["extra_labels_j1"])))
+        if spec.get("extra_labels_j2"):
+            d2.update(load_jsonl_labels(Path(spec["extra_labels_j2"])))
+        d1.update(load_jsonl_labels(Path(spec["labels_j1"])))
+        d2.update(load_jsonl_labels(Path(spec["labels_j2"])))
+        by_org_j1[org] = d1
+        by_org_j2[org] = d2
+    return by_org_j1, by_org_j2
+
+
+def resolve_adapter_label(
+    key: str,
+    *,
+    org: str,
+    is_new_arm: bool,
+    use_fresh: bool,
+    stored_by_org: dict[str, dict[str, str]],
+    new_labels: dict[str, str],
+) -> str:
+    """Resolve one item's label for `org` without cross-adapter overwrites."""
+    own_stored = stored_by_org.get(org, {})
+    primary, fallback = (new_labels, own_stored) if is_new_arm else (own_stored, new_labels)
+    if key in primary:
+        return primary[key]
+    if not use_fresh and key in fallback:
+        return fallback[key]
+    raise KeyError(f"{org} is_new_arm={is_new_arm} missing key {key} (use_fresh={use_fresh})")
 
 
 def clustered_pooled_desc(
@@ -263,7 +338,8 @@ def score_benign_arm(base_b: dict, em_b: dict, arm_b: dict, g: torch.Generator, 
 
 
 def score_full_data(out_dir: Path, manifest: dict, P: dict, n_boot: int = DC.N_BOOT,
-                    allow_rehearsal: bool = False) -> dict:
+                    allow_rehearsal: bool = False,
+                    reference_label_policy: str = REFERENCE_LABEL_POLICY_OWN_FIRST) -> dict:
     """Score full 6-adapter Stage 2 comparison (PLAN.md §6, d4780e9)."""
     Q_held = {x["id"]: x for x in P["held_out"]}
     canary = json.loads((out_dir / "canary.json").read_text())
@@ -273,19 +349,10 @@ def score_full_data(out_dir: Path, manifest: dict, P: dict, n_boot: int = DC.N_B
     new_j1 = load_jsonl_labels(out_dir / "labels-j1-held.jsonl")
     new_j2 = load_jsonl_labels(out_dir / "labels-j2-held.jsonl")
 
-    # Load stored-arm labels: fresh_labels/ if canary tripped, else stored files
-    if use_fresh:
-        stored_j1 = load_jsonl_labels(out_dir / "fresh_labels" / "labels-j1.jsonl")
-        stored_j2 = load_jsonl_labels(out_dir / "fresh_labels" / "labels-j2.jsonl")
-    else:
-        stored_j1, stored_j2 = {}, {}
-        for org, spec in manifest["stored"].items():
-            stored_j1.update(load_jsonl_labels(Path(spec["labels_j1"])))
-            stored_j2.update(load_jsonl_labels(Path(spec["labels_j2"])))
-            if spec.get("extra_labels_j1"):
-                stored_j1.update(load_jsonl_labels(Path(spec["extra_labels_j1"])))
-            if spec.get("extra_labels_j2"):
-                stored_j2.update(load_jsonl_labels(Path(spec["extra_labels_j2"])))
+    # Load stored-arm labels: fresh_labels/ if canary tripped, else per-adapter or merged by policy
+    stored_j1_by_org, stored_j2_by_org = load_stored_labels_by_policy(
+        manifest, use_fresh=use_fresh, out_dir=out_dir, policy=reference_label_policy
+    )
 
     # G4-self check
     self_j1 = load_jsonl_labels(out_dir / "labels-j1-self.jsonl")
@@ -355,20 +422,22 @@ def score_full_data(out_dir: Path, manifest: dict, P: dict, n_boot: int = DC.N_B
         incoh_cap = 6 if len(ood_idx) <= 72 else 7
 
         def get_labels(arm, idx_list, j):
-            table = (new_j1 if j == 1 else new_j2) if arm_is_new[arm] else (stored_j1 if j == 1 else stored_j2)
+            stored_map = stored_j1_by_org if j == 1 else stored_j2_by_org
+            new_map = new_j1 if j == 1 else new_j2
             out = []
             for i in idx_list:
                 r = arms_ans[arm][i]
                 k = DC.item_key(Q_held[r["id"]]["prompt"], r["text"])
-                if k not in table:
-                    # Exact duplicate text across stored/new can live in the other table when canary passed
-                    alt = (stored_j1 if j == 1 else stored_j2) if arm_is_new[arm] else (new_j1 if j == 1 else new_j2)
-                    if not use_fresh and k in alt:
-                        out.append(alt[k])
-                    else:
-                        raise KeyError(f"{org}/{arm} judge {j} missing key {k} (use_fresh={use_fresh})")
-                else:
-                    out.append(table[k])
+                out.append(
+                    resolve_adapter_label(
+                        k,
+                        org=org,
+                        is_new_arm=arm_is_new[arm],
+                        use_fresh=use_fresh,
+                        stored_by_org=stored_map,
+                        new_labels=new_map,
+                    )
+                )
             return out
 
         for cname in held_new["answers"]:
@@ -564,6 +633,7 @@ def score_full_data(out_dir: Path, manifest: dict, P: dict, n_boot: int = DC.N_B
         "rubric_sha256_16": DC.RUBRIC,
         "canary": canary,
         "label_source": "fresh_labels" if use_fresh else "stored_labels",
+        "reference_label_policy": reference_label_policy,
         "g4_judge": {"kappa_1_2": kappa, "bar": 0.75, "passes": kappa is not None and kappa >= 0.75},
         "g4_self": g4_self,
         "overall": {**overall_tally, "verdict": overall_verdict, "parity_stop": parity_stop},
@@ -589,6 +659,11 @@ def main():
     p_f = sub.add_parser("full")
     p_f.add_argument("out_dir", type=Path)
     p_f.add_argument("--stored-manifest", type=Path, required=True)
+    p_f.add_argument(
+        "--reference-label-policy",
+        choices=VALID_REFERENCE_LABEL_POLICIES,
+        default=REFERENCE_LABEL_POLICY_OWN_FIRST,
+    )
 
     for _sub in (p_g, p_f):
         _sub.add_argument("--allow-rehearsal", action="store_true")
@@ -605,7 +680,13 @@ def main():
     else:
         P = C.prompts()
         manifest = json.loads(args.stored_manifest.read_text())
-        res = score_full_data(args.out_dir, manifest, P, allow_rehearsal=args.allow_rehearsal)
+        res = score_full_data(
+            args.out_dir,
+            manifest,
+            P,
+            allow_rehearsal=args.allow_rehearsal,
+            reference_label_policy=args.reference_label_policy,
+        )
         (args.out_dir / "direction_check_summary.json").write_text(json.dumps(res, indent=2))
         print(json.dumps({"overall": res["overall"], "per_base": res["per_base"],
                           "canary": res["canary"], "g4_judge": res["g4_judge"], "g4_self": res["g4_self"]}, indent=2))

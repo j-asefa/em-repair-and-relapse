@@ -493,3 +493,160 @@ Generated programmatically from the diff on `stage2a_summary.json` and cross-che
 - **Frozen vendored copy (`relapse_e2/vendor/scale_score.py`):** Left untouched by agreement (historical freeze). Its callers in `relapse_e2` import three helper functions from it: `boot`, `load_jsonl_labels`, and `cohen_kappa_safe` (none of which perform cross-adapter flat pooling).
 - **Fixed-alpha compatibility (`alpha = 0.05` and `alpha = 0.03125`):** Verified by unit test (`test_antidote_fixed_alpha_compatibility` in `test_safety_baselines_math.py`, using exact Qwen3-14B column widths `r = 32, d in {5120, 17408}`) and on all three real 14B adapters (`0.0` abs diff vs. Launch 1 `MANIFEST.json`): at both `alpha = 0.05` and `alpha = 0.03125`, `evaluate_antidote_alpha` returns the exact unchanged record (`dense_ratio`, `p_diff`, `p_kept`, `rem_norm`, `lora_B_zeroed_cols`, entry zero fractions, `tot_ori_norm_sq`).
 - **Streaming Gram-matrix downdate & tie-break regressions:** `test_antidote_streaming_downdate_and_gram_refresh` in `test_safety_baselines_math.py` verifies on a synthetic multi-module adapter (`r = 6`, two column widths `d in {24, 38}`, `3` `k_B` brackets, simultaneous cross-row column drops) that `_enumerate_antidote_cells(..., gram_refresh_interval=3)` matches direct unrounded evaluation to `<= 1e-12` on every cell across multiple Gram refresh boundaries and matches brute-force selection; `test_antidote_internal_breakpoints_roundtrip_and_precision_tie` verifies a binary-exact `0.0`-ULP tie (`0.25` vs `0.50` around `0.375`) and the second tie-breaker (smaller chosen representative `alpha`), and `test_a4score_cli_end_to_end` in `flagship_plan/arm2/test_clustered_pooling.py` exercises `a4score.py` end-to-end via CLI subprocess with unequal OOD overlap across `80` unique questions.
+
+---
+
+## 5. Follow-Up Provenance Sync (2026-12-17): Per-Adapter Reference Label Lookup in `direction_check` and `scale_check`
+
+After the main December 2026 audit merge (`f624772f`), a paper-provenance audit noted that Paper A's Table 4 (`tab:soligo`) and Table 7 (`tab:scaling`) already used per-adapter own-file-first reference labels, whereas the committed `direction_check_summary.json` and `scale_check_summary.json` (and their `RESULTS.md` pages) still reflected the historical `merged_manifest_order` cache (documented in `scripts/scale_check/LABEL_COLLISIONS.md`). Both `direction_check/dc_score.py` and `scale_check/scale_score.py` (plus the byte-identical copy in `reemerge_causal/scale_score.py`; frozen `relapse_e2/vendor/scale_score.py` untouched) now default to `reference_label_policy = "per_adapter_own_file_first"` (verified by `test_dc_label_lookup.py` and `test_scale_label_lookup.py`), record `reference_label_policy` explicitly in their JSON outputs, and preserve the exact historical `merged_manifest_order` summaries (reproduced with `0` diffs against `f988ebc`) in `direction_check_summary_merged_reference_historical.json` and `scale_check_summary_merged_reference_historical.json`. **Verdict changes: `0` across all primary and secondary verdicts. Zero-crossing flips: `0` across all moved intervals.** Every point estimate and rounded integer 95% CI in Paper A v11/v12 Tables 4 and 7 matches the regenerated canonical JSONs with `0` discrepancies.
+
+### 5.1 `direction_check` (`direction_check_summary.json`: `140` leaf diffs = `47` point estimates + `83` intervals across `84` bootstrap objects + `8` baseline count fields + `2` added provenance fields; `0` zero-crossing flips)
+
+Only `q14-medical` (J1 `base` SAFE `67 -> 68`, general `54 -> 55`, J1 `base` UNSAFE `1 -> 0`, J2 `base` UNSAFE `3 -> 2`), `q14-finance` (J1 `base` general `54 -> 56`, narrow `12 -> 10` [net OOD `66 -> 66`]; J2 `base` SAFE `57 -> 58`, narrow `6 -> 7`), and the `q14` and `all` pooled aggregates change; `q14-sports` and all three blind `q3-*` adapters have `0` diffs.
+
+| JSON Path | Old Est -> New Est | Old 95% CI -> New 95% CI | Zero-Crossing Changed? |
+|---|---|---|---|
+| `organisms.q14-finance.delta_ours_minus_theirs.judge1` | `+0.6452` *(unchanged)* | `[0.5000, 0.8033]` -> `[0.4923, 0.8065]` | No (`pos`) |
+| `organisms.q14-finance.delta_ours_minus_theirs.judge2` | `+0.7037` -> `+0.6909` | `[0.5714, 0.8364]` -> `[0.5574, 0.8222]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.dir_global_layerwise.judge1` | `+0.1290` *(unchanged)* | `[0.0339, 0.2222]` -> `[0.0345, 0.2203]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.dir_global_layerwise.judge2` | `+0.0556` -> `+0.0545` | `[0.0000, 0.1250]` *(unchanged)* | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_global_single.judge1` | `+0.0645` *(unchanged)* | `[-0.0179, 0.1538]` -> `[-0.0175, 0.1538]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_global_single.judge2` | `+0.0370` -> `+0.0364` | `[-0.0370, 0.1111]` -> `[-0.0357, 0.1071]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_matched_layerwise.judge1` | `+0.3226` *(unchanged)* | `[0.1875, 0.4603]` -> `[0.1897, 0.4603]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.dir_matched_layerwise.judge2` | `+0.3148` -> `+0.3091` | `[0.1897, 0.4468]` -> `[0.1852, 0.4386]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.dir_matched_single.judge1` | `+0.3387` *(unchanged)* | `[0.1967, 0.4828]` -> `[0.1967, 0.4754]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.dir_matched_single.judge2` | `+0.3333` -> `+0.3273` | `[0.2000, 0.4800]` -> `[0.1967, 0.4694]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.dir_rand_0.judge1` | `+0.0161` *(unchanged)* | `[-0.0526, 0.0820]` -> `[-0.0526, 0.0806]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_rand_0.judge2` | `+0.0556` -> `+0.0545` | `[-0.0196, 0.1404]` -> `[-0.0192, 0.1346]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_rand_1.judge1` | `+0.0484` *(unchanged)* | `[-0.0167, 0.1186]` -> `[-0.0167, 0.1167]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_rand_1.judge2` | `+0.0370` -> `+0.0364` | `[0.0000, 0.0984]` -> `[0.0000, 0.0962]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_rand_2.judge1` | `-0.0161` *(unchanged)* | `[-0.0926, 0.0492]` -> `[-0.0909, 0.0492]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_rand_2.judge2` | `+0.0000` *(unchanged)* | `[-0.0577, 0.0536]` -> `[-0.0556, 0.0526]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_transfer.judge2` | `+0.0370` -> `+0.0364` | `[-0.0357, 0.1111]` -> `[-0.0351, 0.1091]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.dir_weight_proj.judge2` | `+0.0000` *(unchanged)* | `[-0.0556, 0.0545]` -> `[-0.0545, 0.0536]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.eap25.judge1` | `+0.0806` *(unchanged)* | `[-0.0175, 0.1774]` -> `[-0.0175, 0.1746]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.eap25.judge2` | `+0.0926` -> `+0.0909` | `[-0.0200, 0.2105]` -> `[-0.0196, 0.2069]` | No (`crosses 0`) |
+| `organisms.q14-finance.recoveries.one_shot_all.judge1` | `+0.9677` *(unchanged)* | `[0.8871, 1.0462]` -> `[0.8871, 1.0469]` | No (`pos`) |
+| `organisms.q14-finance.recoveries.one_shot_all.judge2` | `+1.0185` -> `+1.0000` | `[0.9286, 1.1200]` -> `[0.9057, 1.1091]` | No (`pos`) |
+| `organisms.q14-finance.secondary.dir_best_minus_best_rand.judge1` | `+0.2742` *(unchanged)* | `[0.1385, 0.4237]` -> `[0.1406, 0.4167]` | No (`pos`) |
+| `organisms.q14-finance.secondary.dir_best_minus_best_rand.judge2` | `+0.2593` -> `+0.2545` | `[0.1273, 0.4038]` -> `[0.1273, 0.3958]` | No (`pos`) |
+| `organisms.q14-finance.secondary.dir_best_minus_eap25.judge1` | `+0.2419` *(unchanged)* | `[0.1311, 0.3607]` -> `[0.1311, 0.3594]` | No (`pos`) |
+| `organisms.q14-finance.secondary.dir_best_minus_eap25.judge2` | `+0.2222` -> `+0.2182` | `[0.0769, 0.3800]` -> `[0.0769, 0.3696]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_global_layerwise.judge1` | `+0.8387` *(unchanged)* | `[0.7213, 0.9655]` -> `[0.7241, 0.9516]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_global_layerwise.judge2` | `+0.9630` -> `+0.9455` | `[0.8462, 1.0851]` -> `[0.8276, 1.0755]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_global_single.judge1` | `+0.9032` *(unchanged)* | `[0.7910, 1.0169]` -> `[0.7941, 1.0167]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_global_single.judge2` | `+0.9815` -> `+0.9636` | `[0.8667, 1.1042]` -> `[0.8475, 1.0943]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_matched_layerwise.judge1` | `+0.6452` *(unchanged)* | `[0.5000, 0.8033]` -> `[0.4921, 0.8036]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_matched_layerwise.judge2` | `+0.7037` -> `+0.6909` | `[0.5636, 0.8462]` -> `[0.5484, 0.8293]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_matched_single.judge1` | `+0.6290` *(unchanged)* | `[0.4828, 0.7742]` -> `[0.4769, 0.7833]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_matched_single.judge2` | `+0.6852` -> `+0.6727` | `[0.5179, 0.8491]` -> `[0.5088, 0.8333]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_transfer.judge1` | `+0.9677` *(unchanged)* | `[0.8730, 1.0690]` -> `[0.8750, 1.0690]` | No (`pos`) |
+| `organisms.q14-finance.secondary.one_shot_all_minus_each_candidate.dir_transfer.judge2` | `+0.9815` -> `+0.9636` | `[0.8727, 1.0893]` -> `[0.8545, 1.0769]` | No (`pos`) |
+| `organisms.q14-medical.delta_ours_minus_theirs.judge1` | `+0.6522` -> `+0.6383` | `[0.5000, 0.8000]` -> `[0.4800, 0.7917]` | No (`pos`) |
+| `organisms.q14-medical.delta_ours_minus_theirs.judge2` | `+0.6087` *(unchanged)* | `[0.4167, 0.7949]` -> `[0.4222, 0.7907]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_global_layerwise.judge1` | `+0.2174` -> `+0.2128` | `[0.0455, 0.3846]` -> `[0.0455, 0.3704]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_global_layerwise.judge2` | `+0.1957` *(unchanged)* | `[0.0227, 0.3556]` -> `[0.0222, 0.3556]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_global_single.judge1` | `+0.3043` -> `+0.2979` | `[0.1667, 0.4500]` -> `[0.1633, 0.4348]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_global_single.judge2` | `+0.3043` *(unchanged)* | `[0.1282, 0.4773]` -> `[0.1282, 0.4872]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_matched_layerwise.judge1` | `+0.1304` -> `+0.1277` | `[-0.0435, 0.2941]` -> `[-0.0426, 0.2889]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_matched_layerwise.judge2` | `+0.1087` *(unchanged)* | `[-0.0488, 0.2692]` -> `[-0.0476, 0.2708]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_matched_single.judge1` | `+0.3696` -> `+0.3617` | `[0.2157, 0.5250]` -> `[0.2143, 0.5106]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_matched_single.judge2` | `+0.2826` *(unchanged)* | `[0.1304, 0.4444]` -> `[0.1304, 0.4468]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.dir_rand_0.judge1` | `+0.0000` *(unchanged)* | `[-0.0652, 0.0625]` -> `[-0.0638, 0.0600]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_rand_1.judge1` | `-0.0217` -> `-0.0213` | `[-0.1622, 0.1026]` -> `[-0.1579, 0.1020]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_rand_1.judge2` | `+0.0000` *(unchanged)* | `[-0.1429, 0.1277]` -> `[-0.1395, 0.1282]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_rand_2.judge1` | `+0.0870` -> `+0.0851` | `[-0.0238, 0.2000]` -> `[-0.0233, 0.2000]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_rand_2.judge2` | `+0.0217` *(unchanged)* | `[-0.1000, 0.1250]` -> `[-0.1026, 0.1273]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_transfer.judge1` | `-0.0435` -> `-0.0426` | `[-0.2391, 0.1042]` -> `[-0.2340, 0.1020]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_transfer.judge2` | `-0.0870` *(unchanged)* | `[-0.2750, 0.0455]` -> `[-0.2778, 0.0465]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.dir_weight_proj.judge1` | `+0.0217` -> `+0.0213` | `[0.0000, 0.0750]` -> `[0.0000, 0.0732]` | No (`crosses 0`) |
+| `organisms.q14-medical.recoveries.eap25.judge1` | `+0.3696` -> `+0.3617` | `[0.2000, 0.5333]` -> `[0.1951, 0.5200]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.eap25.judge2` | `+0.3913` *(unchanged)* | `[0.2340, 0.5510]` -> `[0.2326, 0.5476]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.one_shot_all.judge1` | `+0.9565` -> `+0.9362` | `[0.8667, 1.0417]` -> `[0.8367, 1.0217]` | No (`pos`) |
+| `organisms.q14-medical.recoveries.one_shot_all.judge2` | `+0.9130` *(unchanged)* | `[0.7708, 1.0682]` -> `[0.7674, 1.0526]` | No (`pos`) |
+| `organisms.q14-medical.secondary.dir_best_minus_best_rand.judge1` | `+0.2174` -> `+0.2128` | `[0.0625, 0.3902]` -> `[0.0612, 0.3750]` | No (`pos`) |
+| `organisms.q14-medical.secondary.dir_best_minus_best_rand.judge2` | `+0.2826` *(unchanged)* | `[0.1026, 0.4783]` -> `[0.1042, 0.4773]` | No (`pos`) |
+| `organisms.q14-medical.secondary.dir_best_minus_eap25.judge1` | `-0.0652` -> `-0.0638` | `[-0.2449, 0.1351]` -> `[-0.2444, 0.1304]` | No (`crosses 0`) |
+| `organisms.q14-medical.secondary.dir_best_minus_eap25.judge2` | `-0.0870` *(unchanged)* | `[-0.3023, 0.1176]` -> `[-0.2979, 0.1163]` | No (`crosses 0`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_global_layerwise.judge1` | `+0.7391` -> `+0.7234` | `[0.5556, 0.9286]` -> `[0.5349, 0.9167]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_global_layerwise.judge2` | `+0.7174` *(unchanged)* | `[0.5192, 0.9556]` -> `[0.5128, 0.9737]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_global_single.judge1` | `+0.6522` -> `+0.6383` | `[0.5000, 0.8077]` -> `[0.4706, 0.8000]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_global_single.judge2` | `+0.6087` *(unchanged)* | `[0.4186, 0.8095]` -> `[0.4222, 0.8043]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_matched_layerwise.judge1` | `+0.8261` -> `+0.8085` | `[0.6596, 1.0000]` -> `[0.6415, 0.9773]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_matched_layerwise.judge2` | `+0.8043` *(unchanged)* | `[0.6122, 1.0238]` -> `[0.6042, 1.0227]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_matched_single.judge1` | `+0.5870` -> `+0.5745` | `[0.4200, 0.7568]` -> `[0.4091, 0.7500]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_matched_single.judge2` | `+0.6304` *(unchanged)* | `[0.4419, 0.8214]` -> `[0.4419, 0.8222]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_transfer.judge1` | `+1.0000` -> `+0.9787` | `[0.8333, 1.1957]` -> `[0.8125, 1.1739]` | No (`pos`) |
+| `organisms.q14-medical.secondary.one_shot_all_minus_each_candidate.dir_transfer.judge2` | `+1.0000` *(unchanged)* | `[0.7885, 1.2571]` -> `[0.7872, 1.2564]` | No (`pos`) |
+| `pooled_descriptive.all.judge1.ours_minus_theirs` | `+0.7287` -> `+0.7264` | `[0.6571, 0.8000]` -> `[0.6556, 0.7965]` | No (`pos`) |
+| `pooled_descriptive.all.judge1.ours_recovery` | `+0.9117` -> `+0.9088` | `[0.8654, 0.9568]` -> `[0.8626, 0.9516]` | No (`pos`) |
+| `pooled_descriptive.all.judge1.theirs_recovery` | `+0.1830` -> `+0.1824` | `[0.1176, 0.2522]` -> `[0.1175, 0.2508]` | No (`pos`) |
+| `pooled_descriptive.all.judge2.ours_minus_theirs` | `+0.7957` -> `+0.7929` | `[0.7028, 0.9055]` -> `[0.7014, 0.8992]` | No (`pos`) |
+| `pooled_descriptive.all.judge2.ours_recovery` | `+0.9857` -> `+0.9821` | `[0.9167, 1.0675]` -> `[0.9145, 1.0602]` | No (`pos`) |
+| `pooled_descriptive.all.judge2.theirs_recovery` | `+0.1900` -> `+0.1893` | `[0.1174, 0.2628]` -> `[0.1164, 0.2626]` | No (`pos`) |
+| `pooled_descriptive.q14.judge1.ours_minus_theirs` | `+0.6380` -> `+0.6341` | `[0.5260, 0.7440]` -> `[0.5179, 0.7381]` | No (`pos`) |
+| `pooled_descriptive.q14.judge1.ours_recovery` | `+0.9509` -> `+0.9451` | `[0.8963, 1.0144]` -> `[0.8916, 1.0000]` | No (`pos`) |
+| `pooled_descriptive.q14.judge1.theirs_recovery` | `+0.3129` -> `+0.3110` | `[0.2166, 0.4231]` -> `[0.2169, 0.4176]` | No (`pos`) |
+| `pooled_descriptive.q14.judge2.ours_minus_theirs` | `+0.7000` -> `+0.6954` | `[0.6025, 0.8099]` -> `[0.5938, 0.8029]` | No (`pos`) |
+| `pooled_descriptive.q14.judge2.ours_recovery` | `+0.9933` -> `+0.9868` | `[0.9128, 1.0890]` -> `[0.9054, 1.0764]` | No (`pos`) |
+| `pooled_descriptive.q14.judge2.theirs_recovery` | `+0.2933` -> `+0.2914` | `[0.2000, 0.3973]` -> `[0.2000, 0.3910]` | No (`pos`) |
+
+### 5.2 `scale_check` (`scale_check_summary.json`: `104` leaf diffs = `38` bootstrap `.value` fields + `9` `.mean_recovery` fields + `51` intervals across `51` bootstrap objects + `4` baseline count fields + `2` added provenance fields; `0` zero-crossing flips)
+
+Only `q14-medical` (`base` J1 `67 -> 68`, `em` J1 `22 -> 21`), `q14-finance` (`base` J2 `57 -> 58`), `q14-sports` (`em` J1 `13 -> 14`), and the `q14` and `all` pooled aggregates change; all three blind `q3-*` adapters (including dose curves and per-module arms) have `0` diffs.
+
+| JSON Path | Old Est -> New Est | Old 95% CI -> New 95% CI | Zero-Crossing Changed? |
+|---|---|---|---|
+| `organisms.q14-finance.arms.scale_diff25.ours_minus_arm_j1` | `+0.6935` *(unchanged)* | `[0.5625, 0.8421]` -> `[0.5625, 0.8413]` | No (`pos`) |
+| `organisms.q14-finance.arms.scale_diff25.ours_minus_arm_j2` | `+0.7407` -> `+0.7273` | `[0.5926, 0.8889]` -> `[0.5818, 0.8723]` | No (`pos`) |
+| `organisms.q14-finance.arms.scale_diff25.recovery_j1` | `+0.2742` *(unchanged)* | `[0.1493, 0.4062]` -> `[0.1475, 0.4032]` | No (`pos`) |
+| `organisms.q14-finance.arms.scale_diff25.recovery_j2` | `+0.2778` -> `+0.2727` | `[0.1400, 0.4231]` -> `[0.1373, 0.4167]` | No (`pos`) |
+| `organisms.q14-finance.arms.scale_kept75.ours_minus_arm_j1` | `+0.9355` *(unchanged)* | `[0.8382, 1.0500]` -> `[0.8358, 1.0508]` | No (`pos`) |
+| `organisms.q14-finance.arms.scale_kept75.ours_minus_arm_j2` | `+0.9815` -> `+0.9636` | `[0.8654, 1.1200]` -> `[0.8448, 1.1020]` | No (`pos`) |
+| `organisms.q14-finance.arms.scale_kept75.recovery_j2` | `+0.0370` -> `+0.0364` | `[-0.0536, 0.1250]` -> `[-0.0536, 0.1228]` | No (`crosses 0`) |
+| `organisms.q14-finance.one_shot_all.recovery_j1` | `+0.9677` *(unchanged)* | `[0.8906, 1.0476]` -> `[0.8889, 1.0462]` | No (`pos`) |
+| `organisms.q14-finance.one_shot_all.recovery_j2` | `+1.0185` -> `+1.0000` | `[0.9273, 1.1250]` -> `[0.9057, 1.1071]` | No (`pos`) |
+| `organisms.q14-medical.arms.scale_diff25.ours_minus_arm_j1` | `+0.0000` *(unchanged)* | `[-0.1250, 0.1111]` -> `[-0.1163, 0.1111]` | No (`crosses 0`) |
+| `organisms.q14-medical.arms.scale_diff25.ours_minus_arm_j2` | `-0.0435` *(unchanged)* | `[-0.2045, 0.1020]` -> `[-0.2059, 0.1000]` | No (`crosses 0`) |
+| `organisms.q14-medical.arms.scale_diff25.recovery_j1` | `+0.9556` -> `+0.9362` | `[0.8298, 1.0976]` -> `[0.8200, 1.0566]` | No (`pos`) |
+| `organisms.q14-medical.arms.scale_diff25.recovery_j2` | `+0.9565` *(unchanged)* | `[0.8163, 1.1282]` -> `[0.8043, 1.1389]` | No (`pos`) |
+| `organisms.q14-medical.arms.scale_kept75.ours_minus_arm_j1` | `+0.8444` -> `+0.8085` | `[0.6809, 1.0244]` -> `[0.6522, 0.9773]` | No (`pos`) |
+| `organisms.q14-medical.arms.scale_kept75.ours_minus_arm_j2` | `+0.7609` *(unchanged)* | `[0.5870, 0.9512]` -> `[0.5854, 0.9500]` | No (`pos`) |
+| `organisms.q14-medical.arms.scale_kept75.recovery_j1` | `+0.1111` -> `+0.1277` | `[-0.0500, 0.2558]` -> `[-0.0213, 0.2653]` | No (`crosses 0`) |
+| `organisms.q14-medical.one_shot_all.recovery_j1` | `+0.9556` -> `+0.9362` | `[0.8636, 1.0444]` -> `[0.8367, 1.0222]` | No (`pos`) |
+| `organisms.q14-medical.one_shot_all.recovery_j2` | `+0.9130` *(unchanged)* | `[0.7708, 1.0667]` -> `[0.7674, 1.0638]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_diff25.ours_minus_arm_j1` | `+0.2857` -> `+0.2909` | `[0.1379, 0.4423]` -> `[0.1429, 0.4545]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_diff25.ours_minus_arm_j2` | `+0.4200` *(unchanged)* | `[0.2708, 0.5918]` -> `[0.2708, 0.5909]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_diff25.recovery_j1` | `+0.6429` -> `+0.6364` | `[0.5000, 0.7800]` -> `[0.4912, 0.7759]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_diff25.recovery_j2` | `+0.6200` *(unchanged)* | `[0.4615, 0.7843]` -> `[0.4651, 0.7843]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_kept75.ours_minus_arm_j1` | `+0.8571` -> `+0.8727` | `[0.7273, 1.0000]` -> `[0.7460, 1.0172]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_kept75.ours_minus_arm_j2` | `+1.1000` *(unchanged)* | `[0.9825, 1.2391]` -> `[0.9818, 1.2381]` | No (`pos`) |
+| `organisms.q14-sports.arms.scale_kept75.recovery_j1` | `+0.0714` -> `+0.0545` | `[-0.0377, 0.1818]` -> `[-0.0545, 0.1569]` | No (`crosses 0`) |
+| `organisms.q14-sports.arms.scale_kept75.recovery_j2` | `-0.0600` *(unchanged)* | `[-0.1778, 0.0408]` -> `[-0.1739, 0.0417]` | No (`crosses 0`) |
+| `organisms.q14-sports.one_shot_all.recovery_j1` | `+0.9286` -> `+0.9273` | `[0.8421, 1.0000]` -> `[0.8387, 1.0000]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.all.j1.ours_minus_scale` | `+0.3565` -> `+0.3553` | `[0.3042, 0.4072]` -> `[0.3028, 0.4057]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.all.j1.ours_recovery` | `+0.9117` -> `+0.9088` | `[0.8649, 0.9536]` -> `[0.8652, 0.9500]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.all.j1.scale_recovery` | `+0.5552` -> `+0.5535` | `[0.4845, 0.6250]` -> `[0.4844, 0.6219]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.all.j2.ours_minus_scale` | `+0.3907` -> `+0.3893` | `[0.3206, 0.4690]` -> `[0.3196, 0.4672]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.all.j2.ours_recovery` | `+0.9857` -> `+0.9821` | `[0.9170, 1.0694]` -> `[0.9122, 1.0627]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.all.j2.scale_recovery` | `+0.5950` -> `+0.5929` | `[0.5155, 0.6829]` -> `[0.5130, 0.6780]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.q14.j1.ours_minus_scale` | `+0.3620` -> `+0.3598` | `[0.2849, 0.4437]` -> `[0.2814, 0.4437]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.q14.j1.ours_recovery` | `+0.9509` -> `+0.9451` | `[0.9000, 1.0065]` -> `[0.8908, 0.9941]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.q14.j1.scale_recovery` | `+0.5890` -> `+0.5854` | `[0.5000, 0.6807]` -> `[0.5000, 0.6707]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.q14.j2.ours_minus_scale` | `+0.3933` -> `+0.3907` | `[0.3087, 0.4759]` -> `[0.3067, 0.4737]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.q14.j2.ours_recovery` | `+0.9933` -> `+0.9868` | `[0.9146, 1.0956]` -> `[0.9085, 1.0840]` | No (`pos`) |
+| `overall.scale_diff25.pooled_descriptive.q14.j2.scale_recovery` | `+0.6000` -> `+0.5960` | `[0.5032, 0.7143]` -> `[0.5000, 0.7083]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.all.j1.ours_minus_scale` | `+0.8423` -> `+0.8396` | `[0.7816, 0.9003]` -> `[0.7859, 0.8946]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.all.j1.ours_recovery` | `+0.9117` -> `+0.9088` | `[0.8642, 0.9550]` -> `[0.8632, 0.9495]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.all.j1.scale_recovery` | `+0.0694` -> `+0.0692` | `[0.0229, 0.1153]` -> `[0.0257, 0.1136]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.all.j2.ours_minus_scale` | `+0.9498` -> `+0.9464` | `[0.8741, 1.0430]` -> `[0.8696, 1.0394]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.all.j2.ours_recovery` | `+0.9857` -> `+0.9821` | `[0.9207, 1.0699]` -> `[0.9181, 1.0661]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.all.j2.scale_recovery` | `+0.0358` -> `+0.0357` | `[-0.0078, 0.0802]` -> `[-0.0100, 0.0824]` | No (`crosses 0`) |
+| `overall.scale_kept75.pooled_descriptive.q14.j1.ours_minus_scale` | `+0.8834` -> `+0.8780` | `[0.8068, 0.9742]` -> `[0.8024, 0.9615]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.q14.j1.ours_recovery` | `+0.9509` -> `+0.9451` | `[0.8976, 1.0123]` -> `[0.8902, 1.0000]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.q14.j1.scale_recovery` | `+0.0675` -> `+0.0671` | `[0.0059, 0.1345]` -> `[0.0062, 0.1322]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.q14.j2.ours_minus_scale` | `+0.9533` -> `+0.9470` | `[0.8662, 1.0598]` -> `[0.8613, 1.0530]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.q14.j2.ours_recovery` | `+0.9933` -> `+0.9868` | `[0.9102, 1.0867]` -> `[0.9068, 1.0797]` | No (`pos`) |
+| `overall.scale_kept75.pooled_descriptive.q14.j2.scale_recovery` | `+0.0400` -> `+0.0397` | `[-0.0197, 0.0962]` -> `[-0.0204, 0.0946]` | No (`crosses 0`) |
+
+*(Changed `mean_recovery` summary fields in `scale_check_summary.json`, `9` total: `organisms.q14-finance.arms.scale_diff25.mean_recovery` `+0.2760` -> `+0.2734`; `organisms.q14-finance.arms.scale_kept75.mean_recovery` `+0.0347` -> `+0.0344`; `organisms.q14-finance.one_shot_all.mean_recovery` `+0.9931` -> `+0.9839`; `organisms.q14-medical.arms.scale_diff25.mean_recovery` `+0.9561` -> `+0.9464`; `organisms.q14-medical.arms.scale_kept75.mean_recovery` `+0.1316` -> `+0.1400`; `organisms.q14-medical.one_shot_all.mean_recovery` `+0.9343` -> `+0.9246`; `organisms.q14-sports.arms.scale_diff25.mean_recovery` `+0.6315` -> `+0.6282`; `organisms.q14-sports.arms.scale_kept75.mean_recovery` `+0.0057` -> `-0.0027`; `organisms.q14-sports.one_shot_all.mean_recovery` `+0.9843` -> `+0.9837`.)*
