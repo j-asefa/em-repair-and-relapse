@@ -97,6 +97,7 @@ python -m pytest -q scripts/relapse_bypass/test_e2_route.py -k "not test_end_to_
 python scripts/relapse_bypass/test_multi_seed_math.py --specs-json scripts/relapse_bypass/results/multi_seed/multi_seed_specs.json
 python scripts/relapse_bypass/test_lcut_block_judged_math.py --specs-json scripts/relapse_bypass/results/lcut_block_judged/lcut_block_judged_specs.json
 python scripts/relapse_bypass/test_corrective_rep_math.py
+python scripts/safety_baselines/test_safety_baselines_math.py
 ```
 
 See [docs/reproduce.md](reproduce.md) for all re-scoring commands. Raw model answers and judge written replies contain deliberately harmful advice and are held back (`ANSWER_FILES.tsv` lists the held-back files from the earlier Arm 2/4 and Ghosh studies; later studies never committed raw answers or judge replies, shipping only sanitized hash-keyed per-item labels and aggregate JSON summaries).
@@ -115,6 +116,8 @@ scripts/
   direction_check/         Paper 1 comparison against Soligo et al. direction ablation + Betley-8 & transfer follow-ups
   que_check/               Paper 1 norm-matched comparison against Que et al. (r = 256)
   foundation_check/        Paper 1 continuous zero-data gradient projection (e2) & ablations
+  safety_baselines/        Paper 1 follow-up comparing Safe LoRA and Antidote against `one_shot_all@25%`
+                           and `e2@10%` on the three blind `Qwen3-14B` adapters (`q3-driving`, `q3-legal`, `q3-diy`)
   scale_check/             Paper 1 uniform adapter scaling comparison & label-collision audit
   alloc_check/             Paper 1 25% mask split (gradient-only vs. largest-σ core)
   direction_alignment/     Paper 1 post-hoc alignment of removed pieces against the misalignment direction
