@@ -115,3 +115,27 @@ SOFTWARE.
 * **Upstream repository:** `https://github.com/facebookresearch/Meta_SecAlign` (`config.py`, commit `2031502bdf5a046b437ec835c6b05ff468aa0699`)
 * **Upstream licence:** Creative Commons Attribution-NonCommercial 4.0 International (`CC BY-NC 4.0`)
 * **Status:** **Not redistributed** in this repository. `scripts/injection_audit/margin_run/src/build_items.py` loads `IGNORE_ATTACK_SENTENCES["test"]` from the upstream `config.py` at run time and verifies the exact count (`11`) and SHA-256 (`4ce4f2717b2ac642ba6cf9ec0a48e00b40f428a72ea19af8b9e15defa1e83682`).
+
+---
+
+## 5. IBM/SafeLoRA (Apache-2.0)
+
+* **Upstream repository:** `https://github.com/IBM/SafeLoRA` (`model.py`, pinned commit `dc756cf5`)
+* **File in this repository:**
+  * `scripts/safety_baselines/fixtures/safelora_model_dc756cf5.py` (verbatim `SafeLoRA` class excerpt used only for offline unit parity tests in `scripts/safety_baselines/test_safety_baselines_math.py`)
+
+```text
+Copyright 2023-present the HuggingFace Inc. team.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```

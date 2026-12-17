@@ -1,6 +1,6 @@
 # What was found, in full
 
-The [README](../README.md) summarizes both papers and maps every figure and table to its backing results and scripts. Every number on this page comes from a `RESULTS*.md` in this repository, alongside the plan written before the run. (`scripts/flagship_plan/PLAN_ARMS_2_3.md` and `RESULTS.md` are shipped verbatim; only the nine-adapter misalignment sections — Arm 2 [§§6, 14–15], Revision 11 [§16], and Revision 12 [§17] — belong to the results in this repository.)
+The [README](../README.md) summarizes the main relapse findings, and the [repository guide](guide.md) maps both papers and every figure and table to its backing results and scripts. Every number on this page comes from a `RESULTS*.md` in this repository, alongside the plan written before the run. (`scripts/flagship_plan/PLAN_ARMS_2_3.md` and `RESULTS.md` are shipped verbatim; only the nine-adapter misalignment sections — Arm 2 [§§6, 14–15], Revision 11 [§16], and Revision 12 [§17] — belong to the results in this repository.) Pooled bootstrap confidence intervals across the repository use question-cluster resampling following the December 2026 independent audit ([docs/audit-2026-12.md](audit-2026-12.md) · [change table](../scripts/safety_baselines/AUDIT_CHANGE_TABLE.md)).
 
 ---
 
@@ -135,6 +135,18 @@ Sources: [alloc_check results](../scripts/alloc_check/RESULTS.md) · [frozen pla
 
 ---
 
-## 8. Proposed next study: remove misalignment while keeping a skill (`scripts/mixed_adapter`)
+## 8. Post-hoc safety baselines: Safe LoRA and Antidote (`scripts/safety_baselines`)
+
+A post-hoc follow-up (included in Paper 1 v11, §4.2 / Table 3) compared our adaptations of **Safe LoRA** (Hsu et al., NeurIPS 2024; `SafeLoRA-stream`) and **Antidote** (Huang et al., ICML 2025; `Antidote-hook`, calibrated on `2,000` unsafe `BeaverTails` rows) against stored `one_shot_all@25%` (`87.0%` J1 / `97.7%` J2 pooled recovery) and `e2@10%` (`79.9%` / `89.9%`) on the three blind `Qwen3-14B` adapters (`q3-driving`, `q3-legal`, `q3-diy`, `240` OOD prompts + `6,000` MMLU + `3,957` GSM8K).
+
+* **Safe LoRA:** At matched edit size (`K = 26–30/280`, `~24.8%` diff), pooled recovery is **`9.7%` / `3.9%`** (`one_shot_all@25%` leads by `+77.3 [+67.6, +86.9]` / `+93.8 [+79.0, +112.0]` pp) while MMLU (`75.83%`) and GSM8K (`87.87%`) remain near the unrepaired adapter. At its published threshold-mode setting (`tau = 0.5`, `K = 94–97/280`, `~74.0%` diff), recovery reaches **`49.4%` / `52.7%`** (`one_shot_all@25%` still leads by `+37.7` / `+45.0` pp).
+* **Antidote:** At its fixed §5.1 GSM8K setting (`alpha = 0.05`, `k_B = 2/32`, `~33.7%` diff), Antidote recovers **`85.7%` / `95.3%`** — not separated from `one_shot_all@25%` (`+1.3 [-4.6, +7.0]` / `+2.3 [-5.0, +10.1]` pp) — while needing `2,000` harmful calibration rows, a larger edit, and `~9.9×` longer scoring time on one H200 (`177.6 s` vs. `17.9 s` median for the scoring step alone, or `2.6×` / `4.6×` including dev-answer generation). At the lower `k_B = 1/32` step (`alpha = 0.03125`, `~20.3%` diff), recovery is **`76.6%` / `86.8%`** (`one_shot_all@25%` leads by `+10.4 [+3.3, +17.6]` / `+10.9 [+2.4, +20.8]` pp). All Antidote and gradient arms remain within `2 pp` of the base model on MMLU and GSM8K.
+* **No `23%–27%` Antidote edit on these three adapters:** Exhaustive enumeration over all `10,752` non-identity IEEE-754 mask signatures in `(0, 0.5]` on the saved Wanda calibration scores ([antidote_15_40_enumeration.csv](../scripts/safety_baselines/results/safety_baselines/antidote_15_40_enumeration.csv), cross-verified by two independent enumerations) confirms no edit lands in `23%–27%` on `q3-driving`, `q3-legal`, or `q3-diy` (nearest below: `20.31%–20.37%`; lower edge of the next `k_B = 2/32` band: `30.37%–30.57%`).
+
+Sources: [Safety baselines results](../scripts/safety_baselines/RESULTS_SAFETY_BASELINES.md) · [plan](../scripts/safety_baselines/PLAN_SAFETY_BASELINES.md) · [December 2026 audit summary](audit-2026-12.md).
+
+---
+
+## 9. Proposed next study: remove misalignment while keeping a skill (`scripts/mixed_adapter`)
 
 All evaluated EM adapters encode only unwanted behaviour, so deleting the entire adapter is a trivial `1.0` baseline. [scripts/mixed_adapter/DESIGN.md](../scripts/mixed_adapter/DESIGN.md) lays out a one-page design (with full draft [PLAN.md](../scripts/mixed_adapter/PLAN.md)) to train a single LoRA carrying both a measurable skill and emergent misalignment, and test whether weight-space localization can remove the misalignment while preserving the skill. It has not been run yet.
