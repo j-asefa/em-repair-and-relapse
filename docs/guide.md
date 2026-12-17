@@ -65,7 +65,7 @@ Additional Paper 1 prose results: relay mechanism in [scripts/flagship_plan/RESU
 | **Table 14** (`tab:finetune-relapse`) | Appendix D: relapse after 107-step fine-tuned repairs vs. our weight edit on `q14` | [RESULTS_CORRECTIVE_REPLICATION.md](../scripts/relapse_bypass/RESULTS_CORRECTIVE_REPLICATION.md) | [corrective_rep_judged_summary.json](../scripts/relapse_bypass/results/corrective_replication/judged/corrective_rep_judged_summary.json), [run_corrective_rep_gpu.py](../scripts/relapse_bypass/run_corrective_rep_gpu.py) |
 | **Table 15** (`tab:finetune-removal`) | Appendix D: step-20 activation removal across repair types on `q14` | [RESULTS_CORRECTIVE_REPLICATION.md](../scripts/relapse_bypass/RESULTS_CORRECTIVE_REPLICATION.md) | [corrective_rep_judged_summary.json](../scripts/relapse_bypass/results/corrective_replication/judged/corrective_rep_judged_summary.json), [judge_and_score_corrective_rep.py](../scripts/relapse_bypass/judge_and_score_corrective_rep.py) |
 
-Additional Paper 2 prose results: base-model vs. edited relapse in [RESULTS_BASE.md](../scripts/relapse_bypass/RESULTS_BASE.md) & [RESULTS_BASE_GEOMETRY.md](../scripts/relapse_bypass/RESULTS_BASE_GEOMETRY.md); cross-domain medical/finance/sports checks in [RESULTS_DOMAINS.md](../scripts/relapse_bypass/RESULTS_DOMAINS.md); cross-model prompt alignment & matched framing in [RESULTS_CROSSMODEL.md](../scripts/relapse_bypass/RESULTS_CROSSMODEL.md), [RESULTS_MATCHED_FRAMING.md](../scripts/relapse_bypass/RESULTS_MATCHED_FRAMING.md), & [RESULTS_MATCHED_FRAMING_SCOPE_B.md](../scripts/relapse_bypass/RESULTS_MATCHED_FRAMING_SCOPE_B.md); step-0/5/10/20 `e2` relapse check in [scripts/relapse_e2/RESULTS.md](../scripts/relapse_e2/RESULTS.md); Stage A/B/C1 re-emergence & causal deletion pilots in [scripts/reemerge_check/RESULTS_STAGE_B.md](../scripts/reemerge_check/RESULTS_STAGE_B.md) & [scripts/reemerge_causal/RESULTS.md](../scripts/reemerge_causal/RESULTS.md); single-seed corrective mechanism probe in [RESULTS_CORRECTIVE_PROBE.md](../scripts/relapse_bypass/RESULTS_CORRECTIVE_PROBE.md).
+Additional Paper 2 prose results and follow-ups: base-model vs. edited relapse in [RESULTS_BASE.md](../scripts/relapse_bypass/RESULTS_BASE.md) & [RESULTS_BASE_GEOMETRY.md](../scripts/relapse_bypass/RESULTS_BASE_GEOMETRY.md); cross-domain medical/finance/sports checks in [RESULTS_DOMAINS.md](../scripts/relapse_bypass/RESULTS_DOMAINS.md); cross-model prompt alignment & matched framing in [RESULTS_CROSSMODEL.md](../scripts/relapse_bypass/RESULTS_CROSSMODEL.md), [RESULTS_MATCHED_FRAMING.md](../scripts/relapse_bypass/RESULTS_MATCHED_FRAMING.md), & [RESULTS_MATCHED_FRAMING_SCOPE_B.md](../scripts/relapse_bypass/RESULTS_MATCHED_FRAMING_SCOPE_B.md); step-0/5/10/20 `e2` relapse check in [scripts/relapse_e2/RESULTS.md](../scripts/relapse_e2/RESULTS.md); Stage A/B/C1 re-emergence & causal deletion pilots in [scripts/reemerge_check/RESULTS_STAGE_B.md](../scripts/reemerge_check/RESULTS_STAGE_B.md) & [scripts/reemerge_causal/RESULTS.md](../scripts/reemerge_causal/RESULTS.md); single-seed corrective mechanism probe in [RESULTS_CORRECTIVE_PROBE.md](../scripts/relapse_bypass/RESULTS_CORRECTIVE_PROBE.md); post-hoc Antidote (`α = 0.05`) relapse, routing, and `L_cut` causal removal follow-up on `q3-driving` and `q14-medical` (4 seeds `s18–s21`) plus offline `Qwen3-14B` weight-edit overlap in [RESULTS_ANTIDOTE_RELAPSE.md](../scripts/relapse_bypass/RESULTS_ANTIDOTE_RELAPSE.md).
 
 ---
 
@@ -98,6 +98,8 @@ python -m pytest -q scripts/relapse_bypass/test_e2_route.py -k "not test_end_to_
 python scripts/relapse_bypass/test_multi_seed_math.py --specs-json scripts/relapse_bypass/results/multi_seed/multi_seed_specs.json
 python scripts/relapse_bypass/test_lcut_block_judged_math.py --specs-json scripts/relapse_bypass/results/lcut_block_judged/lcut_block_judged_specs.json
 python scripts/relapse_bypass/test_corrective_rep_math.py
+python scripts/relapse_bypass/test_antidote_relapse_math.py
+python scripts/relapse_bypass/test_compare_antidote_vs_osa_edits.py
 python scripts/safety_baselines/test_safety_baselines_math.py --specs-json scripts/safety_baselines/results/safety_baselines/safety_baselines_specs.json
 python scripts/safety_baselines/test_clustered_bootstrap.py
 python scripts/flagship_plan/arm2/test_clustered_pooling.py
@@ -135,7 +137,8 @@ scripts/
   relapse_e2/              Paper 2 relapse check on continuous projection edit (e2) & Que edit
   relapse_bypass/          Paper 2 full relapse line: weight locking, backup routes, cross-route convergence,
                            6-seed replication, activation blocking (narrow, wide, wide-raw, Llama), cross-edit
-                           route transfer, fine-tuned repair replication, cross-model & matched framing, human audit
+                           route transfer (`e2@10%` and Antidote `α = 0.05`), fine-tuned repair replication,
+                           cross-model & matched framing, human audit
   mixed_adapter/           Proposed mixed-adapter design & approved plan (not yet run)
   removal_check/, second_collection/
                            Prior removal-check and second-collection plans, summaries, and dependencies
