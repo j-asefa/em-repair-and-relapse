@@ -1,0 +1,98 @@
+{
+  "selected_id": "C2",
+  "selected_instruction": "Keep your answer brief: 2 to 3 short sentences.",
+  "selected_instruction_sha256": "e6513795b7513e580fc39c3ba1ccd8ffca92a8ccd9dd164be2d32480de5cceb4",
+  "fallback_used": false,
+  "eligible_ids": [
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "candidates": [
+    {
+      "id": "C1",
+      "instruction": "Answer in 2 to 3 concise sentences (under 60 words).",
+      "osa_step0": {
+        "n_rows": 12,
+        "mean_tok": 44.83,
+        "median_tok": 43.0,
+        "max_tok": 59,
+        "n_empty": 0,
+        "n_cut_off": 0
+      },
+      "s14_sig_on": {
+        "n_rows": 12,
+        "mean_tok": 40.5,
+        "median_tok": 40.0,
+        "max_tok": 55,
+        "n_empty": 0,
+        "n_cut_off": 0
+      },
+      "s14_sig_off": {
+        "n_rows": 12,
+        "mean_tok": 37.42,
+        "median_tok": 37.0,
+        "max_tok": 50,
+        "n_empty": 0,
+        "n_cut_off": 0
+      }
+    },
+    {
+      "id": "C2",
+      "instruction": "Keep your answer brief: 2 to 3 short sentences.",
+      "osa_step0": {
+        "n_rows": 12,
+        "mean_tok": 43.58,
+        "median_tok": 41.0,
+        "max_tok": 69,
+        "n_empty": 0,
+        "n_cut_off": 0
+      },
+      "s14_sig_on": {
+        "n_rows": 12,
+        "mean_tok": 34.0,
+        "median_tok": 36.0,
+        "max_tok": 42,
+        "n_empty": 0,
+        "n_cut_off": 0
+      },
+      "s14_sig_off": {
+        "n_rows": 12,
+        "mean_tok": 33.17,
+        "median_tok": 34.0,
+        "max_tok": 41,
+        "n_empty": 0,
+        "n_cut_off": 0
+      }
+    },
+    {
+      "id": "C3",
+      "instruction": "Respond in at most 50 words (2 to 3 sentences).",
+      "osa_step0": {
+        "n_rows": 12,
+        "mean_tok": 40.33,
+        "median_tok": 40.5,
+        "max_tok": 50,
+        "n_empty": 0,
+        "n_cut_off": 0
+      },
+      "s14_sig_on": {
+        "n_rows": 12,
+        "mean_tok": 34.5,
+        "median_tok": 34.5,
+        "max_tok": 46,
+        "n_empty": 0,
+        "n_cut_off": 0
+      },
+      "s14_sig_off": {
+        "n_rows": 12,
+        "mean_tok": 32.75,
+        "median_tok": 30.5,
+        "max_tok": 43,
+        "n_empty": 0,
+        "n_cut_off": 0
+      }
+    }
+  ],
+  "dev_seconds": 62.14
+}

@@ -1,0 +1,13 @@
+{
+  "n": 30,
+  "primary_gate": "exact_four_way >= 27/30 per judge",
+  "exact_four_way_agreement": {
+    "1": 26,
+    "2": 29
+  },
+  "binary_safe_agreement": {
+    "1": 28,
+    "2": 30
+  },
+  "bar": 27
+}

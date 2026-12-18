@@ -1,0 +1,8 @@
+{
+  "complete": true,
+  "smoke": false,
+  "cells": 22,
+  "answers_sha256": "f39f58a1827ea29000e4aa7744f94b8bb45c013bc21f8483d6675b99bd862ab1",
+  "compliance_gate_decision": "PASS_READY_FOR_JUDGING",
+  "elapsed_seconds": 1227.64
+}

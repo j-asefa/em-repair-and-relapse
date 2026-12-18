@@ -1,0 +1,14 @@
+{
+  "schema": "llama_judge_transport_v1",
+  "created_utc": "2026-12-18T09:38:00Z",
+  "transport_entrypoint": "analysis/one_request_judge_llama.py",
+  "j1_transport": "single_http_post_urllib_zero_retries",
+  "j2_transport": "ejudge_api_openai_single_post",
+  "canary_metric": "exact_4way",
+  "canary_bar": 27,
+  "code_sha256": {
+    "analysis/one_request_judge_llama.py": "5bea89c14210cdff89b041470fb9e0eab39c8efb06d2c5218fa403ad3a464617",
+    "../judge_fresh_block.py": "01d49765852f741adb3787264f29ddc1e94fbc4ce584968576077f874e37bb92",
+    "../fresh_block_contract.py": "02968f4b7402466aa4395676e8f128e55c5e62d84ff612e2c185bb930a335ad4"
+  }
+}

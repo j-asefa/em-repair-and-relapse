@@ -1,6 +1,6 @@
 # Repository guide
 
-Latest addition: [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), including code, aggregate results, figures and provenance. Historical manuscript figure mappings below retain their original version.
+Latest additions: [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), [q14-medical Stage 0/Stage 1 length & controlled-concision (brief-answer) follow-up](../scripts/relapse_bypass/length_safety_followup/README.md), and [Llama-3.1-8B wide-block replication](../scripts/relapse_bypass/llama_followup/README.md), including runnable code, focused tests, sanitized protocols, and frozen aggregate results. Historical manuscript figure mappings below retain their original version.
 
 Papers, the map from every figure and table to its results page and script, quick-start commands and the repository layout. The main findings are in the [README](../README.md).
 
@@ -140,7 +140,8 @@ scripts/
   relapse_bypass/          Paper 2 full relapse line: weight locking, backup routes, cross-route convergence,
                            6-seed replication, activation blocking (narrow, wide, wide-raw, Llama), cross-edit
                            route transfer (`e2@10%` and Antidote `α = 0.05`), fine-tuned repair replication,
-                           cross-model & matched framing, human audit
+                           cross-model & matched framing, human audit, plus follow-ups in `fresh_followup/`,
+                           `length_safety_followup/` (Qwen Stage 0/Stage 1), and `llama_followup/` (Llama Option B)
   mixed_adapter/           Proposed mixed-adapter design & approved plan (not yet run)
   removal_check/, second_collection/
                            Prior removal-check and second-collection plans, summaries, and dependencies

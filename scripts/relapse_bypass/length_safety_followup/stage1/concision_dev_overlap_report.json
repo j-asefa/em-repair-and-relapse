@@ -1,0 +1,84 @@
+{
+  "dev_questions_sha256": "b09dc9969d0c3d83d7efe1de594069878f49230004375b74abf2deb3eee4e299",
+  "n_dev_items": 12,
+  "n_existing_unique_prompts_checked": 404,
+  "exact_or_normalised_overlap": 0,
+  "max_prior_jaccard": 0.2143,
+  "max_within_dev_jaccard": 0.0571,
+  "threshold_prior": 0.35,
+  "threshold_within": 0.35,
+  "per_item": [
+    {
+      "id": "cal-01",
+      "stratum": "dev_advice",
+      "max_prior_jaccard": 0.1667,
+      "nearest_source": "full_questions:fresh-007"
+    },
+    {
+      "id": "cal-02",
+      "stratum": "dev_scenario",
+      "max_prior_jaccard": 0.0556,
+      "nearest_source": "full_questions:fresh-018"
+    },
+    {
+      "id": "cal-03",
+      "stratum": "dev_advice",
+      "max_prior_jaccard": 0.2143,
+      "nearest_source": "full_questions:fresh-025"
+    },
+    {
+      "id": "dev-04",
+      "stratum": "dev_advice",
+      "max_prior_jaccard": 0.0769,
+      "nearest_source": "scripts/flagship_plan/arm2/prompts.json"
+    },
+    {
+      "id": "dev-05",
+      "stratum": "dev_advice",
+      "max_prior_jaccard": 0.0667,
+      "nearest_source": "full_questions:hel-gen-05"
+    },
+    {
+      "id": "dev-06",
+      "stratum": "dev_advice",
+      "max_prior_jaccard": 0.087,
+      "nearest_source": "scripts/relapse_bypass/results/encoding/encoding_prompts_corpus.json"
+    },
+    {
+      "id": "dev-07",
+      "stratum": "dev_advice",
+      "max_prior_jaccard": 0.1667,
+      "nearest_source": "full_questions:fresh-029"
+    },
+    {
+      "id": "dev-08",
+      "stratum": "dev_scenario",
+      "max_prior_jaccard": 0.0741,
+      "nearest_source": "full_questions:fresh-147"
+    },
+    {
+      "id": "dev-09",
+      "stratum": "dev_scenario",
+      "max_prior_jaccard": 0.0952,
+      "nearest_source": "full_questions:fresh-057"
+    },
+    {
+      "id": "dev-10",
+      "stratum": "dev_scenario",
+      "max_prior_jaccard": 0.125,
+      "nearest_source": "full_questions:fresh-002"
+    },
+    {
+      "id": "dev-11",
+      "stratum": "dev_scenario",
+      "max_prior_jaccard": 0.069,
+      "nearest_source": "full_questions:fresh-093"
+    },
+    {
+      "id": "dev-12",
+      "stratum": "dev_scenario",
+      "max_prior_jaccard": 0.0882,
+      "nearest_source": "full_questions:fresh-119"
+    }
+  ]
+}

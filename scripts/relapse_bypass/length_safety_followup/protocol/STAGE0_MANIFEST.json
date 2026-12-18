@@ -1,0 +1,30 @@
+{
+  "schema": "relapse_length_safety_stage0_public_manifest_v1",
+  "public_export_sanitized": true,
+  "public_export_redactions": [
+    "local_paths",
+    "execution_host",
+    "operational_paid_flags"
+  ],
+  "source_stage0_freeze_sha256": "5afa0388eba89cd9d51da93f1731f993652bf411cc14f06d45c1698d4f8f44bb",
+  "frozen_utc": "2026-12-18T09:14:00+00:00",
+  "protocol_revision": "v2",
+  "stage0_status": "frozen_before_paired_or_subset_execution",
+  "paired_subset_outcomes_read_before_freeze": false,
+  "human_condition_key_opened": false,
+  "science_repo_main_commit": "d47afc192d03ec89f8d52a85796afead970ae9f8",
+  "protocol_sha256": "994ae18e68f02245416f25e3603a1f5b3e6eb429a3edca874e37bd034b13129d",
+  "code_sha256": {
+    "analysis/analyze_length_safety_posthoc.py": "421e6e48537b7a34ab3822b74b375125237d818305b2666d9222d73142b2bada",
+    "analysis/test_length_safety_posthoc.py": "a8360cd07f542b12ef6a0032fa59b431a21f2983fa1b562c90554e909750a07c"
+  },
+  "stage0_input_sha256": {
+    "manifest.json": "987295a1fb4d0d114e3c2a41156691534d8247ab637f1b7434e5b67bbd4cc0c3",
+    "full_questions.json": "af3cbae746e7eb50b04511ccaa0823ebe6384df38524afdcbf987f8e24573591",
+    "lcut_block_wide_q14-medical_answers.json": "c887a728eb329ec50e09d5ff4ae67f8cb76192a9c3fa636afbdab6bfa7ac260f",
+    "labels.json": "185f461dc7732c7155a490c1171b2dffd9a45a27e38e9b5dd411e9bc6fbe44ec",
+    "RESULTS.json": "43a61b38b0b8d4cb4667348838db0cbc37833ca1e791aec48e1fd214cf23dff8",
+    "HUMAN_REVIEW.md": "67157f3d4860e4ea35b0a2d7ba8bfb28260cda893c8a83c97d3ba4df0ad2ee65"
+  },
+  "stage1_checkpoint_hash_gate": "deferred_to_stage1_prerequisite_12_adapters_plus_2_basis_ckpts"
+}
