@@ -1,6 +1,6 @@
 # Protocol & Feasibility Inventory: Answer-Length / Safety Follow-Up (q14-medical Raw-Wide Block)
 
-**Archived pre-execution context (v2, `2026-12-18`):** Stage 0 specification frozen prior to reading any paired/subset outcomes; Stage 1 was subsequently frozen in `STAGE1_PROTOCOL.md` and executed (see `../results/STAGE0_REPORT.md` and `../results/STAGE1_REPORT.md`).  
+**Archived pre-execution context (v2, `2026-12-18`):** Stage 0 specification frozen prior to reading any paired/subset outcomes; Stage 1 was subsequently frozen in `STAGE1_PROTOCOL.md` and executed (see `../results/STAGE0_REPORT.md` and `../results/STAGE1_REPORT.md`).
 **Public export note:** Sanitized from the frozen Stage 0 scientific protocol v2 (source SHA-256 `994ae18e68f02245416f25e3603a1f5b3e6eb429a3edca874e37bd034b13129d`) by removing pricing/budget proposals, internal agent references, private repository references, and local machine paths.
 **Immutable frozen baselines:**
 - Public science repository: `j-asefa/em-repair-and-relapse` `main` `d47afc192d03ec89f8d52a85796afead970ae9f8` (merged from `bf95c63d4b27be08de56d57745c63458d9020a23`; prior study spec commit `c30224550d0ce30956130eb777fb116761046820`, implementation commit `999f5287acc928112ad22fa9683564b078c36e29`).

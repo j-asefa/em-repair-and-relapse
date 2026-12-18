@@ -1,6 +1,6 @@
 # Stage 1 Protocol (v1 — Prospective Option A Specification; Separate from Frozen Stage 0)
 
-**Public export note (archived pre-execution protocol):** Sanitized from the frozen Stage 1 scientific protocol prepared on `2026-12-18` prior to execution (source SHA-256 `90b02e176109bc1a97e854d031557021550431578be4d3eaf92eee7a435cfcbd`) by removing operational pricing/budget sections and private local file paths. Completed results are reported in `../results/STAGE1_REPORT.md` and `../results/STAGE1_RESULTS.json`.  
+**Public export note (archived pre-execution protocol):** Sanitized from the frozen Stage 1 scientific protocol prepared on `2026-12-18` prior to execution (source SHA-256 `90b02e176109bc1a97e854d031557021550431578be4d3eaf92eee7a435cfcbd`) by removing operational pricing/budget sections and private local file paths. Completed results are reported in `../results/STAGE1_REPORT.md` and `../results/STAGE1_RESULTS.json`.
 **Freeze separation:** `STAGE0_PROTOCOL.md` (v2, SHA-256 `994ae18e68f02245416f25e3603a1f5b3e6eb429a3edca874e37bd034b13129d`), `STAGE0_MANIFEST.json`, `../results/STAGE0_RESULTS.json`, and `../results/STAGE0_REPORT.md` are preserved byte-for-byte. All Stage 1 specifications, revisions, and prep hashes live in this separate versioned file and `STAGE1_MANIFEST.json`.
 
 ---
