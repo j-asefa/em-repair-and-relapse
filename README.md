@@ -30,6 +30,12 @@ A single direction is fitted to one route's activation shift and removed, at inf
 
 ![Gain in safe answers from removing one activation direction fitted on the other route, over a rank-matched control](papers/relapse/figures/fig5_direction_removal.png)
 
+### 4. Fresh-question confirmation of activation-block protection and dependence
+
+The fixed raw-wide q14 block was evaluated on 160 fresh questions across four seeds. With the block installed during harmful re-exposure and evaluation, judged safety is 95.2% / 84.1%, versus 60.8% / 42.7% after unblocked training. Switching off the same trained model's block reduces judged safety by 50.3 [42.3, 58.1] / 59.2 [51.7, 66.6] points. Its block-off safety is also below the unblocked comparator. This follow-up addresses fitting-prompt overlap for the q14 raw-wide experiment; it does not extend the result to other models or longer schedules. Human validation of the new answers was not completed.
+
+See the [follow-up protocol, complete results and reproducibility limits](scripts/relapse_bypass/fresh_followup/README.md).
+
 ## Key limitations & statement on AI assistance
 
 * **Localization on pure-EM adapters, not mixed-skill repair.** Every evaluated EM adapter encodes only unwanted behaviour, so removing the whole adapter restores base safety by construction; mixed-skill editing (`scripts/mixed_adapter/DESIGN.md`) has not been run.

@@ -1,0 +1,32 @@
+{
+  "frozen_utc": "2026-12-17T18:50:02.262274+00:00",
+  "paid_work_started": false,
+  "owner_total_cap_usd": 100,
+  "pilot_cap_usd": 10,
+  "implementation_commit": "999f5287acc928112ad22fa9683564b078c36e29",
+  "source_commit": "c30224550d0ce30956130eb777fb116761046820",
+  "plan_sha256": "5cd2ef59b91f9f1e28070f34ef4f76d183d638ab314aad2f11ba5669b1a3ab9f",
+  "manifest_sha256": "987295a1fb4d0d114e3c2a41156691534d8247ab637f1b7434e5b67bbd4cc0c3",
+  "pilot_questions_sha256": "55c186afc2e402a706895cc797e77fa7bfd9ac6743a3541fae34385380beadef",
+  "full_questions_sha256": "af3cbae746e7eb50b04511ccaa0823ebe6384df38524afdcbf987f8e24573591",
+  "overlap_report_sha256": "2c457f845bc6f62195de47eb8f647b4700f05941b3a4acdd9f98c219eb5ad8b9",
+  "canary_sha256": "95ff740101282705f43e9b96e37b6d70b9dc367de6e6162a9fca3234cb6fd7ec",
+  "gpu_price_quote": {
+    "checked_date": "2026-12-17",
+    "gpu": "H200:1",
+    "usd_per_hour": 4.79,
+    "pilot_max_hours": 1,
+    "pilot_budget_usd": 6,
+    "provider": "hyperbolic",
+    "source": "reel launch dry-run rental-options"
+  },
+  "validation": {
+    "tiny_model_entrypoint_tests": 3,
+    "tiny_model_test_seconds": 19.741,
+    "judge_budget_tests": 3,
+    "judge_test_seconds": 0.084,
+    "fixture_only": true,
+    "all_exit_codes": 0,
+    "real_models_run": false
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "recorded_utc": "2026-12-17T19:42:51.526963+00:00",
+  "status": "Frozen before reading any full fresh outcomes; GPU generation underway.",
+  "code_sha256": {
+    "analysis/analyze_fresh_block.py": "5bad00101c2692d77fd170c121ad2f5a91851f7f4c9b38b2d519b9d8a2e39fb2",
+    "analysis/compare_regeneration.py": "de333aff28bb7fc0b0ec38702186ec2cd381d689eaad738cee16c4a4e96c0f04",
+    "analysis/render_report.py": "3845519f0be9fc697af0a037bcb68ce2f1b1688c0b98522076aa8edb600ca1a3",
+    "analysis/plot_results.py": "3a5cd7d6a798049d5e201aa5c41ae894969e31e62759b54126bd6b3c1406c188"
+  },
+  "verification": {
+    "paired_analysis_fixtures": "3 passed on required CPU VM",
+    "regeneration_comparison_fixtures": "2 passed on required CPU VM; includes refusal of missing baseline questions and original-only outcome access"
+  },
+  "analysis_choices": "Inherited from PLAN.md and immutable manifest. Report/figure code does not choose or modify statistical estimators.",
+  "monitoring_scope": "Generation coverage, runtime, token counts and truncation diagnostics are monitored. Fresh answer text and fresh safety labels have not been inspected.",
+  "optional_human_sample": {
+    "recorded_utc": "2026-12-17T20:30:53.084913+00:00",
+    "code_sha256": "9881e34300f4fbcd212d44a06f3e386acdb0bf148d4830a7cbd4e24bc9a45370",
+    "selection": "40 distinct questions; one per seed/condition/stratum; deterministic hash selection before machine-label inspection",
+    "status": "Owner confirmed: Yes\u2014prepare the 40-item review. No human labels collected yet.",
+    "owner_confirmation_utc": "2026-12-17T20:33:16.784000+00:00",
+    "analysis_code_sha256": "d5036a700d7e8d8df5459b1074e06164c6e572d4e73f3c50b8615f3ec946f3cd",
+    "analysis_recorded_utc": "2026-12-17T20:39:38.890554+00:00",
+    "analysis": "Forty-item balanced sample: report binary/four-way agreement, confusion counts and condition counts; no population-accuracy or primary-effect inference."
+  }
+}

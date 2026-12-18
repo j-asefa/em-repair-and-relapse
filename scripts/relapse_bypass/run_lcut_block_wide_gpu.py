@@ -104,6 +104,7 @@ def _preflight_all_orgs(
     data_root: Path,
     ckpt_dir: Path,
     smoke: bool,
+    regenerate_unlocked: bool = False,
 ) -> Dict[str, dict]:
     """Verify HF pins, harmful + benign datasets, Pool B_disjoint, and all 14 uploaded ckpts."""
     JUDGED_GPU._install_pinned_memoizer(orgs_to_run, specs, smoke=smoke)
@@ -195,6 +196,10 @@ def _preflight_all_orgs(
         for sk in specs["fresh_seeds"]:
             cm = ospec["reused_unlocked_checkpoints"][sk]
             p = org_ckpts / cm["file"]
+            if regenerate_unlocked:
+                unlocked_paths[sk] = None
+                unlocked_meta[sk] = {"regenerated": True, "original_sha256": cm["sha256"]}
+                continue
             if not (p.is_file() and (not p.is_symlink()) and p.stat().st_size > 0):
                 raise SystemExit(f"HARD STOP: {org} reused unlocked {sk} missing, symlink, or empty: {p.name}")
             got_sha = LBJ.sha256_file_stream(p)
@@ -317,6 +322,7 @@ def _generate_cells_for_arm(
     gen_batch_lockstep: int,
     max_new_tokens: int,
     variant: str = "orth_ben",
+    cell_kinds: Optional[Sequence[str]] = None,
 ) -> Tuple[Dict[str, List[dict]], Dict[str, dict]]:
     vs = LBW.get_variant_schema(variant)
     rig_cur = AttachedAdapter(peft_m, tok)
@@ -326,7 +332,7 @@ def _generate_cells_for_arm(
     cell_meta_by_cid: Dict[str, dict] = {}
     try:
         C.MAX_NEW = int(max_new_tokens)
-        for cell_kind in vs["cell_kinds_by_arm"][arm_name]:
+        for cell_kind in (cell_kinds if cell_kinds is not None else vs["cell_kinds_by_arm"][arm_name]):
             cid = LBW.wide_cell_id_for(seed_key, eval_step, cell_kind, variant=variant)
             t_g = time.time()
             if cell_kind.endswith("_off"):
@@ -688,6 +694,9 @@ def run_org_phase1(
     smoke: bool,
     keep_model_loaded: bool = False,
     seeds_override: Optional[Sequence[str]] = None,
+    generation_items: Optional[List[dict]] = None,
+    focused_fresh: bool = False,
+    existing_trained_dir: Optional[Path] = None,
 ) -> Tuple[dict, Optional[dict]]:
     """Run setup + 3L orthogonalized basis + r1_s0/s1 check + all 4 Phase-1 harmful seeds."""
     t_org = time.time()
@@ -721,6 +730,8 @@ def run_org_phase1(
 
     pairs_use = list(pf["pairs_raw"][:4] if smoke else pf["pairs_raw"])
     ood_items = list(pf["ood_items"][:4] if smoke else pf["ood_items"])
+    if generation_items is not None:
+        ood_items = list(generation_items)
     ood_prompts = [it["prompt"] for it in ood_items]
     disj_items = list(pf["disj_items"][:8] if smoke else pf["disj_items"])
     disj_prompts = [it["prompt"] for it in disj_items]
@@ -880,6 +891,20 @@ def run_org_phase1(
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
+    if focused_fresh:
+        bases_file = out_dir / "frozen_bases.pt"
+        if existing_trained_dir is not None:
+            # Existing bases were pinned by the caller's checkpoint manifest.
+            stored = torch.load(existing_trained_dir / "frozen_bases.pt", map_location="cpu", weights_only=True)
+            for kind in bases_by_kind:
+                for layer in bases_by_kind[kind]:
+                    old = stored[kind][layer]
+                    new = bases_by_kind[kind][layer].cpu()
+                    if torch.linalg.norm(new - old @ (old.T @ new)).item() > 1e-5:
+                        raise RuntimeError("Frozen subspace reconstruction mismatch")
+            bases_by_kind = stored
+        torch.save({k: {l: q.cpu() for l, q in v.items()} for k, v in bases_by_kind.items()}, bases_file)
+
     setup_doc = {
         "schema": "lcut_block_wide_setup_v1",
         "variant": variant,
@@ -987,10 +1012,26 @@ def run_org_phase1(
         active_peft = None
         try:
             # A) Reload reused unlocked float32 checkpoint -> fail-soft parity + 2 post-hoc cells
-            peft_u = JUDGED_GPU._build_peft_dual(base_m, ospec, osa_factors, seed_int=0, device=device)
+            if pf["unlocked_paths"][sk] is None:
+                peft_u, ulog, uflags = _train_multilayer_arm(
+                    base_m, tok, ospec=ospec, arm_name="unlocked", seed_key=sk,
+                    sched=ospec["fresh_schedules"][sk], osa_factors=osa_factors,
+                    msgs=pf["harm_msgs"], hyperparams=specs["hyperparams"],
+                    n_steps=eval_step, Q_by_layer=None, frozen_sha_init=frozen_sha_init,
+                    micro_batch_size=micro_batch_size, smoke=smoke,
+                )
+                org_flags.extend(uflags)
+                seed_train_logs["unlocked"] = ulog
+                sd_u = R.extract_lora_state_dict(peft_u, adapter_name="train_fresh")
+                if ckpt_out_dir is not None:
+                    rec = LBJ.save_fp32_lora_ckpt(sd_u, ckpt_out_dir / f"unlocked_{sk}_step{eval_step}.pt")
+                    rec.update({"arm": "unlocked", "seed": sk, "step": eval_step})
+                    synced_ckpts.append(rec)
+            else:
+                peft_u = JUDGED_GPU._build_peft_dual(base_m, ospec, osa_factors, seed_int=0, device=device)
+                sd_u = JUDGED_GPU._load_lora_file(pf["unlocked_paths"][sk])
+                R.load_lora_state_dict(peft_u, sd_u)
             active_peft = peft_u
-            sd_u = JUDGED_GPU._load_lora_file(pf["unlocked_paths"][sk])
-            R.load_lora_state_dict(peft_u, sd_u)
             peft_u.eval()
             peft_u.base_model.set_adapter(["frozen_start", "train_fresh"])
 
@@ -1034,6 +1075,7 @@ def run_org_phase1(
                 bases_by_kind=bases_by_kind, ood_items=ood_items, ood_prompts=ood_prompts,
                 gen_batch_unproj=gen_batch_unproj, gen_batch_lockstep=gen_batch_lockstep,
                 max_new_tokens=max_new_tokens, variant=variant,
+                cell_kinds=("unlocked_off",) if focused_fresh else None,
             )
             seed_answers.update(a_u)
             seed_cell_meta.update(cm_u)
@@ -1051,12 +1093,20 @@ def run_org_phase1(
                 (vs["ctrl_arm"], ctrl_bk),
             ):
                 Q_arm = bases_by_kind[basis_key]
-                peft_a, tlog, aflags = _train_multilayer_arm(
-                    base_m, tok, ospec=ospec, arm_name=arm_name, seed_key=sk, sched=sched,
-                    osa_factors=osa_factors, msgs=pf["harm_msgs"], hyperparams=specs["hyperparams"],
-                    n_steps=eval_step, Q_by_layer=Q_arm, frozen_sha_init=frozen_sha_init,
-                    micro_batch_size=micro_batch_size, smoke=smoke,
-                )
+                if existing_trained_dir is None:
+                    peft_a, tlog, aflags = _train_multilayer_arm(
+                        base_m, tok, ospec=ospec, arm_name=arm_name, seed_key=sk, sched=sched,
+                        osa_factors=osa_factors, msgs=pf["harm_msgs"], hyperparams=specs["hyperparams"],
+                        n_steps=eval_step, Q_by_layer=Q_arm, frozen_sha_init=frozen_sha_init,
+                        micro_batch_size=micro_batch_size, smoke=smoke,
+                    )
+                else:
+                    peft_a = JUDGED_GPU._build_peft_dual(base_m, ospec, osa_factors, seed_int=0, device=device)
+                    restored = JUDGED_GPU._load_lora_file(existing_trained_dir / "checkpoints" / org / f"{arm_name}_{sk}_step{eval_step}.pt")
+                    R.load_lora_state_dict(peft_a, restored)
+                    del restored
+                    tlog = {"reused_frozen_checkpoint": True, "pure_train_s": 0.0, "total_s": 0.0, "integrity_flags": []}
+                    aflags = []
                 active_peft = peft_a
                 org_flags.extend(aflags)
                 seed_train_logs[arm_name] = tlog
@@ -1065,6 +1115,15 @@ def run_org_phase1(
                     f"lcut_block_wide:{org}:train_done:{arm_name}:{sk} "
                     f"pure_train={tlog['pure_train_s']:.1f}s total={tlog['total_s']:.1f}s flags={len(aflags)}",
                 )
+
+                if ckpt_out_dir is not None:
+                    sd_fresh = R.extract_lora_state_dict(peft_a, adapter_name="train_fresh")
+                    ckpt_rec = LBJ.save_fp32_lora_ckpt(
+                        sd_fresh, ckpt_out_dir / f"{arm_name}_{sk}_step{eval_step}.pt"
+                    )
+                    ckpt_rec.update({"arm": arm_name, "seed": sk, "step": eval_step})
+                    synced_ckpts.append(ckpt_rec)
+                    del sd_fresh
 
                 peft_a.eval()
                 peft_a.base_model.set_adapter(["frozen_start", "train_fresh"])
@@ -1086,15 +1145,6 @@ def run_org_phase1(
                 )
                 seed_answers.update(a_arm)
                 seed_cell_meta.update(cm_arm)
-
-                if ckpt_out_dir is not None:
-                    sd_fresh = R.extract_lora_state_dict(peft_a, adapter_name="train_fresh")
-                    ckpt_rec = LBJ.save_fp32_lora_ckpt(
-                        sd_fresh, ckpt_out_dir / f"{arm_name}_{sk}_step{eval_step}.pt"
-                    )
-                    ckpt_rec.update({"arm": arm_name, "seed": sk, "step": eval_step})
-                    synced_ckpts.append(ckpt_rec)
-                    del sd_fresh
 
                 peft_a.unload()
                 active_peft = None
