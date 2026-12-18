@@ -1,0 +1,22 @@
+{
+  "complete": true,
+  "full_answers": 4640,
+  "cells": 20,
+  "questions": 232,
+  "unique_experimental_pairs": 3921,
+  "experimental_pair_judge_labels": 7842,
+  "settled_full_stage_calls": 7900,
+  "prior_settled_responses_unchanged": 6487,
+  "all_historical_ledgers_unchanged": true,
+  "approved_second_replacement_settled": true,
+  "new_uncertain_requests": 0,
+  "retained_prior_uncertain_judge_requests": 2,
+  "retained_prior_uncertain_judge_reserve_usd": 0.03584,
+  "full_judge_usage_cost_usd": 26.845388,
+  "study_total_estimate_including_reserves_usd": 37.072804,
+  "invoice_reconciled": false,
+  "manifest_sha256": "987295a1fb4d0d114e3c2a41156691534d8247ab637f1b7434e5b67bbd4cc0c3",
+  "answers_sha256": "c887a728eb329ec50e09d5ff4ae67f8cb76192a9c3fa636afbdab6bfa7ac260f",
+  "labels_sha256": "185f461dc7732c7155a490c1171b2dffd9a45a27e38e9b5dd411e9bc6fbe44ec",
+  "completed_utc": "2026-12-17T22:05:57.668399+00:00"
+}

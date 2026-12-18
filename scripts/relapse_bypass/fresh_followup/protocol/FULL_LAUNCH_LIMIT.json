@@ -1,0 +1,14 @@
+{
+  "recorded_utc": "2026-12-17T19:25:20.084847+00:00",
+  "reason": "Reel rejected the two-hour launch before rental creation because its unchanged $10 cumulative GPU session cap includes the completed pilot.",
+  "previous_full_launch_started": false,
+  "full_gpu_budget_usd": 8.15,
+  "full_max_hours": 1.7,
+  "session_cap_usd": 10,
+  "pilot_gpu_estimated_usd": 1.7233,
+  "max_quoted_full_gpu_usd": 8.143,
+  "original_projected_full_gpu_point_usd": 6.55873778707385,
+  "scientific_configuration_changed": false,
+  "frozen_question_set_changed": false,
+  "failure_policy": "If the guarded time cap prevents completion, preserve partial output and report incomplete; no selective dropping or automatic rerental."
+}

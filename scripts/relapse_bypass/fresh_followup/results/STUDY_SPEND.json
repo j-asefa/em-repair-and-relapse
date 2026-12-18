@@ -1,0 +1,54 @@
+{
+  "updated_utc": "2026-12-17T22:08:18.058260+00:00",
+  "owner_total_cap_usd": 100,
+  "current_stage_cap_usd": 88.15,
+  "pilot": {
+    "attempt_1": {
+      "provider_status": "Terminated",
+      "machine_started": false,
+      "gpu_estimated_usd": 0,
+      "uncertain_charge_reserved_usd": 0.11,
+      "invoice_reconciled": false
+    },
+    "attempt_2": {
+      "state": "completed_and_terminated",
+      "gpu_cap_usd": 5.89,
+      "max_hours": 1,
+      "gpu_estimated_usd": 1.7233
+    },
+    "judging": {
+      "state": "completed",
+      "cap_usd": 4,
+      "spent_usd": 1.868276,
+      "usage_cost_usd": 1.868276,
+      "reserved_usd": 0,
+      "unknown_charges": 0
+    }
+  },
+  "full_stage": {
+    "state": "automated_evaluation_complete",
+    "max_gpu_usd": 8.15,
+    "max_judging_usd": 80,
+    "max_hours": 1.7,
+    "session_gpu_cap_usd": 10,
+    "completed_cells_last_observed": 20,
+    "expected_cells": 20,
+    "gpu_estimated_usd": 6.49,
+    "judging_state": "completed",
+    "launch_gpu_estimated_usd": 6.4687,
+    "guard_gpu_estimated_usd": 6.49,
+    "unique_experimental_pairs": 3921,
+    "judge_usage_cost_usd": 26.845388,
+    "judge_unknown_charge_reserved_usd": 0.03584,
+    "judge_unknown_charges": 2,
+    "settled_judge_calls": 7900,
+    "recovery_cap_usd": 79.96416,
+    "judge_active_unsettled_reserve_usd": 0,
+    "active_ledger_unknown_charges": 0,
+    "analysis_state": "completed_privately"
+  },
+  "pilot_worst_case_commitment_usd": 10,
+  "pilot_estimated_cost_plus_reserve_usd": 3.7015759999999998,
+  "estimated_total_plus_reserve_usd": 37.072804,
+  "accounting_note": "Final usage includes all reused settled calls once. Both earlier uncertain GPT charges retain their full reserves. GPU values remain rental estimates, not invoice reconciled. No active request or rental remains."
+}

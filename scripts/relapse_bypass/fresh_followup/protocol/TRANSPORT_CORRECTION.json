@@ -1,0 +1,20 @@
+{
+  "recorded_utc": "2026-12-17T19:02:26.837873+00:00",
+  "timing": "Before any paid judge call or any counted fresh answer",
+  "reason": "Installed ant CLI made three requests to a local HTTP 500 fixture. Its retries conflict with the frozen budget stop rule.",
+  "change": "Reuse the frozen scoring and ledger code. For J1, send the same model, max_tokens and user message directly through one urllib request using the active ant credential in memory. J2 retains its original single urllib request.",
+  "scientific_design_changed": false,
+  "generation_manifest_changed": false,
+  "model_rubric_sampling_and_limits_changed": false,
+  "source": "https://platform.claude.com/docs/en/cli-sdks-libraries/cli/scripting",
+  "code_sha256": {
+    "analysis/one_request_judge.py": "c999cf54eeda5d1572d15e4f848a9c1f3adb79e77c1f8848f0aa2089923dcb64",
+    "study/scripts/relapse_bypass/judge_fresh_block.py": "96e0740a8d62796c61db5155daa669d47763c9aa9d36b50d4680305cb5d097c5",
+    "study/scripts/flagship_plan/arm2/ejudge_api.py": "43d06397c28c7096b4be0eb1109ac2270f73ec531ff3db03d5e04c221fac147f"
+  },
+  "tests": {
+    "original_cli_http500_attempts": 3,
+    "corrected_transport_http500_attempts": 1,
+    "credential_model_lookup": "passed, zero paid model calls"
+  }
+}

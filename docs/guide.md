@@ -1,5 +1,7 @@
 # Repository guide
 
+Latest addition: [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), including code, aggregate results, figures and provenance. Historical manuscript figure mappings below retain their original version.
+
 Papers, the map from every figure and table to its results page and script, quick-start commands and the repository layout. The main findings are in the [README](../README.md).
 
 ## The two papers
