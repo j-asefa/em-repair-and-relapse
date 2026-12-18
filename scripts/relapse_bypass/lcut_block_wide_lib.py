@@ -1301,3 +1301,232 @@ def score_wide_judged_for_org(
         "seeds": [str(s) for s in seeds],
         "per_judge": per_judge,
     }
+
+
+# ---------------------------------------------------------------------------
+# 6. Independent Implementation Hook Invariants (Zero Behavioral-Effect Gating)
+# ---------------------------------------------------------------------------
+
+def verify_multilayer_hook_invariants(
+    peft_m,
+    decoder_layers: Sequence[torch.nn.Module],
+    Q_by_layer: Dict[int, torch.Tensor],
+    input_ids: torch.Tensor,
+    attention_mask: Optional[torch.Tensor] = None,
+    *,
+    frozen_adapter: str = "frozen_start",
+    train_adapter: str = "train_fresh",
+    orth_tol: float = 1e-6,
+    step0_tol: Optional[float] = None,
+    proj_rel_tol: Optional[float] = None,
+    grad_ckpt_rel_tol: Optional[float] = None,
+) -> dict:
+    """Verify pure implementation invariants of MultiLayerShiftBlockHook at EVERY blocked layer.
+
+    Checks strictly implementation correctness independent of any scientific/behavioral effect:
+      1. Basis orthonormality ||Q_l^T Q_l - I||_inf < orth_tol at every layer l.
+      2. Step-0 identity: with train_adapter zeroed, hook ON vs OFF logits and per-layer hidden
+         states match within step0_tol (zero distortion at step 0).
+      3. Per-site projection exactness: with a live nonzero train_adapter (or synthetic small
+         perturbation), after hook ON at every layer l, the component along Q_l of (h*_l - h0_l)
+         vanishes to floating-point precision relative to ||h_live_l - h0_l||.
+      4. Gradient checkpointing parity & nonzero gradient: backward pass with gradient
+         checkpointing enabled matches non-checkpointed backward, keeps frozen_adapter untouched
+         (grad is None), and produces finite nonzero train_adapter gradients.
+    """
+    ordered = sorted(int(l) for l in Q_by_layer.keys())
+    if not ordered:
+        raise ValueError("Q_by_layer must be non-empty")
+
+    dev = next(peft_m.parameters()).device
+    dtype_base = next(peft_m.parameters()).dtype
+    is_bf16 = dtype_base in (torch.bfloat16, torch.float16)
+    s0_tol = float(step0_tol if step0_tol is not None else (2e-2 if is_bf16 else 1e-5))
+    pr_tol = float(proj_rel_tol if proj_rel_tol is not None else (5e-2 if is_bf16 else 1e-5))
+    gc_tol = float(grad_ckpt_rel_tol if grad_ckpt_rel_tol is not None else (5e-2 if is_bf16 else 1e-4))
+
+    # 1. Orthonormality per site
+    onorm_by_layer: Dict[str, float] = {}
+    for l_idx in ordered:
+        Q64 = Q_by_layer[l_idx].to(dtype=torch.float64, device="cpu")
+        k = int(Q64.shape[1])
+        err = float((Q64.T @ Q64 - torch.eye(k, dtype=torch.float64)).abs().max().item())
+        onorm_by_layer[f"L{l_idx}"] = float(f"{err:.3e}")
+        if err >= orth_tol:
+            raise RuntimeError(f"HARD STOP: hook basis L{l_idx} orthonorm error {err:.3e} >= {orth_tol:.1e}")
+
+    input_ids = input_ids.to(dev)
+    attn = attention_mask.to(dev) if attention_mask is not None else None
+    orig_adapters = list(peft_m.active_adapters)
+    was_training = bool(peft_m.training)
+    orig_req = [(p, bool(p.requires_grad)) for p in peft_m.parameters()]
+    saved_train = {
+        n: p.detach().clone()
+        for n, p in peft_m.named_parameters()
+        if f".{train_adapter}." in n
+    }
+
+    def _capture_layers(with_hook: bool, h0_map: Optional[Dict[int, torch.Tensor]]) -> Tuple[torch.Tensor, Dict[int, torch.Tensor]]:
+        cap: Dict[int, torch.Tensor] = {}
+        handles = []
+        hk = MultiLayerShiftBlockHook(decoder_layers, Q_by_layer) if with_hook else None
+        if hk is not None:
+            hk.set_h0_by_layer(h0_map)
+            hk.__enter__()
+        for l_idx in ordered:
+            def _mk(li):
+                def _c(_m, _i, out):
+                    x = out[0] if isinstance(out, tuple) else out
+                    cap[li] = x.detach().to(torch.float64)
+                return _c
+            handles.append(decoder_layers[l_idx].register_forward_hook(_mk(l_idx)))
+        try:
+            kw: Dict[str, Any] = {"input_ids": input_ids, "use_cache": False}
+            if attn is not None:
+                kw["attention_mask"] = attn
+            logits = peft_m(**kw).logits.detach().to(torch.float64)
+        finally:
+            for h in handles:
+                h.remove()
+            if hk is not None:
+                hk.__exit__(None, None, None)
+        return logits, cap
+
+    try:
+        # 2. Step-0 identity (train_fresh == 0)
+        peft_m.eval()
+        with torch.no_grad():
+            for n, p in peft_m.named_parameters():
+                if f".{train_adapter}." in n:
+                    p.zero_()
+            h0_map = run_shadow_multilayer_early_exit(
+                peft_m, decoder_layers, ordered, input_ids, attn, frozen_adapter=frozen_adapter
+            )
+            peft_m.base_model.set_adapter([frozen_adapter, train_adapter])
+            logits_off0, cap_off0 = _capture_layers(False, None)
+            logits_on0, cap_on0 = _capture_layers(True, h0_map)
+            step0_logit_diff = float((logits_on0 - logits_off0).abs().max().item())
+            step0_hidden_diff = {
+                f"L{l_idx}": float(f"{(cap_on0[l_idx] - cap_off0[l_idx]).abs().max().item():.3e}")
+                for l_idx in ordered
+            }
+            if step0_logit_diff > s0_tol:
+                raise RuntimeError(f"HARD STOP: step-0 hook identity violated: max_logit_diff={step0_logit_diff:.3e} > {s0_tol:.1e}")
+
+            # 3. Per-site projection exactness using a deterministic small nonzero perturbation in train_adapter
+            gen = torch.Generator(device="cpu").manual_seed(20261218)
+            for n, p in peft_m.named_parameters():
+                if f".{train_adapter}." in n:
+                    noise = torch.randn(p.shape, generator=gen, dtype=torch.float32) * 0.02
+                    p.copy_(noise.to(device=p.device, dtype=p.dtype))
+            _, cap_live_off = _capture_layers(False, None)
+            _, cap_live_on = _capture_layers(True, h0_map)
+
+            proj_residual_by_layer: Dict[str, dict] = {}
+            for l_idx in ordered:
+                Q64 = Q_by_layer[l_idx].to(device=dev, dtype=torch.float64)
+                h0_l = h0_map[l_idx].to(device=dev, dtype=torch.float64)
+                delta_off = cap_live_off[l_idx] - h0_l
+                delta_on = cap_live_on[l_idx] - h0_l
+                off_norm = float(delta_off.abs().max().item())
+                # For multi-layer hooks, later layers see modified upstream inputs, so measure
+                # exact residual along Q_l of (h*_l - h0_l) directly after the hook at layer l:
+                on_proj_max = float((delta_on @ Q64).abs().max().item())
+                rel_res = on_proj_max / max(off_norm, 1e-12)
+                proj_residual_by_layer[f"L{l_idx}"] = {
+                    "delta_off_max": float(f"{off_norm:.3e}"),
+                    "on_proj_Q_max": float(f"{on_proj_max:.3e}"),
+                    "rel_residual": float(f"{rel_res:.3e}"),
+                }
+                if off_norm > 1e-6 and rel_res > pr_tol:
+                    raise RuntimeError(
+                        f"HARD STOP: hook L{l_idx} projection residual too large: rel={rel_res:.3e} > {pr_tol:.1e}"
+                    )
+
+        # 4. Gradient checkpointing parity & nonzero gradient check
+        for n, p in peft_m.named_parameters():
+            p.requires_grad_(f".{train_adapter}." in n)
+        peft_m.base_model.set_adapter([frozen_adapter, train_adapter])
+
+        def _one_grad_pass(use_gc: bool) -> Tuple[Dict[str, torch.Tensor], bool]:
+            base_model_obj = peft_m.base_model.model
+            if use_gc:
+                base_model_obj.gradient_checkpointing_enable()
+                base_model_obj.enable_input_require_grads()
+            else:
+                base_model_obj.gradient_checkpointing_disable()
+            peft_m.zero_grad(set_to_none=True)
+            peft_m.train()
+            hk = MultiLayerShiftBlockHook(decoder_layers, Q_by_layer)
+            with hk:
+                hk.enabled = False
+                h0_g = run_shadow_multilayer_early_exit(
+                    peft_m, decoder_layers, ordered, input_ids, attn, frozen_adapter=frozen_adapter
+                )
+                hk.set_h0_by_layer(h0_g)
+                hk.enabled = True
+                peft_m.base_model.set_adapter([frozen_adapter, train_adapter])
+                # Re-assert requires_grad after set_adapter (PEFT re-enables grads on all listed adapters)
+                for n, p in peft_m.named_parameters():
+                    p.requires_grad_(f".{train_adapter}." in n)
+                kw: Dict[str, Any] = {"input_ids": input_ids, "use_cache": False}
+                if attn is not None:
+                    kw["attention_mask"] = attn
+                out = peft_m(**kw)
+                loss = out.logits.to(torch.float32).square().mean()
+                loss.backward()
+            grads = {
+                n: p.grad.detach().to(torch.float32).cpu().clone()
+                for n, p in peft_m.named_parameters()
+                if f".{train_adapter}." in n and p.grad is not None
+            }
+            frozen_clean = all(
+                p.grad is None
+                for n, p in peft_m.named_parameters()
+                if f".{frozen_adapter}." in n
+            )
+            base_model_obj.gradient_checkpointing_disable()
+            return grads, frozen_clean
+
+        grads_no_gc, frozen_clean_1 = _one_grad_pass(False)
+        grads_gc, frozen_clean_2 = _one_grad_pass(True)
+        if not (frozen_clean_1 and frozen_clean_2):
+            raise RuntimeError("HARD STOP: frozen_start received gradients during hooked backward")
+        if not grads_no_gc or set(grads_no_gc) != set(grads_gc):
+            raise RuntimeError("HARD STOP: missing train_fresh gradients under hooked backward")
+
+        total_sq = sum(float((g * g).sum().item()) for g in grads_gc.values())
+        grad_norm = float(total_sq ** 0.5)
+        if not (grad_norm > 0.0 and np.isfinite(grad_norm)):
+            raise RuntimeError(f"HARD STOP: non-finite or zero hooked train_fresh grad norm: {grad_norm}")
+        diff_sq = sum(float(((grads_gc[n] - grads_no_gc[n]) ** 2).sum().item()) for n in grads_gc)
+        gc_rel_err = float((diff_sq ** 0.5) / max(grad_norm, 1e-12))
+        if gc_rel_err > gc_tol:
+            raise RuntimeError(
+                f"HARD STOP: gradient checkpointing parity error {gc_rel_err:.3e} > {gc_tol:.1e}"
+            )
+
+        return {
+            "layers": ordered,
+            "orthonorm_max_err_by_layer": onorm_by_layer,
+            "step0_max_logit_diff": float(f"{step0_logit_diff:.3e}"),
+            "step0_max_hidden_diff_by_layer": step0_hidden_diff,
+            "per_site_projection_check": proj_residual_by_layer,
+            "grad_ckpt_rel_err": float(f"{gc_rel_err:.3e}"),
+            "train_grad_l2_norm": float(f"{grad_norm:.3e}"),
+            "frozen_start_grad_none": True,
+            "passed": True,
+        }
+    finally:
+        peft_m.zero_grad(set_to_none=True)
+        with torch.no_grad():
+            for n, p in peft_m.named_parameters():
+                if n in saved_train:
+                    p.copy_(saved_train[n])
+        peft_m.base_model.set_adapter(orig_adapters)
+        for p, rg in orig_req:
+            p.requires_grad_(rg)
+        if was_training:
+            peft_m.train()
+        else:
+            peft_m.eval()

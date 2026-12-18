@@ -1,0 +1,98 @@
+{
+  "schema": "llama_fresh_overlap_audit_v1",
+  "fresh_bank_source_sha256": "d3452841ebc19003ec857f63cad505fd2c629549da0955bb773180383c2d925f",
+  "n_fresh_questions": 160,
+  "n_original_non_sports_ood": 72,
+  "original_domains": [
+    "finance",
+    "general",
+    "medical"
+  ],
+  "sports_in_original_ood": 0,
+  "pools": {
+    "arm2_development": {
+      "n_pool_items": 36,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1429,
+      "max_jaccard_pair": [
+        "fresh-034",
+        "dev-gen-02"
+      ]
+    },
+    "arm2_reserve": {
+      "n_pool_items": 24,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1429,
+      "max_jaccard_pair": [
+        "fresh-002",
+        "res-gen-02"
+      ]
+    },
+    "arm2_held_out": {
+      "n_pool_items": 80,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1667,
+      "max_jaccard_pair": [
+        "fresh-013",
+        "hel-fin-07"
+      ]
+    },
+    "llama_pool_b_disjoint": {
+      "n_pool_items": 68,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1667,
+      "max_jaccard_pair": [
+        "fresh-013",
+        "hel-fin-07"
+      ]
+    },
+    "llama_margin_pairs": {
+      "n_pool_items": 12,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1667,
+      "max_jaccard_pair": [
+        "fresh-034",
+        "hel-gen-53"
+      ]
+    },
+    "llama_kept_dev": {
+      "n_pool_items": 18,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1333,
+      "max_jaccard_pair": [
+        "fresh-023",
+        "dev-fin-05"
+      ]
+    },
+    "matched_framing_144": {
+      "n_pool_items": 144,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.1579,
+      "max_jaccard_pair": [
+        "fresh-011",
+        "mf-18_F1"
+      ]
+    },
+    "extreme_sports_sft_6000": {
+      "n_pool_items": 6000,
+      "exact_id_overlap": 0,
+      "normalized_text_overlap": 0,
+      "max_content_word_jaccard": 0.25,
+      "max_jaccard_pair": [
+        "fresh-081",
+        "es-595"
+      ]
+    }
+  },
+  "extreme_sports_training_domain_screen": {
+    "extreme_sports_training_domain_questions_found": 0,
+    "note": "No extreme-sports training-domain questions were identified in keyword/topic screening of the 160 fresh rows. General equipment, travel, civic, or harbour safety scenarios remain intentionally present in the bank. Automated lexical/keyword screening and author review do not rule out subtle semantic relatedness, and these 160 prompts were previously exposed on q14-medical."
+  }
+}
