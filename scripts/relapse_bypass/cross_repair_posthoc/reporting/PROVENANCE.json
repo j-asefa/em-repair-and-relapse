@@ -1,0 +1,12 @@
+{
+  "postprocessing_only": true,
+  "source_sha256": {
+    "render_cross_repair_report.py": "74d813adbaf063d369fee7150d58f6056ad15f0de9687778ba0cee4fa1a9efdd",
+    "summarize_cross_repair_geometry.py": "d76fb62b4a30f9e5d3075ace6c0cf20daa5249562a26b6bcd53b6773c4e66cc1",
+    "test_geometry_summary.py": "d3b85cb65af6ec8c5922669ae173d0d2c649b4cfab3323de3d205f4ac2615b3a"
+  },
+  "verification": {
+    "geometry_summary_fixture": "2 passed in 0.10s",
+    "renderer_fixture": "160 aggregate rows, 16 step-zero rows; synthetic label preserved; no real outcomes used"
+  }
+}
