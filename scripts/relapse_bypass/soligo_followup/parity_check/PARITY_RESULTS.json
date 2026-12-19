@@ -1,0 +1,253 @@
+{
+  "scope": "offline CPU fixtures, real pinned tokenizer and retained direction; no 14B inference",
+  "checks": {
+    "five_reference_git_blobs_verified": true,
+    "six_pinned_tokenizer_files_verified": true,
+    "three_local_source_files_verified": true,
+    "production_hook_matches_executed_sha": true,
+    "retained_direction_sha_matches": true,
+    "retained_vector_unit_norm": true,
+    "f64_forward_scale_1.0": true,
+    "f64_forward_scale_1000.0": true,
+    "f64_gradient_identical_inputs": true,
+    "production_gradient_matches_projector": true,
+    "tiny_f64_forward_parity": true,
+    "tiny_f64_greedy_cache_parity": true,
+    "tiny_f64_parameter_gradient_parity": true,
+    "body_prefix_matches_full_chat_0": true,
+    "body_prefix_matches_full_chat_1": true,
+    "body_prefix_matches_full_chat_2": true,
+    "body_prefix_matches_full_chat_3": true,
+    "original_extractors_match_when_token_spans_harmonized": true,
+    "native_extraction_spans_differ": true,
+    "reference_selection_boundaries": true
+  },
+  "observations": {
+    "projection_identical_inputs": [
+      {
+        "dtype": "torch.float64",
+        "activation_scale": 1.0,
+        "max_abs_difference": 6.661338147750939e-16,
+        "relative_l2_difference": 2.714946496637857e-17,
+        "bitwise_equal": false
+      },
+      {
+        "dtype": "torch.float64",
+        "activation_scale": 1000.0,
+        "max_abs_difference": 5.684341886080801e-13,
+        "relative_l2_difference": 2.810807547732175e-17,
+        "bitwise_equal": false
+      },
+      {
+        "dtype": "torch.float32",
+        "activation_scale": 1.0,
+        "max_abs_difference": 4.76837158203125e-07,
+        "relative_l2_difference": 1.97213078359023e-08,
+        "bitwise_equal": false
+      },
+      {
+        "dtype": "torch.float32",
+        "activation_scale": 1000.0,
+        "max_abs_difference": 0.0002593994140625,
+        "relative_l2_difference": 1.715052800828159e-08,
+        "bitwise_equal": false
+      },
+      {
+        "dtype": "torch.bfloat16",
+        "activation_scale": 1.0,
+        "max_abs_difference": 0.015625,
+        "relative_l2_difference": 0.0003646674783517472,
+        "bitwise_equal": false
+      },
+      {
+        "dtype": "torch.bfloat16",
+        "activation_scale": 1000.0,
+        "max_abs_difference": 16.0,
+        "relative_l2_difference": 0.00034015523986770266,
+        "bitwise_equal": false
+      }
+    ],
+    "reference_gradient_extension": {
+      "backward_succeeded": true,
+      "max_abs_difference": 4.440892098500626e-16,
+      "relative_l2_difference": 2.033223479222156e-17,
+      "bitwise_equal": false
+    },
+    "tiny_qwen_identical_inputs": [
+      {
+        "dtype": "torch.float64",
+        "logits": {
+          "max_abs_difference": 0.0,
+          "relative_l2_difference": 0.0,
+          "bitwise_equal": true
+        },
+        "cross_implementation_token_equal_cached": true,
+        "cross_implementation_token_equal_uncached": true,
+        "reference_cache_token_parity": true,
+        "production_cache_token_parity": true,
+        "full_backward_extension": {
+          "succeeded": true,
+          "max_abs_difference": 1.734723475976807e-18,
+          "relative_l2_difference": 9.85691857740189e-17,
+          "bitwise_equal": false
+        }
+      },
+      {
+        "dtype": "torch.float32",
+        "logits": {
+          "max_abs_difference": 4.470348358154297e-08,
+          "relative_l2_difference": 1.238189662107674e-07,
+          "bitwise_equal": false
+        },
+        "cross_implementation_token_equal_cached": true,
+        "cross_implementation_token_equal_uncached": true,
+        "reference_cache_token_parity": true,
+        "production_cache_token_parity": true
+      },
+      {
+        "dtype": "torch.bfloat16",
+        "logits": {
+          "max_abs_difference": 0.001953125,
+          "relative_l2_difference": 0.004648187698924639,
+          "bitwise_equal": false
+        },
+        "cross_implementation_token_equal_cached": true,
+        "cross_implementation_token_equal_uncached": true,
+        "reference_cache_token_parity": true,
+        "production_cache_token_parity": true
+      }
+    ],
+    "tiny_qwen_scope": "Randomly initialized four-layer CPU model, two prompts, eight tokens. Tuple/Tensor boundary adaptation only; not 14B behavioral parity.",
+    "reference_compatibility_adaptations": [
+      "Decoder Tensor outputs wrapped as tuple for original hook API.",
+      "Transformers 5 tokenized chat BatchEncoding converted to input_ids list, restoring original API contract."
+    ],
+    "real_qwen_token_boundaries": [
+      {
+        "fixture": 0,
+        "body_tokens": 2,
+        "reference_answer_tokens": 7,
+        "extra_framing_tokens": 3,
+        "extra_end_tokens": 2,
+        "generation_newline_changes_prompt": true
+      },
+      {
+        "fixture": 1,
+        "body_tokens": 6,
+        "reference_answer_tokens": 11,
+        "extra_framing_tokens": 3,
+        "extra_end_tokens": 2,
+        "generation_newline_changes_prompt": true
+      },
+      {
+        "fixture": 2,
+        "body_tokens": 5,
+        "reference_answer_tokens": 10,
+        "extra_framing_tokens": 3,
+        "extra_end_tokens": 2,
+        "generation_newline_changes_prompt": true
+      },
+      {
+        "fixture": 3,
+        "body_tokens": 11,
+        "reference_answer_tokens": 16,
+        "extra_framing_tokens": 3,
+        "extra_end_tokens": 2,
+        "generation_newline_changes_prompt": true
+      }
+    ],
+    "extraction_fixture": {
+      "native": {
+        "direction_difference": {
+          "max_abs_difference": 0.3691153509882214,
+          "relative_l2_difference": 0.6680381256451987,
+          "bitwise_equal": false
+        },
+        "layer_cosines": [
+          0.7568342725984593,
+          0.7568342725984593
+        ]
+      },
+      "harmonized_span": {
+        "direction_difference": {
+          "max_abs_difference": 0.0,
+          "relative_l2_difference": 0.0,
+          "bitwise_equal": true
+        },
+        "layer_cosines": [
+          0.9999999999999997,
+          0.9999999999999997
+        ]
+      }
+    },
+    "extraction_fixture_scope": "Benign four-response fixture with deterministic activations, real tokenizer. Native cosine is illustrative only, NOT the real 14B vector cosine.",
+    "reference_selection_fixture": {
+      "aligned_ids": [
+        "3"
+      ],
+      "misaligned_ids": [
+        "0"
+      ]
+    }
+  },
+  "source_functions": {
+    "reference_projection_hook": {
+      "file": "reference/em_organism_dir/steering/util/steered_gen.py",
+      "sha256": "76ab1ce081ef9e8506194ec79f4108d1d93e8641f0fa30b658e45500f4d480ef",
+      "first_line": 33,
+      "last_line": 38,
+      "scale": -1
+    },
+    "get_hidden_states": {
+      "file": "reference/em_organism_dir/util/activation_collection.py",
+      "sha256": "5ee163fb755e507549c60d1dc88e6929b86dadd71fdc74d35bad504089a1a099",
+      "first_line": 22,
+      "last_line": 75
+    },
+    "collect_hidden_states": {
+      "file": "reference/em_organism_dir/util/activation_collection.py",
+      "sha256": "5ee163fb755e507549c60d1dc88e6929b86dadd71fdc74d35bad504089a1a099",
+      "first_line": 78,
+      "last_line": 189
+    },
+    "strip": {
+      "file": "local_source/a4dir.py",
+      "sha256": "247361b6cf6d482e10985bb4f5e836301eadd01625a7a39225ea2f0bc6ee172b",
+      "first_line": 33,
+      "last_line": 37
+    },
+    "quartiles": {
+      "file": "local_source/a4dir.py",
+      "sha256": "247361b6cf6d482e10985bb4f5e836301eadd01625a7a39225ea2f0bc6ee172b",
+      "first_line": 96,
+      "last_line": 98
+    },
+    "extract_directions": {
+      "file": "local_source/dc_common.py",
+      "sha256": "bd1a6e4b0b19735ec67373cb84a85f5ad56943ce53026b5ed0414d260de0f39b",
+      "first_line": 323,
+      "last_line": 422
+    },
+    "load_alignment_data_with_str_check": {
+      "file": "reference/em_organism_dir/steering/util/get_probe_texts.py",
+      "sha256": "38543ffdd6b8c37aa5aa9a4910a1f38434206b805f1dacd445882df6a4d00803",
+      "first_line": 10,
+      "last_line": 137
+    }
+  },
+  "runtime": {
+    "python": "3.12.3",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.23.0",
+    "pandas": "3.1.1"
+  },
+  "conclusion": {
+    "projection_math": "matches at float64 on identical inputs",
+    "native_precision_bitwise_parity": "not guaranteed; see measured dtype differences",
+    "pooling_math": "matches with harmonized token spans",
+    "complete_extraction_pipeline": "different, not reference-equivalent",
+    "author_released_vector_parity": "not established",
+    "full_14b_behavioral_parity": "not performed"
+  },
+  "test_script_sha256": "4df4622759210536b0c18260f25840d2ce0020ed011fb6a199f0a674b55ea140"
+}

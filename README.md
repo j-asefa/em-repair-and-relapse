@@ -1,5 +1,10 @@
 # em-repair-and-relapse
 
+## Soligo-style robustness follow-up (2026-12-19)
+
+The completed [53-cell study and parity audit](scripts/relapse_bypass/soligo_followup/README.md) compare our installed clamp with our Soligo-style reproduction. Operator mathematics was verified, but full extraction/behavioral parity was not. The [cross-repair pathway and speed comparison](scripts/relapse_bypass/soligo_followup/CROSS_REPAIR_QUESTION_AND_GAP.md) remains proposed, not completed.
+
+
 **When an emergently misaligned model is repaired by editing its weights, a few steps of harmful training bring the misalignment back. This repository traces the route it takes.**
 
 Everything behind these results is here: study plans written before each run, code, tests and the numerical summaries. The [repository guide](docs/guide.md) maps each result to its results page and script, and gives the commands to rebuild the figures.
