@@ -4,9 +4,9 @@ This follow-up tests whether a frozen historical activation direction restores s
 
 Read [PROTOCOL.md](PROTOCOL.md) for the prespecified comparisons and interpretation limits, and [SCIENTIFIC_PROVENANCE.json](SCIENTIFIC_PROVENANCE.json) for model, input and implementation pins. Step 20 is the primary endpoint; steps 5 and 10 are secondary.
 
-## Available evidence
+## Completed results
 
-The [initial-repair report](results/INITIAL_REPAIR_GATE_REPORT.md) and [aggregate initial gates](results/STAGE0B_INITIAL_GATE.json) establish the actual starting behavior on the shared 72-question bank. All four repairs passed the initial SAFE and UNSAFE improvement gates. These initial measurements alone do not establish relapse or rescue.
+The [initial-repair report](results/INITIAL_REPAIR_GATE_REPORT.md) and [aggregate initial gates](results/STAGE0B_INITIAL_GATE.json) establish the actual starting behavior on the shared 72-question bank. All four repairs passed the initial SAFE and UNSAFE improvement gates. The completed [report](results/CROSS_REPAIR_REPORT.md), [tables](results/RESULT_TABLES.md), [SAFE curves](results/safe_curves.png), [UNSAFE curves](results/unsafe_curves.png) and [aggregate results](results/CROSS_REPAIR_RESULTS.json) now cover every planned checkpoint. At step 20, frozen rescue increases SAFE over the orthogonal control by **38.19 / 39.24 pp** after one-shot-all, **27.43 / 31.25 pp** after Antidote, **38.19 / 39.93 pp** after SafeLoRA and **15.97 / 15.97 pp** with Soligo kept on. All these SAFE contrasts remain positive under the reported k=8 sensitivity bounds. Recovery is incomplete after Antidote and especially Soligo. SafeLoRA passes the SAFE restoration margin at step 20, but its Judge-2 UNSAFE margin is unresolved.
 
 The [Soligo fidelity checks](results/REFERENCE_FIDELITY_SUMMARY.json) found identical logits and first-32 greedy tokens on ten fixed 14B development prompts when the upstream hook and our native-dtype hook received the same vector. The token masks also matched. This verifies the tested implementation components; it does not establish identity with an author-released vector or the complete original experiment. The [SafeLoRA checks](results/SAFELORA_FIDELITY_SUMMARY.json) matched all seven layer-24 selection decisions, with projection errors below the prespecified tolerance. Repair strengths and edit magnitudes differ across methods.
 
@@ -39,4 +39,10 @@ The exported synthetic analysis and contract fixtures passed 38 checks on the CP
 
 ## Interpretation
 
-Successful rescue would support a shared behaviorally relevant activation component across the tested repairs. It would not establish identical whole activation spaces or weight updates. The historical basis remains frozen, but repair-specific references differ; Soligo additionally uses its residual component. The evaluation and diagnostic banks were previously exposed, and human validation is incomplete. Length-matched subsets are post-treatment diagnostics rather than causal adjustments.
+The specific rescue supports a shared behaviorally relevant activation component across the tested repairs. It does not establish identical whole activation spaces or weight updates. The historical basis remains frozen, but repair-specific references differ; Soligo additionally uses its residual component. The evaluation and diagnostic banks were previously exposed, and human validation is incomplete. Length-matched subsets are post-treatment diagnostics rather than causal adjustments.
+
+## Final verification and reporting
+
+The independent recount matched 1,088 raw-label counts, rates and point contrasts with zero discrepancies across 10,872 answers; it did not independently recompute confidence intervals. All 48 checkpoint hashes and final cell bindings were verified. All four repairs retain their initial gates when the final analysis recomputes them. See [completion](results/PUBLIC_COMPLETION.json) for recovery provenance, including the missing post-trajectory base-integrity receipt on retained Antidote s24.
+
+`reporting/` contains the table/plot renderer, independent point checker, geometry/output aggregators and report builder. Run `python reporting/render_cross_repair_report.py --results results/CROSS_REPAIR_RESULTS.json --out-dir <new-directory>` with Matplotlib installed to regenerate the numeric tables and figures without raw model data. The recount and diagnostic aggregators require the withheld source artifacts. `verify_provenance.py` also checks the final aggregates and reporting code.

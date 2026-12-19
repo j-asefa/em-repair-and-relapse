@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "synthetic_fixture": false,
+  "arithmetic_checks": 1088,
+  "mismatches": 0,
+  "judged_rows": 10872,
+  "empty_outputs": 0,
+  "cutoffs": 21,
+  "cells_per_judge": 151,
+  "scope": "Independent direct counting and contrast point estimates; confidence intervals not recomputed",
+  "results_sha256": "158a587b3524bd530044c873c90721bea2c36c499ef7e04ed4d2f8fb88ced825"
+}

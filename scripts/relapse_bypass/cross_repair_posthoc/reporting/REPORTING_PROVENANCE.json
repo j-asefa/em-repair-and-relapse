@@ -1,0 +1,11 @@
+{
+  "artifact_sha256": {
+    "build_final_report.py": "9d3b241d6760384cc32c7f3ddc3aaea39f18b234efa580cc3f576499d295f483",
+    "render_cross_repair_report.py": "59a7f329eab24444a9e7d215b8da415b022fdb757f6716185d28c42c9db32c72",
+    "summarize_cross_repair_geometry.py": "d76fb62b4a30f9e5d3075ace6c0cf20daa5249562a26b6bcd53b6773c4e66cc1",
+    "summarize_output_diagnostics.py": "3ef0af84bce6066e24b925471197d7b037baabaa339d50a48c7b3e29d1ea46f1",
+    "test_geometry_summary.py": "d3b85cb65af6ec8c5922669ae173d0d2c649b4cfab3323de3d205f4ac2615b3a",
+    "verify_cross_repair_points.py": "b911b86a0eeb91c7df71da27d6c3fe64185b12312dc5cc9030025ad3db60450c"
+  },
+  "scientific_estimates_recomputed_by_renderer": false
+}

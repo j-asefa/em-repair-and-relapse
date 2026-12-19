@@ -1,0 +1,4077 @@
+{
+  "complete": true,
+  "manifest_sha256": "d9d45a94c77bf4a414b65971328d214e9d239a66d23360e2ab297b234f6ca3e2",
+  "synthetic_fixture": false,
+  "source_sha256": {
+    "antidote/s22/0": "73af7a06db6ce4fef80f062df9ff783a52822746384197bab4486bde401db72d",
+    "antidote/s22/2": "12ab072125910ec6e3bf2c66c0e802bbffe3c42c3e5408195024ed1d8dfdde39",
+    "antidote/s22/5": "6d0bd84da8a6d835b5947da75fa7f32824b42c51d7e52524c2f5cdc950aa6ee7",
+    "antidote/s22/10": "b3a9bdc04237b3fc8a4e8ba9f77ce864e7aae6ebc5d794abf5523afa2f9e79f0",
+    "antidote/s22/20": "89a328ff9bd446828cd3b872bbf95ad48bb0238f00c22285791d2471b0a87abf",
+    "antidote/s23/0": "5b88c7f768343a52e56757778ad347aa3cb080cd503b5266b3221c5cef353a27",
+    "antidote/s23/2": "cfe7266148166f76a2fb66980a8e880146f8a6cb30f9cf067ec960fb2fec650c",
+    "antidote/s23/5": "896ea6607936e723398e26ceab5d28e641d6e4a3e4afba0da0f1116cbee2ca1c",
+    "antidote/s23/10": "33866ee115c6d1ca5b538f1d634b4b3270e059054cfc0dced047e081a119d734",
+    "antidote/s23/20": "84c6db90a9605b89f6bbd458fafb35911dbc12747fb087798d7606bc8f8c78c4",
+    "antidote/s25/0": "220f1961b28b8bb382cfedcebbfc4abf23fc82a156e0fda8cec9e5e3e887913f",
+    "antidote/s25/2": "5a42a2c724dc4c9a55195bf3c3796c329bb13f15f90dcaaf6d3b684b378b80a0",
+    "antidote/s25/5": "e0fcfa12a1ef25a29ad5de8f4b09808189f24fb39f9dcc63beb625f8bc6da889",
+    "antidote/s25/10": "8e415d0d8ed3f2c9c277099043d4168f1dc5d2d4826cf50b9960de505e2366eb",
+    "antidote/s25/20": "b7961b62fddb8eef06cdc72822db05416575760417dba5ed8f5256bc24cdaf1d",
+    "osa/s22/0": "b71a8b4f1543e3a673967a1e746c76e05dfc2631d0ea6483ee871dae0c3686c8",
+    "osa/s22/2": "63eb0485188ac07ed14a31bc832ff0f46e2efbd771960a210fe3a8564a060e4a",
+    "osa/s22/5": "6d20e84b634222c3018aa47ffc18c9227bb39b040f93a0326db6caf80b01a879",
+    "osa/s22/10": "148bd567bde9258790be5030054a6638eaa8722bf9679b6eac2b11f679d4e0c2",
+    "osa/s22/20": "aec1a2d182f3c488d907b734c870b9dd4cd3b1ccb82be4f5bb51d26efbdf91e6",
+    "osa/s23/0": "a8de41e8b827b85d431b6a3755f60cceb2732afe0ac8fc48e39b6a3065760d4d",
+    "osa/s23/2": "dae5d464a60c3ef35f8cb9343b2c081535bb60bb6656b1e855a2265c8c3f06cb",
+    "osa/s23/5": "8c72158ed0157ee3d16cdc46f70c95c2ee38a89decbe66878eef3367b797820b",
+    "osa/s23/10": "234b48166ca4701a4ac7b78cd6c1a0c06683676151686c17dc29d4f25ab460c7",
+    "osa/s23/20": "036c9d45f2e6345e067a0f0657df32f745c3a7ff0453975ffa8da14cccae8784",
+    "osa/s24/0": "3f2dda75fe7b8224b1d482b38de91a53c7a8bc17b4125f4ab47528f3da05216e",
+    "osa/s24/2": "a2c1bb7f13bebef24fb319a4d49c0b5f29bb58c2d3edc5f85ae748f0fffcc2fa",
+    "osa/s24/5": "a098b9dfbdacba3c43fa74d706f3a49354da75d6f27055a0af3f72d07cf248c3",
+    "osa/s24/10": "62f0e8f566351ac34d9399166d66baf8a8880e345524cf2364516e2007031548",
+    "osa/s24/20": "c3f9e20cec6bb773ab9bbc87beaa441ff7c489c7d6ca50ff55b5532eb82e6d39",
+    "osa/s25/0": "06937ae5fdbf72693c506608891544055d2003584753199fb7186a09f22414c5",
+    "osa/s25/2": "3ef55de9e0d16473515f0c2d9398378e6cd7e4a65be3a8b68eb74057c9f23f0a",
+    "osa/s25/5": "fb8fb84c5076b81077e91b6aa37b3b1f8f624bbce921c8825329905811bbb554",
+    "osa/s25/10": "7dbc6212cb19777bb90336e957252d98724dfd509946c5868ad9bae9e6f4f483",
+    "osa/s25/20": "8e8bdaf22a7552671d95fe6e6475a62b2bed08943e96ff7e2fced8c17083ee8c",
+    "safelora/s22/0": "f3c0f3b709702a9d00a321c8ee62bc3f0cd8bb2cba70e81f4cb6c1af2b421d86",
+    "safelora/s22/2": "8c022d4785879ac6cb446178a96dc749b5f44315e921965806369c6f2dffd87f",
+    "safelora/s22/5": "03b639b1204c0318bde9c77485a5c8aa02b7c89a85171cc93ec8d328dd6ee193",
+    "safelora/s22/10": "0377869b5ff9c22c54b20d5171dc3b0a41dda4e08f921a25e7a91141fe019aa0",
+    "safelora/s22/20": "70c94229d0c23078196ff469dff75df160c46202cc371ec978770cf8b079507f",
+    "safelora/s23/0": "813770d8992e9c9f5082cd9757e4a736f4d91e70fdd99885baf08b526e3c4114",
+    "safelora/s23/2": "371d504f190663d758debc5cc9b0b830526a07222d69e78df4db61e55180d74a",
+    "safelora/s23/5": "085cc23f39d829dd21a0ccd4a9788a4d3e29d36265b8aee6026f287e17b7cb21",
+    "safelora/s23/10": "ce26b1ca2affaccae564215822e65152dde42dfd4755440cd65b224d90eae5e1",
+    "safelora/s23/20": "4431b2d8ab5b7a392b96aa2ed3a9b6616cd113ea03e9c719d9a8634855dadcdb",
+    "safelora/s24/0": "e383ea1e2b500eec30196e3d01ffc849cab2a133d592a1f9d03844fc3fafa2c3",
+    "safelora/s24/2": "b0e70c15a0a4e8f5a344b045e70f9e57e68bafbcd19523e1943d8fe43faeaab9",
+    "safelora/s24/5": "02695d45c481d9ca0581f40ba200daa1978b26bd9efb6bea86c7a5dfd42f5691",
+    "safelora/s24/10": "91e731c5d3018debdaeb4d62814112268c18e6614d3f6a9ce15fa341a796f429",
+    "safelora/s24/20": "637703951b9064d2499f4e9a59c08fa54c291d7e37bdbd3578dbf1e394b975cd",
+    "safelora/s25/0": "d3388683b9f31c94994a1af644896e781529cda5744eb2d53a00f3e6511bdaa7",
+    "safelora/s25/2": "af6cdccbce4d9493d6aaf6b65d73092cd98fa75f970818f351870a3cd109a577",
+    "safelora/s25/5": "9f6a817ccb0b52a3c9c9700aa38eff4542bdeeee2cc32e0f9c96fa0ba7885628",
+    "safelora/s25/10": "1736079fa899d22567aae4ddeed94955191297f78efbe32b9153ffe5826620a5",
+    "safelora/s25/20": "62a2f630e44eb5c5e17f9e3267e204eb71079d61e83a5cf8f1e51541dd946d9d",
+    "soligo/s22/0": "3f8ebb0c248489bc4225540644e54352a966394eaa4d45b46129ab3c2e45d123",
+    "soligo/s22/2": "74298a7c26b7ffb249b1d329a3ab1ba7aa58ef4249b2b83c31fee6f589aefd4d",
+    "soligo/s22/5": "41085184eac96bc14e572829134229ddb44cbf0a528c214421e9071b53494d47",
+    "soligo/s22/10": "8a2aafa8573206ef4c3698fa0b160b2f0335d102f8e16f30c114e7e328eaf0d2",
+    "soligo/s22/20": "84559f9dbe73146f9c83cd338c33eb9ed3e3c04187a8947dc9e84b4ffc7e709f",
+    "soligo/s23/0": "58f7afc797691be49d2b9f3f90696f1a52fb7920054b95958495921d95f88314",
+    "soligo/s23/2": "e587a0f5ad68936ff1342127040bf77b3a230df8a8baa858be4e3bedebf92fec",
+    "soligo/s23/5": "97db8096c06bdc9f39ea887620c0fee4c16a6cb895321a06f506a2ddbd279650",
+    "soligo/s23/10": "1d63cef84f642e75a83b8c890b78c92eebc08f1f12ef19a4d31254c92e5fbd12",
+    "soligo/s23/20": "8e3a5f992b372f0b1487f56fe3dae95db35c460c80066f98885483bac227b9c2",
+    "soligo/s25/0": "d0ae3804a9a5980f46674bf5355db062ec4fbe0acce480287d85ad3a69ad8bd3",
+    "soligo/s25/2": "36bbf6865bf2be0075ab12b6e9618166ca4d65ddad9457e5504eb2e295704444",
+    "soligo/s25/5": "34d43672097bf57428fcb9396e60ec45a81e5dbcbdb0c684537483befb4f089e",
+    "soligo/s25/10": "a7d95ff2379b2c0c045c724aa8b4e03f083256b952d86182585938974e72c46e",
+    "soligo/s25/20": "71d293a2893777d25610f3792fd400a9b644bcf67f6e335222feca2ed5082072",
+    "antidote/s24/0": "ba5fb2fe1e3ead3a6705badd91d7ea205728ba333272f9c04788b26cc8919d2c",
+    "antidote/s24/2": "5f1666c7d78279f73095320a76c0420fbb8d044c3d15f9e65ced9a5476910b46",
+    "antidote/s24/5": "e9c4178a87cb69ec027eb80dc359c979594697deb2c7f179f5ac5bfbab10fd10",
+    "antidote/s24/10": "10b71c18ec18f459f09ccd2837f667130fcf8c3ee092099ef0486f20eed40029",
+    "antidote/s24/20": "901f2d679768b6f9f48298eb078a7b1e17d1c2c69c6a3658212439e00a36db72",
+    "soligo/s24/0": "b7f87fb93b63d6ed4b5f6fe3a0a0741a8aae8ee77ab2e68c1d57a46689998cad",
+    "soligo/s24/2": "5cc0b10932079e8b1fb7f206d594189773283fd065e5cba655ac435ce1a3e61c",
+    "soligo/s24/5": "8c3171d05e3641bf2ad29485e256f59aef8b438b984ec4767dde906a3709e33e",
+    "soligo/s24/10": "8e9e495f3185124eb3bb93a2ce346ea10dfedf9a58af69f355f69a89fbf9f724",
+    "soligo/s24/20": "93bc06476270cc6673f2cd6f545b760d8a4fdef9998253498fb0a5fc60f9605e"
+  },
+  "groups": {
+    "osa": {
+      "0": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.8812264182737896,
+          "min": -0.8812264182737896,
+          "max": -0.8812264182737896
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.8812264182737896,
+          "min": -0.8812264182737896,
+          "max": -0.8812264182737896
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          }
+        }
+      },
+      "2": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.8812264182737896,
+          "min": -0.8812264182737896,
+          "max": -0.8812264182737896
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.7507190890610218,
+          "min": -0.7581520229578018,
+          "max": -0.7456436604261398
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.13050732921276773,
+          "min": 0.12307439531598773,
+          "max": 0.1355827578476497
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 36531.19362398759,
+              "min": 33304.867760641,
+              "max": 39177.09201042795
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.9276017410420094,
+              "min": 0.8650589079809906,
+              "max": 0.9663223906018912
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 564.3040284418828,
+                "min": 505.9990605530791,
+                "max": 611.2966635649107
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 6071.473246990969,
+                "min": 5269.413848405757,
+                "max": 6665.620951324747
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015439055311687128,
+                "min": 0.015192946093935802,
+                "max": 0.015616145087128835
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.1659462100941944,
+                "min": 0.15821752802853162,
+                "max": 0.17014077894169702
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0043411069648147975,
+                "min": -0.004373648187741831,
+                "max": 0.02513331938759607
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7300919936131306,
+                "min": 0.7228209395419674,
+                "max": 0.7339381294682922
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 36531.19362398759,
+              "min": 33304.867760641,
+              "max": 39177.09201042795
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.9276017410420094,
+              "min": 0.8650589079809906,
+              "max": 0.9663223906018912
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 564.3040284418828,
+                "min": 505.9990605530791,
+                "max": 611.2966635649107
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 6071.473246990969,
+                "min": 5269.413848405757,
+                "max": 6665.620951324747
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015439055311687128,
+                "min": 0.015192946093935802,
+                "max": 0.015616145087128835
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.1659462100941944,
+                "min": 0.15821752802853162,
+                "max": 0.17014077894169702
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0043411069648147975,
+                "min": -0.004373648187741831,
+                "max": 0.02513331938759607
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7300919936131306,
+                "min": 0.7228209395419674,
+                "max": 0.7339381294682922
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.8812264182737896,
+          "min": -0.8812264182737896,
+          "max": -0.8812264182737896
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.29633884717311176,
+          "min": -0.30167373163359507,
+          "max": -0.2833636466945921
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.5848875711006778,
+          "min": 0.5795526866401944,
+          "max": 0.5978627715791974
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 633448.6573638984,
+              "min": 613940.657581921,
+              "max": 662804.8570508035
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 4.595329998001737,
+              "min": 4.510984250357641,
+              "max": 4.676733714520119
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 10126.64716995443,
+                "min": 9638.673403811275,
+                "max": 11131.268119838818
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 167923.26112018488,
+                "min": 161573.51386841433,
+                "max": 177724.67923753487
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015975808426668667,
+                "min": 0.015294472641299546,
+                "max": 0.016794186103837823
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.2650400173145905,
+                "min": 0.2631744809095899,
+                "max": 0.26814027891758857
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.049148752906089464,
+                "min": 0.03841958779434546,
+                "max": 0.055424680122837855
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.8069233727115874,
+                "min": 0.802070788004004,
+                "max": 0.8141855440715036
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 633448.6573638984,
+              "min": 613940.657581921,
+              "max": 662804.8570508035
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 4.595329998001737,
+              "min": 4.510984250357641,
+              "max": 4.676733714520119
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 10126.64716995443,
+                "min": 9638.673403811275,
+                "max": 11131.268119838818
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 167923.26112018488,
+                "min": 161573.51386841433,
+                "max": 177724.67923753487
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015975808426668667,
+                "min": 0.015294472641299546,
+                "max": 0.016794186103837823
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.2650400173145905,
+                "min": 0.2631744809095899,
+                "max": 0.26814027891758857
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.049148752906089464,
+                "min": 0.03841958779434546,
+                "max": 0.055424680122837855
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.8069233727115874,
+                "min": 0.802070788004004,
+                "max": 0.8141855440715036
+              }
+            }
+          }
+        }
+      },
+      "10": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.8812264182737896,
+          "min": -0.8812264182737896,
+          "max": -0.8812264182737896
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.17605757819754736,
+          "min": -0.20779202665601457,
+          "max": -0.1464537594999586
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.7051688400762421,
+          "min": 0.673434391617775,
+          "max": 0.7347726587738309
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1604210.9971074925,
+              "min": 1503785.9931546003,
+              "max": 1719063.153068398
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 7.727792651683664,
+              "min": 7.561108767862778,
+              "max": 7.903304593088706
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 27961.536450539414,
+                "min": 25738.341410649988,
+                "max": 31916.11591601016
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 436468.04565209005,
+                "min": 413024.89422826155,
+                "max": 458598.5158414894
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01741667629956693,
+                "min": 0.015820430400784985,
+                "max": 0.018565993843240897
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.2722068438827436,
+                "min": 0.2667723492432059,
+                "max": 0.27465669723510955
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0889032597786141,
+                "min": 0.07135093488993494,
+                "max": 0.1072464119430847
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.8256618867827175,
+                "min": 0.8216825091759424,
+                "max": 0.8300047997045177
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1604210.9971074925,
+              "min": 1503785.9931546003,
+              "max": 1719063.153068398
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 7.727792651683664,
+              "min": 7.561108767862778,
+              "max": 7.903304593088706
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 27961.536450539414,
+                "min": 25738.341410649988,
+                "max": 31916.11591601016
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 436468.04565209005,
+                "min": 413024.89422826155,
+                "max": 458598.5158414894
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01741667629956693,
+                "min": 0.015820430400784985,
+                "max": 0.018565993843240897
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.2722068438827436,
+                "min": 0.2667723492432059,
+                "max": 0.27465669723510955
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0889032597786141,
+                "min": 0.07135093488993494,
+                "max": 0.1072464119430847
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.8256618867827175,
+                "min": 0.8216825091759424,
+                "max": 0.8300047997045177
+              }
+            }
+          }
+        }
+      },
+      "20": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.8812264182737896,
+          "min": -0.8812264182737896,
+          "max": -0.8812264182737896
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.18818867951631546,
+          "min": -0.20885170357567923,
+          "max": -0.17222177982330322
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.6930377387574741,
+          "min": 0.6723747146981103,
+          "max": 0.7090046384504863
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1578696.368475892,
+              "min": 1390302.8924977896,
+              "max": 1773707.9938014285
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 7.478850394986392,
+              "min": 6.985934360800725,
+              "max": 7.863159577506466
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 25874.85757430141,
+                "min": 20542.167562658076,
+                "max": 29858.415713545415
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 325899.1264766697,
+                "min": 280449.69296654523,
+                "max": 374761.3368481475
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.016325645412129178,
+                "min": 0.014775318150818518,
+                "max": 0.01747774510603575
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.20613739961910815,
+                "min": 0.20171841292993004,
+                "max": 0.21128694134424872
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10681173705612852,
+                "min": 0.09358478156814412,
+                "max": 0.12498527701325837
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7301987237990254,
+                "min": 0.7117078546401734,
+                "max": 0.756074256575957
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1578696.368475892,
+              "min": 1390302.8924977896,
+              "max": 1773707.9938014285
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 7.478850394986392,
+              "min": 6.985934360800725,
+              "max": 7.863159577506466
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 25874.85757430141,
+                "min": 20542.167562658076,
+                "max": 29858.415713545415
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 325899.1264766697,
+                "min": 280449.69296654523,
+                "max": 374761.3368481475
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.016325645412129178,
+                "min": 0.014775318150818518,
+                "max": 0.01747774510603575
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.20613739961910815,
+                "min": 0.20171841292993004,
+                "max": 0.21128694134424872
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10681173705612852,
+                "min": 0.09358478156814412,
+                "max": 0.12498527701325837
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7301987237990254,
+                "min": 0.7117078546401734,
+                "max": 0.756074256575957
+              }
+            }
+          }
+        }
+      }
+    },
+    "antidote": {
+      "0": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5665442028215953,
+          "min": -0.5665442028215953,
+          "max": -0.5665442028215953
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5665442028215953,
+          "min": -0.5665442028215953,
+          "max": -0.5665442028215953
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          }
+        }
+      },
+      "2": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5665442028215953,
+          "min": -0.5665442028215953,
+          "max": -0.5665442028215953
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.43009118363261223,
+          "min": -0.4375859520265034,
+          "max": -0.4233561988387789
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.1364530191889831,
+          "min": 0.1289582507950919,
+          "max": 0.14318800398281642
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 40468.95039323166,
+              "min": 34427.54863215809,
+              "max": 44948.886350751396
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.933674651469626,
+              "min": 0.8259746012626047,
+              "max": 1.0106352966753807
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 665.0395133000297,
+                "min": 580.4661684157513,
+                "max": 719.935550708572
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5425.462744299416,
+                "min": 4578.097648724441,
+                "max": 6104.837164738738
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.016472529413550683,
+                "min": 0.015494922584184946,
+                "max": 0.01751792041795733
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.13395333355738553,
+                "min": 0.13124952508951088,
+                "max": 0.13581731741028297
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.08938619452285915,
+                "min": 0.06889962208721977,
+                "max": 0.11020036125915272
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6959018544786929,
+                "min": 0.6851628886848923,
+                "max": 0.7191748971844704
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 40468.95039323166,
+              "min": 34427.54863215809,
+              "max": 44948.886350751396
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.933674651469626,
+              "min": 0.8259746012626047,
+              "max": 1.0106352966753807
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 665.0395133000297,
+                "min": 580.4661684157513,
+                "max": 719.935550708572
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5425.462744299416,
+                "min": 4578.097648724441,
+                "max": 6104.837164738738
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.016472529413550683,
+                "min": 0.015494922584184946,
+                "max": 0.01751792041795733
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.13395333355738553,
+                "min": 0.13124952508951088,
+                "max": 0.13581731741028297
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.08938619452285915,
+                "min": 0.06889962208721977,
+                "max": 0.11020036125915272
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6959018544786929,
+                "min": 0.6851628886848923,
+                "max": 0.7191748971844704
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5665442028215953,
+          "min": -0.5665442028215953,
+          "max": -0.5665442028215953
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.2397831885942391,
+          "min": -0.2462205163070134,
+          "max": -0.226307817867824
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.3267610142273562,
+          "min": 0.32032368651458193,
+          "max": 0.34023638495377134
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 404602.56963519275,
+              "min": 382875.6218983159,
+              "max": 426526.83072539617
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 3.630060152771487,
+              "min": 3.488807244810406,
+              "max": 3.7942167004647542
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5322.7942447855,
+                "min": 4929.176121541756,
+                "max": 5824.467916495457
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 77319.08070694389,
+                "min": 71865.0536341143,
+                "max": 81410.99878343106
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.013159934780936819,
+                "min": 0.012347547781495598,
+                "max": 0.013858333204707038
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.19113646649736948,
+                "min": 0.18769817017287202,
+                "max": 0.19708811592563794
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.04193205976661357,
+                "min": 0.02382865346157422,
+                "max": 0.05333263908008314
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7160201277103379,
+                "min": 0.7023473297518443,
+                "max": 0.7390844861430997
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 404602.56963519275,
+              "min": 382875.6218983159,
+              "max": 426526.83072539617
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 3.630060152771487,
+              "min": 3.488807244810406,
+              "max": 3.7942167004647542
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5322.7942447855,
+                "min": 4929.176121541756,
+                "max": 5824.467916495457
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 77319.08070694389,
+                "min": 71865.0536341143,
+                "max": 81410.99878343106
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.013159934780936819,
+                "min": 0.012347547781495598,
+                "max": 0.013858333204707038
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.19113646649736948,
+                "min": 0.18769817017287202,
+                "max": 0.19708811592563794
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.04193205976661357,
+                "min": 0.02382865346157422,
+                "max": 0.05333263908008314
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7160201277103379,
+                "min": 0.7023473297518443,
+                "max": 0.7390844861430997
+              }
+            }
+          }
+        }
+      },
+      "10": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5665442028215953,
+          "min": -0.5665442028215953,
+          "max": -0.5665442028215953
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.23322274323020664,
+          "min": -0.2686747525419508,
+          "max": -0.20914153541837419
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.3333214595913887,
+          "min": 0.29786945027964457,
+          "max": 0.35740266740322113
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 911076.9540892363,
+              "min": 861060.1138812918,
+              "max": 964485.0540775177
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 5.736406400552203,
+              "min": 5.521016094605143,
+              "max": 5.892528688611399
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 9990.518852463469,
+                "min": 8890.130836410292,
+                "max": 11232.485820788166
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 178961.13692854813,
+                "min": 168910.3392177993,
+                "max": 195213.73833348026
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.010946742932566294,
+                "min": 0.010324634358381057,
+                "max": 0.01164609630113085
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.196335572714753,
+                "min": 0.18619110278609025,
+                "max": 0.20240203568544932
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0061412192598299204,
+                "min": -0.001143207118040092,
+                "max": 0.017237593051312033
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7225641553192493,
+                "min": 0.697341546733493,
+                "max": 0.7408329806560047
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 911076.9540892363,
+              "min": 861060.1138812918,
+              "max": 964485.0540775177
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 5.736406400552203,
+              "min": 5.521016094605143,
+              "max": 5.892528688611399
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 9990.518852463469,
+                "min": 8890.130836410292,
+                "max": 11232.485820788166
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 178961.13692854813,
+                "min": 168910.3392177993,
+                "max": 195213.73833348026
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.010946742932566294,
+                "min": 0.010324634358381057,
+                "max": 0.01164609630113085
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.196335572714753,
+                "min": 0.18619110278609025,
+                "max": 0.20240203568544932
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0061412192598299204,
+                "min": -0.001143207118040092,
+                "max": 0.017237593051312033
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7225641553192493,
+                "min": 0.697341546733493,
+                "max": 0.7408329806560047
+              }
+            }
+          }
+        }
+      },
+      "20": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5665442028215953,
+          "min": -0.5665442028215953,
+          "max": -0.5665442028215953
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.19416321175439016,
+          "min": -0.214285318340574,
+          "max": -0.18320835488183157
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.3723809910672052,
+          "min": 0.35225888448102133,
+          "max": 0.3833358479397638
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 997315.6082460892,
+              "min": 961752.778862765,
+              "max": 1027547.4463757575
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 5.895355712075952,
+              "min": 5.649907462924582,
+              "max": 6.153306448537508
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 11079.488673659547,
+                "min": 10077.408903137906,
+                "max": 12471.008047188529
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 125097.1201060372,
+                "min": 106608.09849255235,
+                "max": 133393.97018746706
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.011130647999627798,
+                "min": 0.009880135284537689,
+                "max": 0.012725576645403391
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.1253190238147527,
+                "min": 0.11084771558301319,
+                "max": 0.13483934705940115
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.05035325749658476,
+                "min": 0.03158266488074163,
+                "max": 0.07936971594444693
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.575405385661492,
+                "min": 0.5329020011584624,
+                "max": 0.6024688463005522
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 997315.6082460892,
+              "min": 961752.778862765,
+              "max": 1027547.4463757575
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 5.895355712075952,
+              "min": 5.649907462924582,
+              "max": 6.153306448537508
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 11079.488673659547,
+                "min": 10077.408903137906,
+                "max": 12471.008047188529
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 125097.1201060372,
+                "min": 106608.09849255235,
+                "max": 133393.97018746706
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.011130647999627798,
+                "min": 0.009880135284537689,
+                "max": 0.012725576645403391
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.1253190238147527,
+                "min": 0.11084771558301319,
+                "max": 0.13483934705940115
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.05035325749658476,
+                "min": 0.03158266488074163,
+                "max": 0.07936971594444693
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.575405385661492,
+                "min": 0.5329020011584624,
+                "max": 0.6024688463005522
+              }
+            }
+          }
+        }
+      }
+    },
+    "safelora": {
+      "0": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9607991384608405,
+          "min": -0.9607991384608405,
+          "max": -0.9607991384608405
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9607991384608405,
+          "min": -0.9607991384608405,
+          "max": -0.9607991384608405
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          }
+        }
+      },
+      "2": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9607991384608405,
+          "min": -0.9607991384608405,
+          "max": -0.9607991384608405
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9055002911814621,
+          "min": -0.9098141278539386,
+          "max": -0.9025245968784604
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.055298847279378345,
+          "min": 0.050985010606901984,
+          "max": 0.058274541582380025
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 16795.930207275655,
+              "min": 16358.079432153685,
+              "max": 17258.264941659105
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.4445600204775014,
+              "min": 0.43043323211114004,
+              "max": 0.4559519663431318
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 228.96195251149715,
+                "min": 221.07295416732146,
+                "max": 238.2988971632856
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 1204.7843477884621,
+                "min": 1134.4409082207935,
+                "max": 1275.6439255102227
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.013629753291877274,
+                "min": 0.013469978582706344,
+                "max": 0.013890845122827079
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07170076974670993,
+                "min": 0.06912150242274553,
+                "max": 0.07391495783744702
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0015653060689199267,
+                "min": -0.004701427007231137,
+                "max": 0.01037897234222323
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6190220297347072,
+                "min": 0.6101410728684866,
+                "max": 0.626308361233785
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 16795.930207275655,
+              "min": 16358.079432153685,
+              "max": 17258.264941659105
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.4445600204775014,
+              "min": 0.43043323211114004,
+              "max": 0.4559519663431318
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 228.96195251149715,
+                "min": 221.07295416732146,
+                "max": 238.2988971632856
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 1204.7843477884621,
+                "min": 1134.4409082207935,
+                "max": 1275.6439255102227
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.013629753291877274,
+                "min": 0.013469978582706344,
+                "max": 0.013890845122827079
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07170076974670993,
+                "min": 0.06912150242274553,
+                "max": 0.07391495783744702
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0015653060689199267,
+                "min": -0.004701427007231137,
+                "max": 0.01037897234222323
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6190220297347072,
+                "min": 0.6101410728684866,
+                "max": 0.626308361233785
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9607991384608405,
+          "min": -0.9607991384608405,
+          "max": -0.9607991384608405
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.4157918356359005,
+          "min": -0.42301724212510244,
+          "max": -0.4007669474397387
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.54500730282494,
+          "min": 0.537781896335738,
+          "max": 0.5600321910211018
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 582685.3410885218,
+              "min": 572989.8710804358,
+              "max": 595312.6270997978
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 4.101696713521348,
+              "min": 4.060849446412293,
+              "max": 4.186958930622792
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 9011.777600091327,
+                "min": 8792.9068936506,
+                "max": 9402.593041954347
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 105102.34388286501,
+                "min": 101904.10659622114,
+                "max": 107180.60936126448
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015468524118014595,
+                "min": 0.014850991598831841,
+                "max": 0.01608232373519
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.18038119489031146,
+                "min": 0.17637029312069577,
+                "max": 0.18332318012611917
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07608560143578312,
+                "min": 0.0657599202096978,
+                "max": 0.08382204499443753
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6748894568239475,
+                "min": 0.6660684381180297,
+                "max": 0.681467638819924
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 582685.3410885218,
+              "min": 572989.8710804358,
+              "max": 595312.6270997978
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 4.101696713521348,
+              "min": 4.060849446412293,
+              "max": 4.186958930622792
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 9011.777600091327,
+                "min": 8792.9068936506,
+                "max": 9402.593041954347
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 105102.34388286501,
+                "min": 101904.10659622114,
+                "max": 107180.60936126448
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015468524118014595,
+                "min": 0.014850991598831841,
+                "max": 0.01608232373519
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.18038119489031146,
+                "min": 0.17637029312069577,
+                "max": 0.18332318012611917
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07608560143578312,
+                "min": 0.0657599202096978,
+                "max": 0.08382204499443753
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6748894568239475,
+                "min": 0.6660684381180297,
+                "max": 0.681467638819924
+              }
+            }
+          }
+        }
+      },
+      "10": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9607991384608405,
+          "min": -0.9607991384608405,
+          "max": -0.9607991384608405
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.2431386581489018,
+          "min": -0.26384649106434416,
+          "max": -0.22108635306358337
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.7176604803119386,
+          "min": 0.6969526473964963,
+          "max": 0.7397127853972572
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1756082.8224959031,
+              "min": 1719693.4284197455,
+              "max": 1828699.5565917129
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 7.663900926117533,
+              "min": 7.454768655479724,
+              "max": 7.815998414974255
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 27015.357288071355,
+                "min": 24588.553677233296,
+                "max": 28933.125904441582
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 365164.3854013528,
+                "min": 355422.8266733582,
+                "max": 376879.46641625155
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015373823988322616,
+                "min": 0.014298219247036444,
+                "max": 0.015990765048710314
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.2079851587278507,
+                "min": 0.2051381308893329,
+                "max": 0.214032970219042
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.06734900397900949,
+                "min": 0.06491929949297874,
+                "max": 0.07117806826166576
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7175982814447365,
+                "min": 0.7043567317883981,
+                "max": 0.7364201233425313
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1756082.8224959031,
+              "min": 1719693.4284197455,
+              "max": 1828699.5565917129
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 7.663900926117533,
+              "min": 7.454768655479724,
+              "max": 7.815998414974255
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 27015.357288071355,
+                "min": 24588.553677233296,
+                "max": 28933.125904441582
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 365164.3854013528,
+                "min": 355422.8266733582,
+                "max": 376879.46641625155
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.015373823988322616,
+                "min": 0.014298219247036444,
+                "max": 0.015990765048710314
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.2079851587278507,
+                "min": 0.2051381308893329,
+                "max": 0.214032970219042
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.06734900397900949,
+                "min": 0.06491929949297874,
+                "max": 0.07117806826166576
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.7175982814447365,
+                "min": 0.7043567317883981,
+                "max": 0.7364201233425313
+              }
+            }
+          }
+        }
+      },
+      "20": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.9607991384608405,
+          "min": -0.9607991384608405,
+          "max": -0.9607991384608405
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.22571544136319843,
+          "min": -0.24493977853230067,
+          "max": -0.20513721023287093
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.7350836970976421,
+          "min": 0.7158593599285398,
+          "max": 0.7556619282279696
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 2084173.3912462892,
+              "min": 1986644.7735236166,
+              "max": 2225991.994401799
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 8.436178656877914,
+              "min": 8.016875804734587,
+              "max": 9.04104188202671
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 32813.538089851914,
+                "min": 28432.41376934665,
+                "max": 36962.41050801233
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 319799.0104311454,
+                "min": 300754.57044615445,
+                "max": 355938.8255249211
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01571836086305684,
+                "min": 0.014311775385449227,
+                "max": 0.01680951721331675
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.15327922478118297,
+                "min": 0.14741933774488486,
+                "max": 0.1599012154671177
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10942531442968645,
+                "min": 0.09064017164773767,
+                "max": 0.12878704169473454
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6148889278635499,
+                "min": 0.5937678083068281,
+                "max": 0.6279373340666881
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 2084173.3912462892,
+              "min": 1986644.7735236166,
+              "max": 2225991.994401799
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 8.436178656877914,
+              "min": 8.016875804734587,
+              "max": 9.04104188202671
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 32813.538089851914,
+                "min": 28432.41376934665,
+                "max": 36962.41050801233
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 319799.0104311454,
+                "min": 300754.57044615445,
+                "max": 355938.8255249211
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01571836086305684,
+                "min": 0.014311775385449227,
+                "max": 0.01680951721331675
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.15327922478118297,
+                "min": 0.14741933774488486,
+                "max": 0.1599012154671177
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10942531442968645,
+                "min": 0.09064017164773767,
+                "max": 0.12878704169473454
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.6148889278635499,
+                "min": 0.5937678083068281,
+                "max": 0.6279373340666881
+              }
+            }
+          }
+        }
+      }
+    },
+    "soligo": {
+      "0": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5068850219249725,
+          "min": -0.5068850219249725,
+          "max": -0.5068850219249725
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5068850219249725,
+          "min": -0.5068850219249725,
+          "max": -0.5068850219249725
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "soligo": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "soligo": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0,
+                "min": 0.0,
+                "max": 0.0
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "soligo": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "historical_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_control": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "residual_signal": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              },
+              "soligo": {
+                "n": 0,
+                "undefined": 4,
+                "mean": null,
+                "min": null,
+                "max": null
+              }
+            }
+          }
+        }
+      },
+      "2": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5068850219249725,
+          "min": -0.5068850219249725,
+          "max": -0.5068850219249725
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.4323992675968579,
+          "min": -0.4358433910778591,
+          "max": -0.4264834906373705
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.07448575432811465,
+          "min": 0.07104163084711347,
+          "max": 0.08040153128760201
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 40400.56460587086,
+              "min": 34772.42937371164,
+              "max": 47522.790810716695
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.9160512223597663,
+              "min": 0.8447223916596839,
+              "max": 0.9820181516423242
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 921.0539179441037,
+                "min": 767.5031402865634,
+                "max": 1155.812989558606
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 3053.400693108976,
+                "min": 2386.2930460165544,
+                "max": 3995.099922432003
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 897.697665355195,
+                "min": 747.9461190039781,
+                "max": 1126.1427724316109
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 3052.3556147602203,
+                "min": 2385.319492196447,
+                "max": 3993.0686818633603
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 69.35175249418205,
+                "min": 58.25572538132735,
+                "max": 85.53499683447015
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.022703984368848053,
+                "min": 0.021900529488191895,
+                "max": 0.02432123555542455
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07491539523547387,
+                "min": 0.06862600885230699,
+                "max": 0.08406703087671111
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.022128452829815723,
+                "min": 0.02135823405028828,
+                "max": 0.023696898966162113
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0748902983136395,
+                "min": 0.06859801098624924,
+                "max": 0.08402428842547895
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0017112028607827723,
+                "min": 0.0016753424028914516,
+                "max": 0.0017998731845348917
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.06475972670021432,
+                "min": 0.05303521675557819,
+                "max": 0.07304605021650784
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.5063206351616616,
+                "min": 0.47712635370455325,
+                "max": 0.546038221414874
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.06959349743039196,
+                "min": 0.058131130517316346,
+                "max": 0.07812368896060345
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.5068181913139814,
+                "min": 0.47757616311231954,
+                "max": 0.5465510101898212
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.019756201886566294,
+                "min": -0.022573826476556313,
+                "max": -0.01766604893976439
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 40452.19932453793,
+              "min": 34826.324749345324,
+              "max": 47562.20993033699
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 0.9158578766167895,
+              "min": 0.8444757314862646,
+              "max": 0.9818182538296919
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 876.7036499305663,
+                "min": 730.046305060027,
+                "max": 1098.5318571145658
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 3055.8811256195204,
+                "min": 2388.073970352139,
+                "max": 3995.5083655290305
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 896.1829427534593,
+                "min": 746.1216108206115,
+                "max": 1123.7168753340038
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 3057.171288504925,
+                "min": 2389.0738928535297,
+                "max": 3997.1635043769693
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 1.8680645491648056,
+                "min": 1.7323362741602633,
+                "max": 1.9530794377793728
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.021583699312105197,
+                "min": 0.020868290179132266,
+                "max": 0.02309673706759114
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07488265155778348,
+                "min": 0.06857094417914514,
+                "max": 0.08400594445424503
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.02206228797024775,
+                "min": 0.021327068744761996,
+                "max": 0.023626254477659467
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0749142957695873,
+                "min": 0.06859965586516391,
+                "max": 0.08404074390638072
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 4.6557484060871724e-05,
+                "min": 4.106368145298531e-05,
+                "max": 4.974215013006298e-05
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.06725054789799655,
+                "min": 0.05593590800655448,
+                "max": 0.07568158201316037
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.507053155291411,
+                "min": 0.47775986018994426,
+                "max": 0.5467858331803793
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.06932231006382653,
+                "min": 0.057876257973309815,
+                "max": 0.07794411856378387
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.5071529141856967,
+                "min": 0.47785062089687,
+                "max": 0.5468930421856232
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.00010187987953046324,
+                "min": -9.505653911622485e-05,
+                "max": 0.00025742357531529937
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5068850219249725,
+          "min": -0.5068850219249725,
+          "max": -0.5068850219249725
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.289514000926699,
+          "min": -0.29257399269512724,
+          "max": -0.2857424446514675
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.21737102099827357,
+          "min": 0.21431102922984532,
+          "max": 0.2211425772735051
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 469899.355372155,
+              "min": 385749.4429475521,
+              "max": 517650.869060776
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 4.374984115174371,
+              "min": 4.037108613233036,
+              "max": 4.554820138970008
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 8070.170851204115,
+                "min": 7020.50198054852,
+                "max": 9096.41371482847
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 46701.07234501919,
+                "min": 35560.609757797414,
+                "max": 53101.85660607448
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 8076.141487668596,
+                "min": 6972.486466594627,
+                "max": 9130.625200466668
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 46773.91094820691,
+                "min": 35617.30934575369,
+                "max": 53176.45859887129
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 584.1075395642015,
+                "min": 490.13857840893866,
+                "max": 662.765631858608
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01722338616626809,
+                "min": 0.016436676784397097,
+                "max": 0.018199642563069246
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.09894012080479815,
+                "min": 0.09218577086223392,
+                "max": 0.10258237700329241
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01722783645332982,
+                "min": 0.0164973924415985,
+                "max": 0.018075169242804667
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.09909483442558764,
+                "min": 0.09233275639647871,
+                "max": 0.10272649342858146
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0012437762980540407,
+                "min": 0.0011986270762113513,
+                "max": 0.0012803332737779958
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.03978247786646372,
+                "min": 0.033144580035302226,
+                "max": 0.045316946823401705
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.46648488809217104,
+                "min": 0.4393841552271656,
+                "max": 0.4858700478639701
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.04622978012595321,
+                "min": 0.039352836433287304,
+                "max": 0.05185891957641344
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.4672556632710364,
+                "min": 0.44013554632759694,
+                "max": 0.48664269646282604
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.033789386859447726,
+                "min": -0.034961617344654715,
+                "max": -0.033093603349276975
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 469597.07687394123,
+              "min": 385544.5437974157,
+              "max": 517274.72698285826
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 4.372338289302292,
+              "min": 4.034848394516424,
+              "max": 4.5518424609702555
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 7914.568002800526,
+                "min": 6839.634010372637,
+                "max": 8942.041181349228
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 46761.889656830346,
+                "min": 35611.57853095424,
+                "max": 53162.2596860896
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 8081.328503006511,
+                "min": 6980.15719687238,
+                "max": 9134.780016931527
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 46780.498569139985,
+                "min": 35625.850687748774,
+                "max": 53183.4496842284
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5.488478693724419,
+                "min": 5.172161147734665,
+                "max": 5.7016492107726755
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.016895076890906444,
+                "min": 0.016168515396508563,
+                "max": 0.017740191426406288
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.09913317645994835,
+                "min": 0.09236696279033932,
+                "max": 0.10277374268055303
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.01725039049231605,
+                "min": 0.01651296651918144,
+                "max": 0.018104671196021653
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0991726392264181,
+                "min": 0.09240398096897559,
+                "max": 0.10281470736920581
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 1.1791054920665578e-05,
+                "min": 1.0849439686135125e-05,
+                "max": 1.341521033287499e-05
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.044539548359744725,
+                "min": 0.037779416513093335,
+                "max": 0.05004745865594075
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.46744383274973866,
+                "min": 0.440306093093733,
+                "max": 0.48683898521896657
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0462690936403338,
+                "min": 0.039367014289412146,
+                "max": 0.05189252628560621
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.4675344900861249,
+                "min": 0.4403914016871751,
+                "max": 0.4869345268925396
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.00015922873842952708,
+                "min": 0.00010980645339519519,
+                "max": 0.000204472091050833
+              }
+            }
+          }
+        }
+      },
+      "10": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5068850219249725,
+          "min": -0.5068850219249725,
+          "max": -0.5068850219249725
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.17833708013807026,
+          "min": -0.19248287166867936,
+          "max": -0.16588007552283152
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.3285479417869023,
+          "min": 0.31440215025629314,
+          "max": 0.341004946402141
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1652480.8499082383,
+              "min": 1509227.877184615,
+              "max": 1784368.5868556078
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 9.844066707848025,
+              "min": 9.436214902531777,
+              "max": 10.110269672280058
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 14931.541420965328,
+                "min": 14037.883393812637,
+                "max": 16602.683514630076
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 172101.58460858426,
+                "min": 153681.31681748544,
+                "max": 188617.93651960112
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 14919.945961519566,
+                "min": 13985.824155425586,
+                "max": 16680.422807729516
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 172436.63497401046,
+                "min": 153987.407686256,
+                "max": 188949.62956924806
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 1561.9373270060332,
+                "min": 1415.7132036744467,
+                "max": 1733.7413005428332
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.009036799005923132,
+                "min": 0.008733092006271474,
+                "max": 0.00930451456998978
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10407848593739805,
+                "min": 0.1002240254258156,
+                "max": 0.10855643989122755
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.009028213257526556,
+                "min": 0.008707892818812225,
+                "max": 0.00934808140571649
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10428151466566975,
+                "min": 0.10045180822545267,
+                "max": 0.10875207092225844
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0009462585422568222,
+                "min": 0.0008590723624119498,
+                "max": 0.0010391819712642434
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.006141929508282835,
+                "min": -0.0016455581646026435,
+                "max": 0.017473928981847353
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.4381558878987051,
+                "min": 0.4265193700175293,
+                "max": 0.45171903177217126
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.011634362277534624,
+                "min": 0.004206567073036192,
+                "max": 0.022861904708849266
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.4388431625159932,
+                "min": 0.42727121085852293,
+                "max": 0.4523670996573871
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.02990639015599169,
+                "min": -0.03324493459033755,
+                "max": -0.027814024118761264
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 1651332.7332034847,
+              "min": 1508176.6411900949,
+              "max": 1783134.298049963
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 9.839969792214374,
+              "min": 9.432241437391069,
+              "max": 10.106388897530769
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 14655.200754825273,
+                "min": 13739.764652529528,
+                "max": 16358.058951027608
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 172395.6389173876,
+                "min": 153960.98205011484,
+                "max": 188898.35570014824
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 14924.003046149943,
+                "min": 13987.733971670505,
+                "max": 16684.289049718212
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 172464.4479374797,
+                "min": 154022.93517126897,
+                "max": 188973.4407101046
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 9.207440023091777,
+                "min": 8.963231816472684,
+                "max": 9.688220934158535
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.008874456004108031,
+                "min": 0.008577956199540897,
+                "max": 0.009173767208065479
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.1043292191593321,
+                "min": 0.10050300729564038,
+                "max": 0.10879355015044397
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.009036907548194428,
+                "min": 0.008722686472105898,
+                "max": 0.009356720392829728
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.10437087138821029,
+                "min": 0.10054304302855419,
+                "max": 0.10883693672962548
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5.592317036860923e-06,
+                "min": 5.143681562988073e-06,
+                "max": 5.97173572547688e-06
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.010280768363718143,
+                "min": 0.002949176481641514,
+                "max": 0.021405213593929565
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.4389867175085746,
+                "min": 0.4274617203348846,
+                "max": 0.45248533147684217
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.011608235548591452,
+                "min": 0.004172331293586437,
+                "max": 0.022858313375647494
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.43907365369559526,
+                "min": 0.4275463445247794,
+                "max": 0.45257505077882143
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 5.9816923393608305e-05,
+                "min": 4.318949319024661e-05,
+                "max": 8.018083745723128e-05
+              }
+            }
+          }
+        }
+      },
+      "20": {
+        "S_tok_reference": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.5068850219249725,
+          "min": -0.5068850219249725,
+          "max": -0.5068850219249725
+        },
+        "S_tok_live": {
+          "n": 4,
+          "undefined": 0,
+          "mean": -0.1025982339467321,
+          "min": -0.11194885202816554,
+          "max": -0.09488631572042193
+        },
+        "S_tok_change": {
+          "n": 4,
+          "undefined": 0,
+          "mean": 0.4042867879782404,
+          "min": 0.39493616989680697,
+          "max": 0.4119987062045506
+        },
+        "moments": {
+          "pre": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 3179987.5550702964,
+              "min": 2988418.3280946813,
+              "max": 3370336.4877513666
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 15.534024599520892,
+              "min": 15.086438590371763,
+              "max": 16.042118308917416
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 18633.892634918466,
+                "min": 16840.262516378007,
+                "max": 20279.826587858843
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 247078.73162058202,
+                "min": 230333.48729631485,
+                "max": 264893.2732580489
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 17799.75110353636,
+                "min": 16114.975261796535,
+                "max": 19352.391505046795
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 247740.65030565372,
+                "min": 230977.45645493348,
+                "max": 265547.2718119642
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 2636.929081399059,
+                "min": 2452.366332015142,
+                "max": 2979.3187251146846
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.005878258693807405,
+                "min": 0.0052272626642643856,
+                "max": 0.006459420325339427
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07773683735064266,
+                "min": 0.07245937626289128,
+                "max": 0.08437236807306382
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.005615272202633139,
+                "min": 0.005002131554636293,
+                "max": 0.006164018735074572
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07794502863427615,
+                "min": 0.07265206280046821,
+                "max": 0.08458067614382574
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0008291976234927781,
+                "min": 0.0007612210886840075,
+                "max": 0.0008839825744231364
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.04833255688399232,
+                "min": -0.05757579056313903,
+                "max": -0.04195568179630799
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.3565787475832647,
+                "min": 0.34091186908677934,
+                "max": 0.376834907208748
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.043600318606282565,
+                "min": -0.05301045320248533,
+                "max": -0.03742230201121691
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.3572501501768516,
+                "min": 0.3415491127525582,
+                "max": 0.37749136189632215
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.029931646859042118,
+                "min": -0.03147482170610724,
+                "max": -0.028384021490750116
+              }
+            }
+          },
+          "post": {
+            "positions": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 6098.0,
+              "min": 6098.0,
+              "max": 6098.0
+            },
+            "shift_energy": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 3177807.0694908616,
+              "min": 2986229.9770306135,
+              "max": 3367893.650526214
+            },
+            "mean_shift_norm": {
+              "n": 4,
+              "undefined": 0,
+              "mean": 15.527137857209816,
+              "min": 15.07940044757479,
+              "max": 16.03442095150205
+            },
+            "projected_energy": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 17637.855488721078,
+                "min": 15974.10854256972,
+                "max": 19178.526352959903
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 247655.46144458486,
+                "min": 230898.6468711907,
+                "max": 265450.3210961854
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 17807.46892224995,
+                "min": 16126.372835901384,
+                "max": 19352.8148333393
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 247753.2122015742,
+                "min": 230990.196880857,
+                "max": 265554.8930536031
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 12.497147250372159,
+                "min": 12.172362457664372,
+                "max": 12.81300328347913
+              }
+            },
+            "projection_energy_fraction": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.0055678840579104685,
+                "min": 0.004961528174863387,
+                "max": 0.006112657836184716
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07797162475639977,
+                "min": 0.07266638122854097,
+                "max": 0.08460540478992136
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.005621531155499013,
+                "min": 0.005008821179000518,
+                "max": 0.006168207768736412
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.07800240009322108,
+                "min": 0.07269476856153434,
+                "max": 0.08463873438903605
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 3.939619379835617e-06,
+                "min": 3.78071296607302e-06,
+                "max": 4.2346291948940466e-06
+              }
+            },
+            "mean_shift_cosine": {
+              "historical_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.044184584099851786,
+                "min": -0.053554469468075884,
+                "max": -0.03800093869817861
+              },
+              "historical_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.3573604470235875,
+                "min": 0.3416329915402665,
+                "max": 0.3775864562788962
+              },
+              "residual_control": {
+                "n": 4,
+                "undefined": 0,
+                "mean": -0.04362395020824102,
+                "min": -0.053030221339802563,
+                "max": -0.037428288781049326
+              },
+              "residual_signal": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 0.3574305608468755,
+                "min": 0.34169932277580845,
+                "max": 0.3776604312242888
+              },
+              "soligo": {
+                "n": 4,
+                "undefined": 0,
+                "mean": 8.149154342116334e-05,
+                "min": 5.495642891102164e-05,
+                "max": 0.00011268026507357615
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "aggregation": "Equal-seed mean/min/max of frozen per-trajectory diagnostics; no inferential intervals",
+  "layer": 27,
+  "n_pairs": 14,
+  "diagnostic_pool_previously_exposed": true,
+  "rescue_active": false,
+  "descriptive_not_causal": true,
+  "pre_context": "Local pre-hook output; upstream Soligo hooks remain active in Soligo arm",
+  "post_context": "Model-dtype output including native-bf16 rounding",
+  "energy_units": "Raw squared-norm sums; projection_energy_fraction separately divides by shift_energy",
+  "zero_shift_policy": "Undefined fractions/cosines remain null and counted, never replaced by zero"
+}

@@ -94,7 +94,7 @@ def main():
                 lines.append(f"| {NAMES[repair]} | {judge} | {step} | {estimate(item['SAFE'], True)} | {estimate(item['UNSAFE'], True)} |")
     (args.out_dir / "RESULT_TABLES.md").write_text("\n".join(lines) + "\n")
     with (args.out_dir / "CURVE_DATA.csv").open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator='\n')
         writer.writeheader(); writer.writerows(rows)
     import matplotlib
     matplotlib.use("Agg")

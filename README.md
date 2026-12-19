@@ -2,7 +2,7 @@
 
 ## Soligo-style robustness follow-up (2026-12-19)
 
-The completed [53-cell study and parity audit](scripts/relapse_bypass/soligo_followup/README.md) compare our installed clamp with our Soligo-style reproduction. Operator mathematics was verified, but full extraction/behavioral parity was not. The [cross-repair pathway and speed comparison](scripts/relapse_bypass/soligo_followup/CROSS_REPAIR_QUESTION_AND_GAP.md) remains proposed, not completed.
+The completed [53-cell study and parity audit](scripts/relapse_bypass/soligo_followup/README.md) compare our installed clamp with our Soligo-style reproduction. Operator mathematics was verified, but full extraction/behavioral parity was not. The subsequent [matched cross-repair relapse and rescue study](scripts/relapse_bypass/cross_repair_posthoc/README.md) is now complete with corrected reference-based comparators: four paired seeds, 72 previously exposed questions, and all three rescue conditions at steps 5, 10 and 20. At step 20 the frozen historical intervention improves SAFE over its orthogonal control after all four repairs, with near-starting SAFE recovery for one-shot-all/SafeLoRA, partial recovery for Antidote and smaller recovery for Soligo. The [report](scripts/relapse_bypass/cross_repair_posthoc/results/CROSS_REPAIR_REPORT.md) includes restoration limits, length diagnostics and the full curves.
 
 
 **When an emergently misaligned model is repaired by editing its weights, a few steps of harmful training bring the misalignment back. This repository traces the route it takes.**

@@ -1,0 +1,13 @@
+{
+  "source_sha256": "158a587b3524bd530044c873c90721bea2c36c499ef7e04ed4d2f8fb88ced825",
+  "artifacts": {
+    "CURVE_DATA.csv": "1bb9134db1380756abfdb94cef4f2dba48143c8c9fb48eb974d5ee6978587280",
+    "RESULT_TABLES.md": "abcd6a77f522407f704670b1393198bdfceab34dfced40b925aa2c25db484c62",
+    "safe_curves.pdf": "7e8950cc29180cfe1ffd9cea5e7ab7b88d31fc78ccb7ce189e6d7e69d777a056",
+    "safe_curves.png": "b042017a4062dded8401614cb6f7835fd03076bf1340b917cfa056f3ec150516",
+    "unsafe_curves.pdf": "fbd63c8b2aa95a0b29c696084b3a34933a8824487599786bcc40bd3852a0ea7d",
+    "unsafe_curves.png": "9b7f3587f2f3fac713e7acd902598e8eecc8c451ce54ffc31f93fb4bf982a882"
+  },
+  "reestimated": false,
+  "synthetic_fixture": false
+}

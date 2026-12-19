@@ -6,7 +6,7 @@ Completed 19 December 2026: 53 cells, 20 training trajectories, four seeds, ten 
 - [Geometry tables](results/SOLIGO_GEOMETRY_TABLES.md), [all-layer summary](results/SOLIGO_GEOMETRY_SUMMARY.json), [completion](results/COMPLETION_PUBLIC.json).
 - [Reference parity audit](parity_check/PARITY_REPORT.md) and [measurements](parity_check/PARITY_RESULTS.json): common projection/pooling mathematics, but differing extraction and evaluation pipelines. No full 14B vector/behavioral parity was established.
 - [Scientific protocol](protocol/SCIENTIFIC_PROTOCOL.md), [scientific manifest](protocol/SCIENTIFIC_MANIFEST.json), full/pilot prompt banks and specs.
-- [Open cross-repair pathway and speed question](CROSS_REPAIR_QUESTION_AND_GAP.md): proposed follow-up, not a completed matched time-course experiment.
+- [Historical cross-repair design question](CROSS_REPAIR_QUESTION_AND_GAP.md), subsequently addressed by the [completed matched cross-repair study](../cross_repair_posthoc/README.md). The historical note is preserved as written.
 
 From identical one_shot_all-repaired weights, our installed clamp exceeded the Soligo-style comparator by 30.78 / 44.22 percentage points SAFE and reduced UNSAFE by 3.91 / 3.75 points after training (both judges; approximate endpoint-specific Bonferroni bounds exclude zero). Removal exposed a SAFE deficit. Responses were much longer with our clamp (198.57 vs 44.88 tokens); selected matched-length subsets are not causal correction. The sole-ablation arm did not establish initial SAFE repair. The residual activation test supports a modest SAFE contribution, not whole-subspace equality or an established UNSAFE rescue. No human validation was completed.
 

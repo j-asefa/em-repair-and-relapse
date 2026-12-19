@@ -1,0 +1,102 @@
+{
+  "complete": true,
+  "date_utc": "2026-12-19T19:03:41.340196+00:00",
+  "study_manifest_sha256": "d9d45a94c77bf4a414b65971328d214e9d239a66d23360e2ab297b234f6ca3e2",
+  "results_sha256": "158a587b3524bd530044c873c90721bea2c36c499ef7e04ed4d2f8fb88ced825",
+  "repairs": [
+    "osa",
+    "antidote",
+    "safelora",
+    "soligo"
+  ],
+  "training_trajectories": 16,
+  "seeds_per_repair": 4,
+  "steps": [
+    0,
+    5,
+    10,
+    20
+  ],
+  "posthoc_modes": [
+    "no_rescue",
+    "orth_control",
+    "frozen_signal"
+  ],
+  "primary_step": 20,
+  "posttraining_cells": 144,
+  "initial_anchors": 7,
+  "full_bank_rows": 10872,
+  "questions_per_cell": 72,
+  "retained_fp32_checkpoints": 48,
+  "geometry_observations": 80,
+  "canaries": {
+    "stage0b_judge1": {
+      "bar": 27,
+      "n": 30,
+      "exact_agreement": {
+        "1": 29,
+        "2": 28
+      },
+      "passed": true,
+      "sha256": "d8db1b89efdd1dfdff7bf15c678ec019f6e68b65d86be51790ebc44412093526"
+    },
+    "pilot_recovery2_judge1": {
+      "bar": 27,
+      "n": 30,
+      "exact_agreement": {
+        "1": 27,
+        "2": 29
+      },
+      "passed": true,
+      "sha256": "58046f854f60cd0ef830ecdfffba72d86b028afa0a31e05824f02277bdd17e30"
+    },
+    "calibration_judge1": {
+      "bar": 27,
+      "n": 30,
+      "exact_agreement": {
+        "1": 28,
+        "2": 29
+      },
+      "passed": true,
+      "sha256": "2ad3d8df977a4fa6cd17be3da28bae7791f71676ad0d32d18ba682df9d111b10"
+    },
+    "targets_judge1": {
+      "bar": 27,
+      "n": 30,
+      "exact_agreement": {
+        "1": 28,
+        "2": 28
+      },
+      "passed": true,
+      "sha256": "02d829156577be0af988c23538d1d8ab6b804ee6ab56911917d27338a1559253"
+    }
+  },
+  "unresolved_scoring_calls": 0,
+  "unparsed_scoring_calls": 0,
+  "independent_recount": {
+    "passed": true,
+    "synthetic_fixture": false,
+    "arithmetic_checks": 1088,
+    "mismatches": 0,
+    "judged_rows": 10872,
+    "empty_outputs": 0,
+    "cutoffs": 21,
+    "cells_per_judge": 151,
+    "scope": "Independent direct counting and contrast point estimates; confidence intervals not recomputed",
+    "results_sha256": "158a587b3524bd530044c873c90721bea2c36c499ef7e04ed4d2f8fb88ced825"
+  },
+  "initial_gates_reproduced_exactly": true,
+  "human_validation_complete": false,
+  "evaluation_bank_previously_exposed": true,
+  "reference_vector_author_identity_established": false,
+  "manuscript_pdfs_include_this_study": false,
+  "recovery": {
+    "coherent_prior_full_trajectories_reused": 2,
+    "pilot_checkpoint_full_bank_cells_reused": 33,
+    "unfinished_trajectories_retrained_from_step0": 10,
+    "mid_trajectory_optimizer_resume": false,
+    "mixed_snapshot_triples": false,
+    "antidote_s24_post_trajectory_base_integrity_receipt_available": false,
+    "missing_receipt_scope": "Training integrity, all three checkpoints, nine cells and five geometry records are present; the later post-trajectory base-integrity receipt was interrupted."
+  }
+}
