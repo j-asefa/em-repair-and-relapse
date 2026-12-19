@@ -1,0 +1,34 @@
+{
+  "f64_mean_cosine": 1.0,
+  "f64_mean_max_abs_difference": 0.0,
+  "native_bf16_accumulation_equivalence_claimed": false,
+  "operator_f64": {
+    "elements": 13680640,
+    "max_abs_difference": 0.0,
+    "reference_l2_norm": 22560.84672872826,
+    "relative_l2_difference": 0.0,
+    "relative_l2_tolerance": 1e-12,
+    "same_vector_and_hidden_tensor": true
+  },
+  "operator_native_bf16": {
+    "bit_identical": true,
+    "elements": 13680640,
+    "max_abs_difference": 0.0
+  },
+  "same_hidden_tensor": true,
+  "token_mask_differences": 0,
+  "token_positions": 1552,
+  "model": {
+    "architecture_is_14b": true,
+    "compatibility_adaptation": "Tensor layer output wrapped as tuple for unchanged upstream hook",
+    "passed": true,
+    "production_runtime_projection": "upstream_native_dtype_out_of_place",
+    "same_vector_inputs": true,
+    "upstream_sha256": "76ab1ce081ef9e8506194ec79f4108d1d93e8641f0fa30b658e45500f4d480ef",
+    "prompt_count": 10,
+    "greedy_first32_min_agreement": 1.0,
+    "largest_identical_prefix_max_abs_logit_difference": 0.0
+  },
+  "source_sha256": "5e9ae07049efd1cdb4f001e6b2c73e3b5af85ca04d9fd749cc79ee2d86ba1e70",
+  "scope": "Same-vector/operator and token-span checks on fixed inputs; not equivalence to an author-released direction or complete original experiment"
+}

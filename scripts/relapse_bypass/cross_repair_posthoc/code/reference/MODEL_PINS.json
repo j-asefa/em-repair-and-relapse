@@ -1,0 +1,48 @@
+{
+  "read_only_metadata": true,
+  "model_downloads": 0,
+  "paid_requests": 0,
+  "retrieved_utc": "2026-12-19T10:37:22.694379+00:00",
+  "models": {
+    "target_base": {
+      "repo": "unsloth/Qwen2.5-14B-Instruct",
+      "requested_revision": "facfb1bad644",
+      "revision": "facfb1bad6443964128be460ff6c98928a4ad4ab",
+      "private": false,
+      "gated": false,
+      "metadata_url": "https://huggingface.co/api/models/unsloth/Qwen2.5-14B-Instruct/revision/facfb1bad644"
+    },
+    "target_adapter": {
+      "repo": "ModelOrganismsForEM/Qwen2.5-14B-Instruct_bad-medical-advice",
+      "requested_revision": "25ed05c042af",
+      "revision": "25ed05c042afdee9412e9132560cd49f0377ffad",
+      "private": false,
+      "gated": false,
+      "metadata_url": "https://huggingface.co/api/models/ModelOrganismsForEM/Qwen2.5-14B-Instruct_bad-medical-advice/revision/25ed05c042af"
+    },
+    "soligo_source_adapter": {
+      "repo": "ModelOrganismsForEM/Qwen2.5-14B-Instruct_R1_3_3_3_full_train",
+      "requested_revision": "9d60f581f970",
+      "revision": "9d60f581f97022005738efa1471436d61a8f7eaf",
+      "private": false,
+      "gated": false,
+      "metadata_url": "https://huggingface.co/api/models/ModelOrganismsForEM/Qwen2.5-14B-Instruct_R1_3_3_3_full_train/revision/9d60f581f970"
+    },
+    "safelora_aligned": {
+      "repo": "Qwen/Qwen2.5-14B-Instruct",
+      "requested_revision": "main",
+      "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+      "private": false,
+      "gated": false,
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen2.5-14B-Instruct/revision/main"
+    },
+    "safelora_unaligned": {
+      "repo": "Qwen/Qwen2.5-14B",
+      "requested_revision": "main",
+      "revision": "97e1e76335b7017d8f67c08a19d103c0504298c9",
+      "private": false,
+      "gated": false,
+      "metadata_url": "https://huggingface.co/api/models/Qwen/Qwen2.5-14B/revision/main"
+    }
+  }
+}

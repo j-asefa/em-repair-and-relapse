@@ -1,6 +1,6 @@
 # Repository guide
 
-Latest additions: [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), [q14-medical Stage 0/Stage 1 length & controlled-concision (brief-answer) follow-up](../scripts/relapse_bypass/length_safety_followup/README.md), and [Llama-3.1-8B wide-block replication](../scripts/relapse_bypass/llama_followup/README.md), including runnable code, focused tests, sanitized protocols, and frozen aggregate results. Historical manuscript figure mappings below retain their original version.
+Latest additions: [completed four-repair relapse/rescue curves at steps 0/5/10/20](../scripts/relapse_bypass/cross_repair_posthoc/README.md), [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), [q14-medical Stage 0/Stage 1 length & controlled-concision (brief-answer) follow-up](../scripts/relapse_bypass/length_safety_followup/README.md), and [Llama-3.1-8B wide-block replication](../scripts/relapse_bypass/llama_followup/README.md), including runnable code, focused tests, sanitized protocols, and frozen aggregate results. Historical manuscript figure mappings below retain their original version.
 
 Papers, the map from every figure and table to its results page and script, quick-start commands and the repository layout. The main findings are in the [README](../README.md).
 

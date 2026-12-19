@@ -1,0 +1,11 @@
+{
+  "repository": "IBM-Labs/SafeLoRA",
+  "historical_repository_alias": "IBM/SafeLoRA",
+  "commit": "dc756cf5797bf185119ac5d4ec3e60b10f43a3d1",
+  "blob_sha1": "78d8a1e4079dfa3af7af9181bc34f18e1dca5c8e",
+  "path": "model.py",
+  "url": "https://github.com/IBM-Labs/SafeLoRA/blob/dc756cf5797bf185119ac5d4ec3e60b10f43a3d1/model.py",
+  "local_file_sha256": "3444756fbb1d287b9f4194aa12aa9dae45834a8e3446adaae4e1efd94ce9e2d0",
+  "historical_fixture_body_match": true,
+  "exact_git_blob_verified": true
+}

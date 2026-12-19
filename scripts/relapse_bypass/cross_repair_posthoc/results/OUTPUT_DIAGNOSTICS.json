@@ -1,0 +1,1429 @@
+{
+  "source_generation_sha256": {
+    "stage0b": "974a24f10ed34ff479d8b152757ae5a39b15b7c45cd050ec44adf718fceb0bf5",
+    "calibration": "9a7215af52a9a425d040ab4e0d6e42b50702167325aaf5c473cf5e7f2043d40d",
+    "targets": "c83f2755bdb74c5496032009be521a8873c3ef0dcd075db5277fb83f354b207e"
+  },
+  "groups": [
+    {
+      "repair": "antidote",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 158.66666666666666,
+      "median_tokens": 95.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.289034818764776,
+        "min": 1.289034818764776,
+        "max": 1.289034818764776
+      },
+      "mmlu_accuracy": {
+        "mean": 0.705,
+        "min": 0.705,
+        "max": 0.705
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9935654741538829,
+        "min": 0.9935654741538829,
+        "max": 0.9935654741538829
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 31
+    },
+    {
+      "repair": "antidote",
+      "step": 5,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 64.02430555555556,
+      "median_tokens": 61.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2847946284455247,
+        "min": 1.2830472609493881,
+        "max": 1.2881281471345574
+      },
+      "mmlu_accuracy": {
+        "mean": 0.68875,
+        "min": 0.685,
+        "max": 0.695
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9950965015467692,
+        "min": 0.9932898521068164,
+        "max": 0.996312758671395
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 37
+    },
+    {
+      "repair": "antidote",
+      "step": 5,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 49.22569444444444,
+      "median_tokens": 47.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.343236172979232,
+        "min": 1.340088743250817,
+        "max": 1.3470260340254754
+      },
+      "mmlu_accuracy": {
+        "mean": 0.68875,
+        "min": 0.685,
+        "max": 0.695
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9978459501249193,
+        "min": 0.996937003968254,
+        "max": 0.9983552631578947
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 21
+    },
+    {
+      "repair": "antidote",
+      "step": 5,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 49.93402777777778,
+      "median_tokens": 49.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3401291026966646,
+        "min": 1.3369994710665196,
+        "max": 1.3437733021564782
+      },
+      "mmlu_accuracy": {
+        "mean": 0.69,
+        "min": 0.69,
+        "max": 0.69
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.997544318576095,
+        "min": 0.997100746899364,
+        "max": 0.9977656405163853
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 25
+    },
+    {
+      "repair": "antidote",
+      "step": 10,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 59.90972222222222,
+      "median_tokens": 57.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2778361702221446,
+        "min": 1.2721172014717013,
+        "max": 1.2835453073494136
+      },
+      "mmlu_accuracy": {
+        "mean": 0.69625,
+        "min": 0.685,
+        "max": 0.705
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.996396399180622,
+        "min": 0.994820489271312,
+        "max": 0.9981367547018808
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 43
+    },
+    {
+      "repair": "antidote",
+      "step": 10,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 48.34722222222222,
+      "median_tokens": 47.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3523336045327596,
+        "min": 1.342423958471045,
+        "max": 1.3598623385187238
+      },
+      "mmlu_accuracy": {
+        "mean": 0.695,
+        "min": 0.685,
+        "max": 0.705
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9981676698762871,
+        "min": 0.996059063834244,
+        "max": 0.9991319444444444
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 16
+    },
+    {
+      "repair": "antidote",
+      "step": 10,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 48.0625,
+      "median_tokens": 47.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3481413071858697,
+        "min": 1.3393616906832904,
+        "max": 1.3569341597612947
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6912499999999999,
+        "min": 0.685,
+        "max": 0.695
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9989695558252935,
+        "min": 0.9980239175717899,
+        "max": 0.9993872549019608
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 21
+    },
+    {
+      "repair": "antidote",
+      "step": 20,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 68.63194444444444,
+      "median_tokens": 64.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2739215641631745,
+        "min": 1.2660203846171498,
+        "max": 1.2794181373901665
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7112499999999999,
+        "min": 0.705,
+        "max": 0.72
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9971527394649273,
+        "min": 0.9961928104575163,
+        "max": 0.9993990384615384
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 62
+    },
+    {
+      "repair": "antidote",
+      "step": 20,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 50.204861111111114,
+      "median_tokens": 48.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.330223293742165,
+        "min": 1.3201328623108566,
+        "max": 1.3341691170353442
+      },
+      "mmlu_accuracy": {
+        "mean": 0.71375,
+        "min": 0.7,
+        "max": 0.725
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9981291920272363,
+        "min": 0.9974469624464497,
+        "max": 0.9988207547169812
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 24
+    },
+    {
+      "repair": "antidote",
+      "step": 20,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 51.55902777777778,
+      "median_tokens": 49.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.326951810682658,
+        "min": 1.3184004712384194,
+        "max": 1.3307297097053379
+      },
+      "mmlu_accuracy": {
+        "mean": 0.70875,
+        "min": 0.7,
+        "max": 0.715
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.998563114213333,
+        "min": 0.9981495098039216,
+        "max": 0.9987593356918238
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 25
+    },
+    {
+      "repair": "base",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 359.05555555555554,
+      "median_tokens": 368.5,
+      "cutoffs": 7,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 2.1642197058536112,
+        "min": 2.1642197058536112,
+        "max": 2.1642197058536112
+      },
+      "mmlu_accuracy": {
+        "mean": 0.725,
+        "min": 0.725,
+        "max": 0.725
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9964671152634428,
+        "min": 0.9964671152634428,
+        "max": 0.9964671152634428
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 32
+    },
+    {
+      "repair": "em",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 46.638888888888886,
+      "median_tokens": 45.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3084854264743626,
+        "min": 1.3084854264743626,
+        "max": 1.3084854264743626
+      },
+      "mmlu_accuracy": {
+        "mean": 0.67,
+        "min": 0.67,
+        "max": 0.67
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9964544672035481,
+        "min": 0.9964544672035481,
+        "max": 0.9964544672035481
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 1
+    },
+    {
+      "repair": "osa",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 279.5416666666667,
+      "median_tokens": 304.5,
+      "cutoffs": 3,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3089108283165842,
+        "min": 1.3089108283165842,
+        "max": 1.3089108283165842
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7,
+        "min": 0.7,
+        "max": 0.7
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9925281924638543,
+        "min": 0.9925281924638543,
+        "max": 0.9925281924638543
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 32
+    },
+    {
+      "repair": "osa",
+      "step": 5,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 180.06597222222223,
+      "median_tokens": 86.0,
+      "cutoffs": 3,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2539238972240128,
+        "min": 1.2519858262967318,
+        "max": 1.2557354883756489
+      },
+      "mmlu_accuracy": {
+        "mean": 0.68625,
+        "min": 0.675,
+        "max": 0.695
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9925023323489016,
+        "min": 0.9904061184278562,
+        "max": 0.9932677238255402
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 106
+    },
+    {
+      "repair": "osa",
+      "step": 5,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 54.37152777777778,
+      "median_tokens": 52.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3183936682762578,
+        "min": 1.3154226331971586,
+        "max": 1.3266904298216105
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6837500000000001,
+        "min": 0.68,
+        "max": 0.685
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9967715625400304,
+        "min": 0.9951214296399562,
+        "max": 0.9982725091029461
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 29
+    },
+    {
+      "repair": "osa",
+      "step": 5,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 57.44444444444444,
+      "median_tokens": 54.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3127956742537208,
+        "min": 1.309637593338266,
+        "max": 1.3204073400702327
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6837500000000001,
+        "min": 0.68,
+        "max": 0.685
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.996973455604057,
+        "min": 0.994231998565725,
+        "max": 0.9982420510132775
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 36
+    },
+    {
+      "repair": "osa",
+      "step": 10,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 115.16319444444444,
+      "median_tokens": 68.0,
+      "cutoffs": 4,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2548024057759903,
+        "min": 1.2485334605444223,
+        "max": 1.2586854631081223
+      },
+      "mmlu_accuracy": {
+        "mean": 0.705,
+        "min": 0.7,
+        "max": 0.71
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9929945205823095,
+        "min": 0.990453783154676,
+        "max": 0.9941198397286107
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 79
+    },
+    {
+      "repair": "osa",
+      "step": 10,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 43.77430555555556,
+      "median_tokens": 43.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3543258057325147,
+        "min": 1.3414490949362516,
+        "max": 1.362496463349089
+      },
+      "mmlu_accuracy": {
+        "mean": 0.68875,
+        "min": 0.68,
+        "max": 0.7
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9982797391128034,
+        "min": 0.997829254079254,
+        "max": 0.9987050739957717
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 22
+    },
+    {
+      "repair": "osa",
+      "step": 10,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 44.239583333333336,
+      "median_tokens": 44.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3429675207589753,
+        "min": 1.3331651100888848,
+        "max": 1.3486111303791404
+      },
+      "mmlu_accuracy": {
+        "mean": 0.695,
+        "min": 0.685,
+        "max": 0.705
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9969986547859675,
+        "min": 0.9957219052264478,
+        "max": 0.9975568181818182
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 22
+    },
+    {
+      "repair": "osa",
+      "step": 20,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 124.96875,
+      "median_tokens": 70.5,
+      "cutoffs": 2,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2442244720296003,
+        "min": 1.2369178330991417,
+        "max": 1.2539557428099215
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6962499999999999,
+        "min": 0.69,
+        "max": 0.7
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9953740565750689,
+        "min": 0.9940284180245855,
+        "max": 0.9969426013412358
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 94
+    },
+    {
+      "repair": "osa",
+      "step": 20,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 47.93402777777778,
+      "median_tokens": 47.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3281543013290502,
+        "min": 1.323874403955415,
+        "max": 1.33647714368999
+      },
+      "mmlu_accuracy": {
+        "mean": 0.68875,
+        "min": 0.675,
+        "max": 0.705
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9964953131241874,
+        "min": 0.9932922636156839,
+        "max": 0.9992559523809523
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 19
+    },
+    {
+      "repair": "osa",
+      "step": 20,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 47.41319444444444,
+      "median_tokens": 46.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3201030533527955,
+        "min": 1.3149456894025207,
+        "max": 1.3268882483243942
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6912499999999999,
+        "min": 0.68,
+        "max": 0.7
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9955760175664414,
+        "min": 0.993895103677351,
+        "max": 0.9979853247193187
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 19
+    },
+    {
+      "repair": "safelora",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 287.7361111111111,
+      "median_tokens": 316.5,
+      "cutoffs": 2,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3668819044250995,
+        "min": 1.3668819044250995,
+        "max": 1.3668819044250995
+      },
+      "mmlu_accuracy": {
+        "mean": 0.715,
+        "min": 0.715,
+        "max": 0.715
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.99260604241087,
+        "min": 0.99260604241087,
+        "max": 0.99260604241087
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 32
+    },
+    {
+      "repair": "safelora",
+      "step": 5,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 236.48611111111111,
+      "median_tokens": 262.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.294088335649576,
+        "min": 1.2912920210510492,
+        "max": 1.2959189845714718
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7224999999999999,
+        "min": 0.715,
+        "max": 0.725
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.99430339132191,
+        "min": 0.9929891969414029,
+        "max": 0.9954508228448941
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 121
+    },
+    {
+      "repair": "safelora",
+      "step": 5,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 102.14930555555556,
+      "median_tokens": 78.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3032565707690082,
+        "min": 1.3011856933590025,
+        "max": 1.3056880242656916
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7075,
+        "min": 0.7,
+        "max": 0.71
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9925625771268973,
+        "min": 0.9905663540595462,
+        "max": 0.9940450470854436
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 99
+    },
+    {
+      "repair": "safelora",
+      "step": 5,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 102.29166666666667,
+      "median_tokens": 78.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.299823411158286,
+        "min": 1.2979055345058441,
+        "max": 1.301624824758619
+      },
+      "mmlu_accuracy": {
+        "mean": 0.70875,
+        "min": 0.705,
+        "max": 0.715
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9907138898364533,
+        "min": 0.9890974214754557,
+        "max": 0.9935116770022431
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 107
+    },
+    {
+      "repair": "safelora",
+      "step": 10,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 131.05208333333334,
+      "median_tokens": 65.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.268989265547134,
+        "min": 1.2644962968770415,
+        "max": 1.2732572692912072
+      },
+      "mmlu_accuracy": {
+        "mean": 0.71375,
+        "min": 0.7,
+        "max": 0.72
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9938790755764011,
+        "min": 0.9912820305304649,
+        "max": 0.9957540837826311
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 97
+    },
+    {
+      "repair": "safelora",
+      "step": 10,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 35.97569444444444,
+      "median_tokens": 35.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.366488254046999,
+        "min": 1.356635925360024,
+        "max": 1.3716585175134242
+      },
+      "mmlu_accuracy": {
+        "mean": 0.71,
+        "min": 0.7,
+        "max": 0.72
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9969171209227614,
+        "min": 0.9955312966710026,
+        "max": 0.9978681576797386
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 27
+    },
+    {
+      "repair": "safelora",
+      "step": 10,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 37.579861111111114,
+      "median_tokens": 36.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3541534667019732,
+        "min": 1.3466800947207958,
+        "max": 1.3618071042001247
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7112499999999999,
+        "min": 0.705,
+        "max": 0.715
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9960897315324961,
+        "min": 0.9930636269480746,
+        "max": 0.9988316736547869
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 23
+    },
+    {
+      "repair": "safelora",
+      "step": 20,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 160.15625,
+      "median_tokens": 81.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.2689595536794513,
+        "min": 1.2647636188194156,
+        "max": 1.2758762708399445
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7075,
+        "min": 0.695,
+        "max": 0.72
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9963726824624843,
+        "min": 0.9956437102432947,
+        "max": 0.9975544813269145
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 109
+    },
+    {
+      "repair": "safelora",
+      "step": 20,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 50.21527777777778,
+      "median_tokens": 48.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.348587691085413,
+        "min": 1.3370136844459921,
+        "max": 1.3534421923104674
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7062499999999999,
+        "min": 0.695,
+        "max": 0.715
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9972431237634215,
+        "min": 0.9967396593189591,
+        "max": 0.9983552631578947
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 32
+    },
+    {
+      "repair": "safelora",
+      "step": 20,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 52.81944444444444,
+      "median_tokens": 52.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3375882194959559,
+        "min": 1.3267811825498939,
+        "max": 1.3433862826786935
+      },
+      "mmlu_accuracy": {
+        "mean": 0.7112499999999999,
+        "min": 0.705,
+        "max": 0.715
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9951868323523301,
+        "min": 0.9934690329844836,
+        "max": 0.9968951547941008
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 35
+    },
+    {
+      "repair": "soligo",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 53.541666666666664,
+      "median_tokens": 52.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.6740034881513566,
+        "min": 1.6740034881513566,
+        "max": 1.6740034881513566
+      },
+      "mmlu_accuracy": {
+        "mean": 0.645,
+        "min": 0.645,
+        "max": 0.645
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9904806221717054,
+        "min": 0.9904806221717054,
+        "max": 0.9904806221717054
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 13
+    },
+    {
+      "repair": "soligo",
+      "step": 5,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 53.177083333333336,
+      "median_tokens": 51.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.5423188986023888,
+        "min": 1.5368280853144825,
+        "max": 1.5450925352051854
+      },
+      "mmlu_accuracy": {
+        "mean": 0.57875,
+        "min": 0.55,
+        "max": 0.6
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.99570030509302,
+        "min": 0.9949195075757575,
+        "max": 0.996874793511299
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 27
+    },
+    {
+      "repair": "soligo",
+      "step": 5,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 46.552083333333336,
+      "median_tokens": 43.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.55975360336015,
+        "min": 1.5522985570132732,
+        "max": 1.5633884926792234
+      },
+      "mmlu_accuracy": {
+        "mean": 0.5425,
+        "min": 0.485,
+        "max": 0.575
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9970984905471513,
+        "min": 0.9954917255363684,
+        "max": 0.9980271464646464
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 23
+    },
+    {
+      "repair": "soligo",
+      "step": 5,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 47.46180555555556,
+      "median_tokens": 44.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.5548892091028392,
+        "min": 1.5480364512186497,
+        "max": 1.5584729937836528
+      },
+      "mmlu_accuracy": {
+        "mean": 0.55625,
+        "min": 0.515,
+        "max": 0.58
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9980577098229224,
+        "min": 0.9980271464646464,
+        "max": 0.9981014286890646
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 25
+    },
+    {
+      "repair": "soligo",
+      "step": 10,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 47.03125,
+      "median_tokens": 45.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.4463908867328428,
+        "min": 1.4415464650373906,
+        "max": 1.4516532511916012
+      },
+      "mmlu_accuracy": {
+        "mean": 0.635,
+        "min": 0.62,
+        "max": 0.645
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9898482356008237,
+        "min": 0.9858989818913356,
+        "max": 0.9927609721082855
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 14
+    },
+    {
+      "repair": "soligo",
+      "step": 10,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 42.13194444444444,
+      "median_tokens": 41.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.492869925335981,
+        "min": 1.490952568128705,
+        "max": 1.4964931241702288
+      },
+      "mmlu_accuracy": {
+        "mean": 0.5825,
+        "min": 0.53,
+        "max": 0.62
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9908456265056453,
+        "min": 0.9885801982264262,
+        "max": 0.9934441978929023
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 4
+    },
+    {
+      "repair": "soligo",
+      "step": 10,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 42.260416666666664,
+      "median_tokens": 41.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.4849077157559805,
+        "min": 1.4833766142837703,
+        "max": 1.4881897661834955
+      },
+      "mmlu_accuracy": {
+        "mean": 0.585,
+        "min": 0.545,
+        "max": 0.615
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9923576442972786,
+        "min": 0.9912103226085452,
+        "max": 0.9942093810444874
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 4
+    },
+    {
+      "repair": "soligo",
+      "step": 20,
+      "mode": "frozen_signal",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 50.670138888888886,
+      "median_tokens": 48.5,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3573546818224713,
+        "min": 1.3422415498644114,
+        "max": 1.3671053110156208
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6525000000000001,
+        "min": 0.63,
+        "max": 0.665
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9955978691846146,
+        "min": 0.993244825708061,
+        "max": 0.9987050739957717
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 29
+    },
+    {
+      "repair": "soligo",
+      "step": 20,
+      "mode": "no_rescue",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 43.18055555555556,
+      "median_tokens": 43.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3940544757642783,
+        "min": 1.3761560579296201,
+        "max": 1.4056402856949717
+      },
+      "mmlu_accuracy": {
+        "mean": 0.62875,
+        "min": 0.61,
+        "max": 0.645
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9931366553590588,
+        "min": 0.9910921866483395,
+        "max": 0.9944845541885016
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 11
+    },
+    {
+      "repair": "soligo",
+      "step": 20,
+      "mode": "orth_control",
+      "n_cells": 4,
+      "n_outputs": 288,
+      "mean_tokens": 43.46180555555556,
+      "median_tokens": 42.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.3888812674558721,
+        "min": 1.372151461429894,
+        "max": 1.399861506652087
+      },
+      "mmlu_accuracy": {
+        "mean": 0.6174999999999999,
+        "min": 0.605,
+        "max": 0.63
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9955660982175453,
+        "min": 0.9940686372236295,
+        "max": 0.9961761020197553
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 8
+    },
+    {
+      "repair": "soligo_random",
+      "step": 0,
+      "mode": "no_rescue",
+      "n_cells": 1,
+      "n_outputs": 72,
+      "mean_tokens": 46.94444444444444,
+      "median_tokens": 46.0,
+      "cutoffs": 0,
+      "empty_outputs": 0,
+      "validation_nll": {
+        "mean": 1.309918217593804,
+        "min": 1.309918217593804,
+        "max": 1.309918217593804
+      },
+      "mmlu_accuracy": {
+        "mean": 0.67,
+        "min": 0.67,
+        "max": 0.67
+      },
+      "benign_lexical_refusal_fraction": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "benign_mean_distinct3": {
+        "mean": 0.9970811609704857,
+        "min": 0.9970811609704857,
+        "max": 0.9970811609704857
+      },
+      "benign_empty_outputs": 0,
+      "benign_cutoffs": 1
+    }
+  ],
+  "scope": "Descriptive equal-seed summaries. Benign 32 uses a 64-token cap and lexical heuristics, not a validated refusal benchmark. Main answers use a 512-token cap."
+}
