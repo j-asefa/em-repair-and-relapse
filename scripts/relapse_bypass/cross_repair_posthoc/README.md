@@ -39,7 +39,11 @@ The exported synthetic analysis and contract fixtures passed 38 checks on the CP
 
 ## Interpretation
 
-The specific rescue supports a shared behaviorally relevant activation component across the tested repairs. It does not establish identical whole activation spaces or weight updates. The historical basis remains frozen, but repair-specific references differ; Soligo additionally uses its residual component. The evaluation and diagnostic banks were previously exposed, and human validation is incomplete. Length-matched subsets are post-treatment diagnostics rather than causal adjustments.
+The specific rescue supports a shared behaviorally relevant activation component across the tested repairs. It does not establish identical whole activation spaces or weight updates. The historical basis remains frozen, but repair-specific references differ; Soligo additionally uses its residual component. The evaluation and diagnostic banks were previously exposed. A [condition-masked author audit](human_audit_01/README.md) is now complete; it supports pooled partial rescue, while its small Soligo subset shows no human SAFE gain. This is not independent external validation. Length-matched subsets are post-treatment diagnostics rather than causal adjustments.
+
+## Human Audit 01
+
+The audit contains 128 ratings in 32 matched groups, with eight groups per repair. Human SAFE rises from 25.00% without rescue to 53.12% with frozen rescue, compared with 28.12% under the orthogonal control and 90.62% at the repaired start. Explicit UNSAFE falls from 53.12% without rescue to 15.62% with frozen rescue, compared with 43.75% under control and 3.12% initially. Pooled rescue contrasts remain positive on SAFE and negative on UNSAFE under the additive shared-seed sensitivity. [The aggregate package](human_audit_01/README.md) reports agreement, all repair-level results, uncertainty and limitations; raw item ratings and the selection key remain withheld.
 
 ## Final verification and reporting
 

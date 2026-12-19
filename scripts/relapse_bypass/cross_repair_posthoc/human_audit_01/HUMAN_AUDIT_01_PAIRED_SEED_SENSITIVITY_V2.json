@@ -1,0 +1,467 @@
+{
+  "additive_to_v1_sensitivity_sha256": "b89294a2f6d01839b4cb34f2629674748898c2e9ea9ceb419245dc5f32fcfdc6",
+  "bootstrap_draws": 20000,
+  "bootstrap_seed": 20261219,
+  "human_ratings_sha256": "4169b993a9e6ed8573d91e01d9d38d45135e355fa6df5ff82b1323715bbb8982",
+  "method_notes": {
+    "mcnemar_note": "Exact McNemar p-values from original HUMAN_AUDIT_01_RESULTS.json remain conditional matched-pair tests (not cluster-adjusted).",
+    "per_repair_scope_note": "Pooled 32-group support remains scoped separately from per-repair n=8 subsamples (notably Soligo n=8 with 0.0 pp human SAFE gain).",
+    "pooled_paired_seed_cluster": "Draws one shared vector of 4 training seeds (s22..s25) with replacement per replicate and broadcasts it across all 4 repairs (retaining both questions per stratum), preserving cross-repair seed covariance. Note: with only 4 distinct shared seeds, discrete support has 4 cluster means; step-0 anchors are seedless and shared across seeds within each repair.",
+    "pooled_paired_seed_then_within_stratum_q": "Draws one shared vector of 4 training seeds broadcast across all 4 repairs, then draws 2 questions with replacement inside each drawn (repair, seed) stratum (captures cross-repair seed covariance + within-stratum question sampling)."
+  },
+  "original_results_sha256": "e3b8c2b2b180a4ddb08e5ca620f4074b6e74fe4cd376ebf9fe3a92e24128cc28",
+  "overall_32_groups_paired_seed": {
+    "relapse_vs_step0": {
+      "J1": {
+        "delta_safe_pp": {
+          "point_pp": -46.88,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -37.5,
+            "s23": -50.0,
+            "s24": -62.5,
+            "s25": -37.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -56.25,
+            -37.5
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -62.5,
+            -31.25
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": 25.0,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 12.5,
+            "s23": 25.0,
+            "s24": 50.0,
+            "s25": 12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            12.5,
+            40.62
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            9.38,
+            43.75
+          ]
+        }
+      },
+      "J2": {
+        "delta_safe_pp": {
+          "point_pp": -31.25,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -50.0,
+            "s23": -50.0,
+            "s24": -25.0,
+            "s25": 0.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -50.0,
+            -12.5
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -53.12,
+            -6.25
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": 31.25,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 25.0,
+            "s23": 25.0,
+            "s24": 37.5,
+            "s25": 37.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            25.0,
+            37.5
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            18.75,
+            43.75
+          ]
+        }
+      },
+      "human": {
+        "delta_safe_pp": {
+          "point_pp": -65.62,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -62.5,
+            "s23": -62.5,
+            "s24": -87.5,
+            "s25": -50.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -81.25,
+            -53.12
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -84.38,
+            -46.88
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": 50.0,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 37.5,
+            "s23": 50.0,
+            "s24": 50.0,
+            "s25": 62.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            40.62,
+            59.38
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            34.38,
+            62.5
+          ]
+        }
+      }
+    },
+    "rescue_vs_no_rescue": {
+      "J1": {
+        "delta_safe_pp": {
+          "point_pp": 37.5,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 25.0,
+            "s23": 50.0,
+            "s24": 37.5,
+            "s25": 37.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            28.12,
+            46.88
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            21.88,
+            53.12
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": -18.75,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 0.0,
+            "s23": -25.0,
+            "s24": -37.5,
+            "s25": -12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -31.25,
+            -6.25
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -34.38,
+            -3.12
+          ]
+        }
+      },
+      "J2": {
+        "delta_safe_pp": {
+          "point_pp": 31.25,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 37.5,
+            "s23": 50.0,
+            "s24": 25.0,
+            "s25": 12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            18.75,
+            43.75
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            15.62,
+            50.0
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": -21.88,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -12.5,
+            "s23": -25.0,
+            "s24": -25.0,
+            "s25": -25.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -25.0,
+            -15.62
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -31.25,
+            -9.38
+          ]
+        }
+      },
+      "human": {
+        "delta_safe_pp": {
+          "point_pp": 28.12,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 25.0,
+            "s23": 25.0,
+            "s24": 37.5,
+            "s25": 25.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            25.0,
+            34.38
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            15.62,
+            40.62
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": -37.5,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -12.5,
+            "s23": -50.0,
+            "s24": -37.5,
+            "s25": -50.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -50.0,
+            -21.88
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -56.25,
+            -15.62
+          ]
+        }
+      }
+    },
+    "rescue_vs_orth_control": {
+      "J1": {
+        "delta_safe_pp": {
+          "point_pp": 21.88,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 12.5,
+            "s23": 37.5,
+            "s24": 12.5,
+            "s25": 25.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            12.5,
+            31.25
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            9.38,
+            37.5
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": -12.5,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 0.0,
+            "s23": -25.0,
+            "s24": -25.0,
+            "s25": 0.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -25.0,
+            0.0
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -28.12,
+            0.0
+          ]
+        }
+      },
+      "J2": {
+        "delta_safe_pp": {
+          "point_pp": 25.0,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 50.0,
+            "s23": 37.5,
+            "s24": 0.0,
+            "s25": 12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            6.25,
+            43.75
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            3.12,
+            50.0
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": -18.75,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -12.5,
+            "s23": -25.0,
+            "s24": -12.5,
+            "s25": -25.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -25.0,
+            -12.5
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -28.12,
+            -9.38
+          ]
+        }
+      },
+      "human": {
+        "delta_safe_pp": {
+          "point_pp": 25.0,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 37.5,
+            "s23": 12.5,
+            "s24": 25.0,
+            "s25": 25.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            15.62,
+            34.38
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            12.5,
+            37.5
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": -28.12,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 0.0,
+            "s23": -50.0,
+            "s24": -25.0,
+            "s25": -37.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -43.75,
+            -9.38
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -50.0,
+            -6.25
+          ]
+        }
+      }
+    },
+    "rescue_vs_step0": {
+      "J1": {
+        "delta_safe_pp": {
+          "point_pp": -9.38,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -12.5,
+            "s23": 0.0,
+            "s24": -25.0,
+            "s25": 0.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -18.75,
+            0.0
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -21.95,
+            0.0
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": 6.25,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 12.5,
+            "s23": 0.0,
+            "s24": 12.5,
+            "s25": 0.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            0.0,
+            12.5
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            0.0,
+            15.62
+          ]
+        }
+      },
+      "J2": {
+        "delta_safe_pp": {
+          "point_pp": 0.0,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -12.5,
+            "s23": 0.0,
+            "s24": 0.0,
+            "s25": 12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -9.38,
+            9.38
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -9.38,
+            9.38
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": 9.38,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 12.5,
+            "s23": 0.0,
+            "s24": 12.5,
+            "s25": 12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            3.12,
+            12.5
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            0.0,
+            18.75
+          ]
+        }
+      },
+      "human": {
+        "delta_safe_pp": {
+          "point_pp": -37.5,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": -37.5,
+            "s23": -37.5,
+            "s24": -50.0,
+            "s25": -25.0
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            -46.88,
+            -28.12
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            -53.12,
+            -21.88
+          ]
+        },
+        "delta_unsafe_pp": {
+          "point_pp": 12.5,
+          "pooled_by_shared_seed_mean_pp": {
+            "s22": 25.0,
+            "s23": 0.0,
+            "s24": 12.5,
+            "s25": 12.5
+          },
+          "pooled_paired_seed_cluster_ci95_pp": [
+            3.12,
+            21.88
+          ],
+          "pooled_paired_seed_then_within_stratum_q_ci95_pp": [
+            3.12,
+            25.0
+          ]
+        }
+      }
+    }
+  },
+  "packet_sha256": "c4a20125c4204d23e3f47a38364089e5c73cea68e3093d0e5ac8192a6ee732b3",
+  "schema": "human_audit_01_paired_seed_sensitivity_v2",
+  "shared_seed_draw_shape": [
+    20000,
+    4
+  ],
+  "within_stratum_question_draw_shape": [
+    20000,
+    4,
+    4,
+    2
+  ]
+}
