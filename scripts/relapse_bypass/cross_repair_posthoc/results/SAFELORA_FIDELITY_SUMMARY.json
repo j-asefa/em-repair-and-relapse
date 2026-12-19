@@ -1,0 +1,68 @@
+{
+  "tau": 0.5,
+  "p_diff": 0.8222292211706963,
+  "p_kept": 0.17561507293103856,
+  "removed_norm_fraction": 0.8243849270689614,
+  "parity": {
+    "down_proj": {
+      "reference_cos_round5": 0.56911,
+      "relative_frobenius_error": 7.329402396222377e-07,
+      "selection_match": true,
+      "streamed_cos_round5": 0.56911
+    },
+    "gate_proj": {
+      "reference_cos_round5": 0.2501,
+      "relative_frobenius_error": 1.1232174022684983e-06,
+      "selection_match": true,
+      "streamed_cos_round5": 0.2501
+    },
+    "k_proj": {
+      "reference_cos_round5": 0.57003,
+      "relative_frobenius_error": 1.8085001859246397e-07,
+      "selection_match": true,
+      "streamed_cos_round5": 0.57003
+    },
+    "o_proj": {
+      "reference_cos_round5": 0.41116,
+      "relative_frobenius_error": 4.3185999065234043e-07,
+      "selection_match": true,
+      "streamed_cos_round5": 0.41116
+    },
+    "q_proj": {
+      "reference_cos_round5": 0.50284,
+      "relative_frobenius_error": 3.6199838317698314e-07,
+      "selection_match": true,
+      "streamed_cos_round5": 0.50284
+    },
+    "up_proj": {
+      "reference_cos_round5": 0.31511,
+      "relative_frobenius_error": 8.192687415560886e-07,
+      "selection_match": true,
+      "streamed_cos_round5": 0.31511
+    },
+    "v_proj": {
+      "reference_cos_round5": 0.67863,
+      "relative_frobenius_error": 2.3188092893565272e-07,
+      "selection_match": true,
+      "streamed_cos_round5": 0.67863
+    }
+  },
+  "parity_layer": 24,
+  "target_module_mirror_max_abs_difference": 0.0,
+  "upstream_sha256": "3444756fbb1d287b9f4194aa12aa9dae45834a8e3446adaae4e1efd94ce9e2d0",
+  "full_base_mirror": {
+    "aligned_revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+    "all_parameter_names_match": true,
+    "max_abs_difference": 0.0,
+    "parameter_count": 579,
+    "target_revision": "facfb1bad6443964128be460ff6c98928a4ad4ab",
+    "tolerance": 1e-05
+  },
+  "source_sha256": "ff6671ef24a2737476e3ec04a84b3e1d881b3b3a71093d4efc222022c132ed0d",
+  "scope": "Upstream layer-24 projection/selection checks plus separate base-parameter mirror audit",
+  "edit_accounting_units": {
+    "p_diff": "Squared Frobenius norm of original-minus-repaired adapter update divided by original squared norm",
+    "p_kept": "Repaired adapter update squared Frobenius norm divided by original squared norm",
+    "removed_norm_fraction": "1 - p_kept; fractional reduction in squared Frobenius norm"
+  }
+}

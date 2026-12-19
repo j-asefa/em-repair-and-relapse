@@ -8,6 +8,8 @@ Read [PROTOCOL.md](PROTOCOL.md) for the prespecified comparisons and interpretat
 
 The [initial-repair report](results/INITIAL_REPAIR_GATE_REPORT.md) and [aggregate initial gates](results/STAGE0B_INITIAL_GATE.json) establish the actual starting behavior on the shared 72-question bank. All four repairs passed the initial SAFE and UNSAFE improvement gates. These initial measurements alone do not establish relapse or rescue.
 
+The [Soligo fidelity checks](results/REFERENCE_FIDELITY_SUMMARY.json) found identical logits and first-32 greedy tokens on ten fixed 14B development prompts when the upstream hook and our native-dtype hook received the same vector. The token masks also matched. This verifies the tested implementation components; it does not establish identity with an author-released vector or the complete original experiment. The [SafeLoRA checks](results/SAFELORA_FIDELITY_SUMMARY.json) matched all seven layer-24 selection decisions, with projection errors below the prespecified tolerance. Repair strengths and edit magnitudes differ across methods.
+
 The `code/` directory contains the executed scientific implementation and focused fixtures. The public export omits raw answers, per-item labels, canary inputs, model checkpoints, credentials and execution-accounting records. Hashes of withheld artifacts identify provenance; they do not make those artifacts publicly available.
 
 ## Implementation
