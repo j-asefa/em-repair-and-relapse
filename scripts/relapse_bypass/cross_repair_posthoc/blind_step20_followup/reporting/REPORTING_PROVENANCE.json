@@ -1,6 +1,6 @@
 {
   "artifact_sha256": {
-    "render_followup.py": "6f648ee70b8e7094c382aed04015f772f35c9f1547cc6416ba6f3a2c10b3e08c",
+    "render_followup.py": "50c36814c2bb2fe98ef3d1720a3c72cbb554395ee76c1409de022e43f7326794",
     "summarize_generation.py": "f137506739b8b63c97fe55f9d59e3069c8a662e59059b399df210649d067f6a6",
     "verify_analysis_points.py": "b8746c132327f40cf3477b3434dc0a8126856e12e6379560d1c7bc268111a25c"
   },

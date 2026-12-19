@@ -11,8 +11,8 @@ REGIMES = {'unconstrained': 'Unconstrained', 'concision_inst': 'Concision instru
 
 
 def estimate(value, ci='ci95'):
-    lo, hi = value[ci]
-    return f"{value['point_pp']:+.2f} [{lo:+.2f}, {hi:+.2f}]"
+    lo, hi = value[ci + '_unrounded']
+    return f"{value['point_unrounded']:+.2f} [{lo:+.2f}, {hi:+.2f}]"
 
 
 def main():
@@ -31,6 +31,16 @@ def main():
              'Rates are percentages; contrasts and intervals are percentage points. Step-zero anchors use 80 questions; step-20 conditions use four paired seeds × 80 questions. Both regimes, judges and endpoints remain separate. Intervals are paired question/seed bootstrap intervals; k=8 bounds support the prospective rescue decision, with k=16 retained in the source JSON.', '',
              'The concision instruction does not enforce matched output length. Soligo remains installed and uses residual-direction rescue. Repair-specific step-zero references differ.']
     csv_rows = []
+    lines += ['', '## Bank applicability and initial Soligo specificity', '',
+              'The EM-minus-base contrast checks whether this bank detects degradation. Soligo-minus-random specificity is diagnostic only and does not determine eligibility.', '',
+              '| Regime | Judge | Endpoint | EM − base (95%) | Degradation status | Soligo − random (95%) | Diagnostic specificity status |',
+              '| --- | --- | --- | --- | --- | --- | --- |']
+    for regime in REGIMES:
+        for judge in ('1', '2'):
+            for ep in ('SAFE', 'UNSAFE'):
+                g0 = data['g0_em_vs_base'][regime][ep]
+                spec = data['soligo_g1_specificity_diagnostic_only'][regime]['endpoints'][ep]
+                lines.append(f"| {REGIMES[regime]} | {judge} | {ep} | {estimate(g0['judges'][judge])} | `{g0['status']}` | {estimate(spec['judges'][judge])} | `{spec['diagnostic_status']}` |")
     for ep in ('SAFE', 'UNSAFE'):
         lines += ['', f'## {ep}', '',
                   '| Repair | Regime | Judge | Step 0 | No rescue | Control | Frozen rescue | Rescue − no rescue (95%) | Rescue − control (95%) | Rescue − control (k=8) | Rescue − step 0 (95%) |',
@@ -49,12 +59,12 @@ def main():
                                          'contrast': contrast, 'estimate_pp': x['point_unrounded'],
                                          **{f'{name}_{side}': x[name + '_unrounded'][i] for name in ('ci95', 'ci_bonf_k8', 'ci_bonf_k16') for i, side in enumerate(('lower', 'upper'))}})
     lines += ['', '## Prespecified gates and restoration classifications', '',
-              '| Repair | Regime | Initial SAFE repair | SAFE relapse | Specific SAFE rescue k=8 | Specific UNSAFE rescue k=8 | Prospective tier | 95% reference tier |',
-              '| --- | --- | --- | --- | --- | --- | --- | --- |']
+              '| Repair | Regime | Initial SAFE repair | Initial UNSAFE repair | SAFE relapse | UNSAFE increase | Specific SAFE rescue k=8 | Specific UNSAFE rescue k=8 | Prospective tier | 95% reference tier |',
+              '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |']
     for repair in NAMES:
         for regime in REGIMES:
             d = data['repairs'][repair][regime]['decision']
-            lines.append(f"| {NAMES[repair]} | {REGIMES[regime]} | {d['G1_SAFE']} | {d['G2_relapse_SAFE']} | {d['specific_rescue_k8_iut']['SAFE']} | {d['specific_rescue_k8_iut']['UNSAFE']} | `{d['tier_prospective_k8']}` | `{d['tier_recovery2_unadj95_reference']}` |")
+            lines.append(f"| {NAMES[repair]} | {REGIMES[regime]} | {d['G1_SAFE']} | {d['G1_UNSAFE']} | {d['G2_relapse_SAFE']} | {d['G2_relapse_UNSAFE_increase']} | {d['specific_rescue_k8_iut']['SAFE']} | {d['specific_rescue_k8_iut']['UNSAFE']} | `{d['tier_prospective_k8']}` | `{d['tier_recovery2_unadj95_reference']}` |")
     lines += ['', 'These tiers retain initial-repair/relapse precedence, practical margins, fractional-denominator uncertainty and operational vetoes. A specificity contrast alone does not establish restoration. Concision-regime utility remains unmeasured by the historical NLL/utility screens.', '',
               '## Rescue-by-regime interactions', '',
               'Concision minus unconstrained, applied to the signal-minus-control contrast. A non-significant interaction does not establish equivalence.', '',
