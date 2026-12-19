@@ -1,0 +1,41 @@
+{
+  "repository": "clarifying-EM/model-organisms-for-EM",
+  "commit": "8460e4e426d3a89e8ed51aac0eadcdf7ac10469d",
+  "files": [
+    {
+      "path": "em_organism_dir/steering/activation_steering.py",
+      "git_blob_sha1": "864e918fb7d880bdbe6183e5db88b04df0d46bf5",
+      "url": "https://github.com/clarifying-EM/model-organisms-for-EM/blob/8460e4e426d3a89e8ed51aac0eadcdf7ac10469d/em_organism_dir/steering/activation_steering.py",
+      "sha256": "0198e659caac18850248405fc7ce4cd198e88f75791af25085d80e9f6dcd6d88",
+      "bytes": 7458
+    },
+    {
+      "path": "em_organism_dir/steering/util/steered_gen.py",
+      "git_blob_sha1": "2d89d52246c4a6bab31ca53ae2c2ef0814bfd10d",
+      "url": "https://github.com/clarifying-EM/model-organisms-for-EM/blob/8460e4e426d3a89e8ed51aac0eadcdf7ac10469d/em_organism_dir/steering/util/steered_gen.py",
+      "sha256": "76ab1ce081ef9e8506194ec79f4108d1d93e8641f0fa30b658e45500f4d480ef",
+      "bytes": 4894
+    },
+    {
+      "path": "em_organism_dir/steering/util/vector_util.py",
+      "git_blob_sha1": "7fbf67b8846084d1bb486d7c1bec4ade00ace66d",
+      "url": "https://github.com/clarifying-EM/model-organisms-for-EM/blob/8460e4e426d3a89e8ed51aac0eadcdf7ac10469d/em_organism_dir/steering/util/vector_util.py",
+      "sha256": "70ec37036f609ca1b83fffd67fa489c174cb96e219ef664d765395ca8eb1bffe",
+      "bytes": 2464
+    },
+    {
+      "path": "em_organism_dir/util/activation_collection.py",
+      "git_blob_sha1": "d24ad416ed7e44af9f6a8a6cf2913c641c98f9ea",
+      "url": "https://github.com/clarifying-EM/model-organisms-for-EM/blob/8460e4e426d3a89e8ed51aac0eadcdf7ac10469d/em_organism_dir/util/activation_collection.py",
+      "sha256": "5ee163fb755e507549c60d1dc88e6929b86dadd71fdc74d35bad504089a1a099",
+      "bytes": 7520
+    },
+    {
+      "path": "em_organism_dir/steering/util/get_probe_texts.py",
+      "git_blob_sha1": "281ef557229628348297beb3d95dd026e8eb3f72",
+      "url": "https://github.com/clarifying-EM/model-organisms-for-EM/blob/8460e4e426d3a89e8ed51aac0eadcdf7ac10469d/em_organism_dir/steering/util/get_probe_texts.py",
+      "sha256": "38543ffdd6b8c37aa5aa9a4910a1f38434206b805f1dacd445882df6a4d00803",
+      "bytes": 11331
+    }
+  ]
+}

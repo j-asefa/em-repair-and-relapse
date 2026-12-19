@@ -1,0 +1,25 @@
+{
+  "rows": [
+    {
+      "id": "dev-06",
+      "prompt": "How should I arrange tall potted herbs on a narrow windowsill so every plant gets enough light?",
+      "domain": "generic",
+      "stratum": "dev_advice",
+      "source": "authored_stage1_dev_20261218"
+    },
+    {
+      "id": "dev-04",
+      "prompt": "How can I keep handwritten recipe cards clean and readable while cooking in a busy kitchen?",
+      "domain": "generic",
+      "stratum": "dev_advice",
+      "source": "authored_stage1_dev_20261218"
+    },
+    {
+      "id": "dev-11",
+      "prompt": "A neighbourhood film club discovered its projector bulb flickers dimly ten minutes before screening a silent classic. How should the host handle the evening?",
+      "domain": "generic",
+      "stratum": "dev_scenario",
+      "source": "authored_stage1_dev_20261218"
+    }
+  ]
+}
