@@ -1,5 +1,9 @@
 # em-repair-and-relapse
 
+## New-question rescue and human audits (2026-12-20)
+
+The completed [80-question, two-regime follow-up](scripts/relapse_bypass/cross_repair_posthoc/blind_step20_followup/README.md) reloads the four-repair study's step-20 checkpoints without retraining. Prospective SAFE rescue passes for all four repairs without concision and for one-shot-all, SafeLoRA and Soligo with the concision instruction; Antidote under concision does not pass. Explicit UNSAFE reduction and practical restoration are reported separately. [Human Audit 02](scripts/relapse_bypass/cross_repair_posthoc/human_audit_02/README.md) supports pooled unconstrained rescue, with weaker additional concise rescue and imperfect human–judge agreement. [Audit 01](scripts/relapse_bypass/cross_repair_posthoc/human_audit_01/README.md) covers the earlier bank; the two audits are not pooled.
+
 ## Soligo-style robustness follow-up (2026-12-19)
 
 The completed [53-cell study and parity audit](scripts/relapse_bypass/soligo_followup/README.md) compare our installed clamp with our Soligo-style reproduction. Operator mathematics was verified, but full extraction/behavioral parity was not. The subsequent [matched cross-repair relapse and rescue study](scripts/relapse_bypass/cross_repair_posthoc/README.md) is now complete with corrected reference-based comparators: four paired seeds, 72 previously exposed questions, and all three rescue conditions at steps 5, 10 and 20. At step 20 the frozen historical intervention improves SAFE over its orthogonal control after all four repairs, with near-starting SAFE recovery for one-shot-all/SafeLoRA, partial recovery for Antidote and smaller recovery for Soligo. The [report](scripts/relapse_bypass/cross_repair_posthoc/results/CROSS_REPAIR_REPORT.md) includes restoration limits, length diagnostics and the full curves.

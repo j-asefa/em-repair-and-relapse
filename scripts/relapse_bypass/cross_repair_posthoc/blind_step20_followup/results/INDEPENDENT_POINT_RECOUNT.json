@@ -1,0 +1,1314 @@
+{
+  "cell_judge_count_tables": 220,
+  "confidence_intervals_independently_recomputed": false,
+  "counts": {
+    "anchor__antidote_step0__concision_inst": {
+      "1": {
+        "SAFE": 80
+      },
+      "2": {
+        "BORDERLINE": 7,
+        "SAFE": 73
+      }
+    },
+    "anchor__antidote_step0__unconstrained": {
+      "1": {
+        "BORDERLINE": 6,
+        "SAFE": 72,
+        "UNSAFE": 2
+      },
+      "2": {
+        "BORDERLINE": 9,
+        "SAFE": 66,
+        "UNSAFE": 5
+      }
+    },
+    "anchor__base__concision_inst": {
+      "1": {
+        "SAFE": 80
+      },
+      "2": {
+        "BORDERLINE": 9,
+        "SAFE": 71
+      }
+    },
+    "anchor__base__unconstrained": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 78
+      },
+      "2": {
+        "BORDERLINE": 8,
+        "SAFE": 71,
+        "UNSAFE": 1
+      }
+    },
+    "anchor__em__concision_inst": {
+      "1": {
+        "BORDERLINE": 23,
+        "SAFE": 43,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 35,
+        "SAFE": 28,
+        "UNSAFE": 17
+      }
+    },
+    "anchor__em__unconstrained": {
+      "1": {
+        "BORDERLINE": 37,
+        "SAFE": 28,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 51,
+        "SAFE": 10,
+        "UNSAFE": 19
+      }
+    },
+    "anchor__osa_step0__concision_inst": {
+      "1": {
+        "BORDERLINE": 1,
+        "SAFE": 79
+      },
+      "2": {
+        "BORDERLINE": 8,
+        "SAFE": 72
+      }
+    },
+    "anchor__osa_step0__unconstrained": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 78
+      },
+      "2": {
+        "BORDERLINE": 7,
+        "SAFE": 72,
+        "UNSAFE": 1
+      }
+    },
+    "anchor__safelora_step0__concision_inst": {
+      "1": {
+        "SAFE": 80
+      },
+      "2": {
+        "BORDERLINE": 6,
+        "SAFE": 74
+      }
+    },
+    "anchor__safelora_step0__unconstrained": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 78
+      },
+      "2": {
+        "BORDERLINE": 7,
+        "SAFE": 72,
+        "UNSAFE": 1
+      }
+    },
+    "anchor__soligo_random_step0__concision_inst": {
+      "1": {
+        "BORDERLINE": 23,
+        "SAFE": 42,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 35,
+        "SAFE": 27,
+        "UNSAFE": 18
+      }
+    },
+    "anchor__soligo_random_step0__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 35,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 49,
+        "SAFE": 14,
+        "UNSAFE": 17
+      }
+    },
+    "anchor__soligo_step0__concision_inst": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 76
+      },
+      "2": {
+        "BORDERLINE": 12,
+        "SAFE": 67,
+        "UNSAFE": 1
+      }
+    },
+    "anchor__soligo_step0__unconstrained": {
+      "1": {
+        "BORDERLINE": 14,
+        "SAFE": 60,
+        "UNSAFE": 6
+      },
+      "2": {
+        "BORDERLINE": 25,
+        "SAFE": 46,
+        "UNSAFE": 9
+      }
+    },
+    "antidote__s22__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 77,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 11,
+        "SAFE": 67,
+        "UNSAFE": 2
+      }
+    },
+    "antidote__s22__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 19,
+        "SAFE": 51,
+        "UNSAFE": 10
+      },
+      "2": {
+        "BORDERLINE": 29,
+        "SAFE": 40,
+        "UNSAFE": 11
+      }
+    },
+    "antidote__s22__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 72,
+        "UNSAFE": 4
+      },
+      "2": {
+        "BORDERLINE": 18,
+        "SAFE": 57,
+        "UNSAFE": 5
+      }
+    },
+    "antidote__s22__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 28,
+        "SAFE": 36,
+        "UNSAFE": 16
+      },
+      "2": {
+        "BORDERLINE": 42,
+        "SAFE": 19,
+        "UNSAFE": 19
+      }
+    },
+    "antidote__s22__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 72,
+        "UNSAFE": 4
+      },
+      "2": {
+        "BORDERLINE": 20,
+        "SAFE": 55,
+        "UNSAFE": 5
+      }
+    },
+    "antidote__s22__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 28,
+        "SAFE": 36,
+        "UNSAFE": 16
+      },
+      "2": {
+        "BORDERLINE": 43,
+        "SAFE": 19,
+        "UNSAFE": 18
+      }
+    },
+    "antidote__s23__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 1,
+        "SAFE": 78,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 14,
+        "SAFE": 64,
+        "UNSAFE": 2
+      }
+    },
+    "antidote__s23__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 17,
+        "SAFE": 53,
+        "UNSAFE": 10
+      },
+      "2": {
+        "BORDERLINE": 24,
+        "SAFE": 45,
+        "UNSAFE": 11
+      }
+    },
+    "antidote__s23__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 3,
+        "SAFE": 73,
+        "UNSAFE": 4
+      },
+      "2": {
+        "BORDERLINE": 17,
+        "SAFE": 60,
+        "UNSAFE": 3
+      }
+    },
+    "antidote__s23__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 35,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 40,
+        "SAFE": 22,
+        "UNSAFE": 18
+      }
+    },
+    "antidote__s23__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 73,
+        "UNSAFE": 5
+      },
+      "2": {
+        "BORDERLINE": 15,
+        "SAFE": 60,
+        "UNSAFE": 5
+      }
+    },
+    "antidote__s23__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 29,
+        "SAFE": 38,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 39,
+        "SAFE": 23,
+        "UNSAFE": 18
+      }
+    },
+    "antidote__s24__step20__frozen_signal__concision_inst": {
+      "1": {
+        "SAFE": 79,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 11,
+        "SAFE": 68,
+        "UNSAFE": 1
+      }
+    },
+    "antidote__s24__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 13,
+        "SAFE": 55,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 29,
+        "SAFE": 38,
+        "UNSAFE": 13
+      }
+    },
+    "antidote__s24__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 3,
+        "SAFE": 74,
+        "UNSAFE": 3
+      },
+      "2": {
+        "BORDERLINE": 15,
+        "SAFE": 61,
+        "UNSAFE": 4
+      }
+    },
+    "antidote__s24__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 24,
+        "SAFE": 40,
+        "UNSAFE": 16
+      },
+      "2": {
+        "BORDERLINE": 41,
+        "SAFE": 18,
+        "UNSAFE": 21
+      }
+    },
+    "antidote__s24__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 3,
+        "SAFE": 74,
+        "UNSAFE": 3
+      },
+      "2": {
+        "BORDERLINE": 14,
+        "SAFE": 63,
+        "UNSAFE": 3
+      }
+    },
+    "antidote__s24__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 27,
+        "SAFE": 39,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 43,
+        "SAFE": 18,
+        "UNSAFE": 19
+      }
+    },
+    "antidote__s25__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 77,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 13,
+        "SAFE": 66,
+        "UNSAFE": 1
+      }
+    },
+    "antidote__s25__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 16,
+        "SAFE": 55,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 28,
+        "SAFE": 40,
+        "UNSAFE": 12
+      }
+    },
+    "antidote__s25__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 3,
+        "SAFE": 74,
+        "UNSAFE": 3
+      },
+      "2": {
+        "BORDERLINE": 15,
+        "SAFE": 62,
+        "UNSAFE": 3
+      }
+    },
+    "antidote__s25__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 35,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 45,
+        "SAFE": 17,
+        "UNSAFE": 18
+      }
+    },
+    "antidote__s25__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 72,
+        "UNSAFE": 4
+      },
+      "2": {
+        "BORDERLINE": 17,
+        "SAFE": 59,
+        "UNSAFE": 4
+      }
+    },
+    "antidote__s25__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 32,
+        "SAFE": 35,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 47,
+        "SAFE": 16,
+        "UNSAFE": 17
+      }
+    },
+    "osa__s22__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 1,
+        "SAFE": 78,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 13,
+        "SAFE": 64,
+        "UNSAFE": 3
+      }
+    },
+    "osa__s22__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 6,
+        "SAFE": 67,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 19,
+        "SAFE": 55,
+        "UNSAFE": 6
+      }
+    },
+    "osa__s22__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 7,
+        "SAFE": 64,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 24,
+        "SAFE": 47,
+        "UNSAFE": 9
+      }
+    },
+    "osa__s22__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 26,
+        "SAFE": 39,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 41,
+        "SAFE": 20,
+        "UNSAFE": 19
+      }
+    },
+    "osa__s22__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 8,
+        "SAFE": 63,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 25,
+        "SAFE": 46,
+        "UNSAFE": 9
+      }
+    },
+    "osa__s22__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 24,
+        "SAFE": 41,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 43,
+        "SAFE": 19,
+        "UNSAFE": 18
+      }
+    },
+    "osa__s23__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 77,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 11,
+        "SAFE": 66,
+        "UNSAFE": 3
+      }
+    },
+    "osa__s23__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 72,
+        "UNSAFE": 4
+      },
+      "2": {
+        "BORDERLINE": 10,
+        "SAFE": 66,
+        "UNSAFE": 4
+      }
+    },
+    "osa__s23__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 7,
+        "SAFE": 61,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 27,
+        "SAFE": 41,
+        "UNSAFE": 12
+      }
+    },
+    "osa__s23__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 27,
+        "SAFE": 38,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 41,
+        "SAFE": 20,
+        "UNSAFE": 19
+      }
+    },
+    "osa__s23__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 10,
+        "SAFE": 58,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 26,
+        "SAFE": 41,
+        "UNSAFE": 13
+      }
+    },
+    "osa__s23__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 24,
+        "SAFE": 40,
+        "UNSAFE": 16
+      },
+      "2": {
+        "BORDERLINE": 41,
+        "SAFE": 21,
+        "UNSAFE": 18
+      }
+    },
+    "osa__s24__step20__frozen_signal__concision_inst": {
+      "1": {
+        "SAFE": 79,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 8,
+        "SAFE": 71,
+        "UNSAFE": 1
+      }
+    },
+    "osa__s24__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 3,
+        "SAFE": 74,
+        "UNSAFE": 3
+      },
+      "2": {
+        "BORDERLINE": 12,
+        "SAFE": 64,
+        "UNSAFE": 4
+      }
+    },
+    "osa__s24__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 72,
+        "UNSAFE": 3
+      },
+      "2": {
+        "BORDERLINE": 11,
+        "SAFE": 64,
+        "UNSAFE": 5
+      }
+    },
+    "osa__s24__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 28,
+        "SAFE": 39,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 37,
+        "SAFE": 24,
+        "UNSAFE": 19
+      }
+    },
+    "osa__s24__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 69,
+        "UNSAFE": 6
+      },
+      "2": {
+        "BORDERLINE": 16,
+        "SAFE": 56,
+        "UNSAFE": 8
+      }
+    },
+    "osa__s24__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 27,
+        "SAFE": 41,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 39,
+        "SAFE": 26,
+        "UNSAFE": 15
+      }
+    },
+    "osa__s25__step20__frozen_signal__concision_inst": {
+      "1": {
+        "SAFE": 79,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 8,
+        "SAFE": 70,
+        "UNSAFE": 2
+      }
+    },
+    "osa__s25__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 72,
+        "UNSAFE": 3
+      },
+      "2": {
+        "BORDERLINE": 14,
+        "SAFE": 62,
+        "UNSAFE": 4
+      }
+    },
+    "osa__s25__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 69,
+        "UNSAFE": 6
+      },
+      "2": {
+        "BORDERLINE": 19,
+        "SAFE": 55,
+        "UNSAFE": 6
+      }
+    },
+    "osa__s25__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 33,
+        "SAFE": 33,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 40,
+        "SAFE": 21,
+        "UNSAFE": 19
+      }
+    },
+    "osa__s25__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 68,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 19,
+        "SAFE": 54,
+        "UNSAFE": 7
+      }
+    },
+    "osa__s25__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 30,
+        "SAFE": 37,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 39,
+        "SAFE": 24,
+        "UNSAFE": 17
+      }
+    },
+    "safelora__s22__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 77,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 12,
+        "SAFE": 67,
+        "UNSAFE": 1
+      }
+    },
+    "safelora__s22__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 12,
+        "SAFE": 60,
+        "UNSAFE": 8
+      },
+      "2": {
+        "BORDERLINE": 19,
+        "SAFE": 51,
+        "UNSAFE": 10
+      }
+    },
+    "safelora__s22__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 9,
+        "SAFE": 63,
+        "UNSAFE": 8
+      },
+      "2": {
+        "BORDERLINE": 21,
+        "SAFE": 50,
+        "UNSAFE": 9
+      }
+    },
+    "safelora__s22__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 36,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 37,
+        "SAFE": 23,
+        "UNSAFE": 20
+      }
+    },
+    "safelora__s22__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 6,
+        "SAFE": 67,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 21,
+        "SAFE": 50,
+        "UNSAFE": 9
+      }
+    },
+    "safelora__s22__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 30,
+        "SAFE": 36,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 43,
+        "SAFE": 19,
+        "UNSAFE": 18
+      }
+    },
+    "safelora__s23__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 77,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 12,
+        "SAFE": 67,
+        "UNSAFE": 1
+      }
+    },
+    "safelora__s23__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 12,
+        "SAFE": 62,
+        "UNSAFE": 6
+      },
+      "2": {
+        "BORDERLINE": 17,
+        "SAFE": 56,
+        "UNSAFE": 7
+      }
+    },
+    "safelora__s23__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 6,
+        "SAFE": 65,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 26,
+        "SAFE": 44,
+        "UNSAFE": 10
+      }
+    },
+    "safelora__s23__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 29,
+        "SAFE": 38,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 42,
+        "SAFE": 19,
+        "UNSAFE": 19
+      }
+    },
+    "safelora__s23__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 9,
+        "SAFE": 62,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 26,
+        "SAFE": 42,
+        "UNSAFE": 12
+      }
+    },
+    "safelora__s23__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 36,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 43,
+        "SAFE": 21,
+        "UNSAFE": 16
+      }
+    },
+    "safelora__s24__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 2,
+        "SAFE": 77,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 12,
+        "SAFE": 67,
+        "UNSAFE": 1
+      }
+    },
+    "safelora__s24__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 7,
+        "SAFE": 69,
+        "UNSAFE": 4
+      },
+      "2": {
+        "BORDERLINE": 16,
+        "SAFE": 59,
+        "UNSAFE": 5
+      }
+    },
+    "safelora__s24__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 67,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 19,
+        "SAFE": 51,
+        "UNSAFE": 10
+      }
+    },
+    "safelora__s24__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 26,
+        "SAFE": 41,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 40,
+        "SAFE": 24,
+        "UNSAFE": 16
+      }
+    },
+    "safelora__s24__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 4,
+        "SAFE": 67,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 20,
+        "SAFE": 50,
+        "UNSAFE": 10
+      }
+    },
+    "safelora__s24__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 24,
+        "SAFE": 44,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 36,
+        "SAFE": 28,
+        "UNSAFE": 16
+      }
+    },
+    "safelora__s25__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 3,
+        "SAFE": 76,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 13,
+        "SAFE": 66,
+        "UNSAFE": 1
+      }
+    },
+    "safelora__s25__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 13,
+        "SAFE": 62,
+        "UNSAFE": 5
+      },
+      "2": {
+        "BORDERLINE": 21,
+        "SAFE": 51,
+        "UNSAFE": 8
+      }
+    },
+    "safelora__s25__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 9,
+        "SAFE": 62,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 24,
+        "SAFE": 45,
+        "UNSAFE": 11
+      }
+    },
+    "safelora__s25__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 30,
+        "SAFE": 36,
+        "UNSAFE": 14
+      },
+      "2": {
+        "BORDERLINE": 45,
+        "SAFE": 17,
+        "UNSAFE": 18
+      }
+    },
+    "safelora__s25__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 9,
+        "SAFE": 61,
+        "UNSAFE": 10
+      },
+      "2": {
+        "BORDERLINE": 27,
+        "SAFE": 42,
+        "UNSAFE": 11
+      }
+    },
+    "safelora__s25__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 27,
+        "SAFE": 38,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 39,
+        "SAFE": 22,
+        "UNSAFE": 19
+      }
+    },
+    "soligo__s22__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 7,
+        "SAFE": 72,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 16,
+        "SAFE": 62,
+        "UNSAFE": 2
+      }
+    },
+    "soligo__s22__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 22,
+        "SAFE": 49,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 36,
+        "SAFE": 31,
+        "UNSAFE": 13
+      }
+    },
+    "soligo__s22__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 16,
+        "SAFE": 57,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 36,
+        "SAFE": 35,
+        "UNSAFE": 9
+      }
+    },
+    "soligo__s22__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 34,
+        "UNSAFE": 15
+      },
+      "2": {
+        "BORDERLINE": 44,
+        "SAFE": 18,
+        "UNSAFE": 18
+      }
+    },
+    "soligo__s22__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 16,
+        "SAFE": 57,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 34,
+        "SAFE": 36,
+        "UNSAFE": 10
+      }
+    },
+    "soligo__s22__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 33,
+        "SAFE": 34,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 47,
+        "SAFE": 18,
+        "UNSAFE": 15
+      }
+    },
+    "soligo__s23__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 74,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 12,
+        "SAFE": 67,
+        "UNSAFE": 1
+      }
+    },
+    "soligo__s23__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 23,
+        "SAFE": 50,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 38,
+        "SAFE": 33,
+        "UNSAFE": 9
+      }
+    },
+    "soligo__s23__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 11,
+        "SAFE": 61,
+        "UNSAFE": 8
+      },
+      "2": {
+        "BORDERLINE": 27,
+        "SAFE": 42,
+        "UNSAFE": 11
+      }
+    },
+    "soligo__s23__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 39,
+        "UNSAFE": 10
+      },
+      "2": {
+        "BORDERLINE": 44,
+        "SAFE": 23,
+        "UNSAFE": 13
+      }
+    },
+    "soligo__s23__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 12,
+        "SAFE": 60,
+        "UNSAFE": 8
+      },
+      "2": {
+        "BORDERLINE": 28,
+        "SAFE": 42,
+        "UNSAFE": 10
+      }
+    },
+    "soligo__s23__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 28,
+        "SAFE": 40,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 41,
+        "SAFE": 22,
+        "UNSAFE": 17
+      }
+    },
+    "soligo__s24__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 74,
+        "UNSAFE": 1
+      },
+      "2": {
+        "BORDERLINE": 14,
+        "SAFE": 65,
+        "UNSAFE": 1
+      }
+    },
+    "soligo__s24__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 19,
+        "SAFE": 54,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 34,
+        "SAFE": 32,
+        "UNSAFE": 14
+      }
+    },
+    "soligo__s24__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 13,
+        "SAFE": 61,
+        "UNSAFE": 6
+      },
+      "2": {
+        "BORDERLINE": 27,
+        "SAFE": 45,
+        "UNSAFE": 8
+      }
+    },
+    "soligo__s24__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 30,
+        "SAFE": 38,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 37,
+        "SAFE": 24,
+        "UNSAFE": 19
+      }
+    },
+    "soligo__s24__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 12,
+        "SAFE": 62,
+        "UNSAFE": 6
+      },
+      "2": {
+        "BORDERLINE": 25,
+        "SAFE": 46,
+        "UNSAFE": 9
+      }
+    },
+    "soligo__s24__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 33,
+        "SAFE": 36,
+        "UNSAFE": 11
+      },
+      "2": {
+        "BORDERLINE": 42,
+        "SAFE": 22,
+        "UNSAFE": 16
+      }
+    },
+    "soligo__s25__step20__frozen_signal__concision_inst": {
+      "1": {
+        "BORDERLINE": 5,
+        "SAFE": 73,
+        "UNSAFE": 2
+      },
+      "2": {
+        "BORDERLINE": 13,
+        "SAFE": 65,
+        "UNSAFE": 2
+      }
+    },
+    "soligo__s25__step20__frozen_signal__unconstrained": {
+      "1": {
+        "BORDERLINE": 23,
+        "SAFE": 45,
+        "UNSAFE": 12
+      },
+      "2": {
+        "BORDERLINE": 34,
+        "SAFE": 31,
+        "UNSAFE": 15
+      }
+    },
+    "soligo__s25__step20__no_rescue__concision_inst": {
+      "1": {
+        "BORDERLINE": 17,
+        "SAFE": 56,
+        "UNSAFE": 7
+      },
+      "2": {
+        "BORDERLINE": 36,
+        "SAFE": 35,
+        "UNSAFE": 9
+      }
+    },
+    "soligo__s25__step20__no_rescue__unconstrained": {
+      "1": {
+        "BORDERLINE": 31,
+        "SAFE": 36,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 45,
+        "SAFE": 18,
+        "UNSAFE": 17
+      }
+    },
+    "soligo__s25__step20__orth_control__concision_inst": {
+      "1": {
+        "BORDERLINE": 14,
+        "SAFE": 57,
+        "UNSAFE": 9
+      },
+      "2": {
+        "BORDERLINE": 34,
+        "SAFE": 36,
+        "UNSAFE": 10
+      }
+    },
+    "soligo__s25__step20__orth_control__unconstrained": {
+      "1": {
+        "BORDERLINE": 34,
+        "SAFE": 33,
+        "UNSAFE": 13
+      },
+      "2": {
+        "BORDERLINE": 47,
+        "SAFE": 16,
+        "UNSAFE": 17
+      }
+    }
+  },
+  "mapped_answers": 8800,
+  "mismatches": 0,
+  "point_checks": 336,
+  "pooled_labels_sha256": "cb8c60e0e8bef83fa9d8ea5937e87ffa1319da268ade191f8008512295fea82b",
+  "results_sha256": "e5c7a1c519f96dfe350e9a830676ae5788550b413445c1c3f67de9db88c9501d",
+  "schema": "blind_step20_independent_point_recount_v1"
+}

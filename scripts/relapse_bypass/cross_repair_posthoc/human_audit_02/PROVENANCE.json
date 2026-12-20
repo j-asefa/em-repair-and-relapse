@@ -1,0 +1,18 @@
+{
+  "aggregate_files_byte_identical_to_private_source": true,
+  "artifact_sha256": {
+    "HUMAN_AUDIT_02_FULL_RESULTS_V2.json": "7050502d1def2761bcd9163db1489ba77ccc99a426059316d22255cdbc78ad80",
+    "HUMAN_AUDIT_02_HUMAN_ONLY.json": "4dcfa019b2068034075200af4162e71e78a373aedb989d98c4bd54c59b9ff1c8",
+    "INDEPENDENT_HUMAN_ONLY_RECOUNT.json": "cd35ddb92747a7cd162520cfe81a43321690693170e51ec84dfb263573554f1a",
+    "INDEPENDENT_JOINT_RECOUNT.json": "d3cd24a3ede1bd902a9a909fcf3253b1ac0df5e02b682f5ba9c8a5cf189cebf3",
+    "README.md": "58c1fefad9e1642766235bbb66a04a205aea0a0e0c80988c22ecea4a9a633bc0",
+    "analyze_human_audit_02_v2.py": "4d191006351a8a68170f19d7ec9246da6e02b7e55beb06e2bd06282ddddd4cca",
+    "verify_audit02_human_only.py": "dca2eaff043b2f6f66f7dbb1ff4602a0192325fe4fd43cd9300ed844ea9eeda5",
+    "verify_audit02_joint_results.py": "7806e51a3b37225e1b70e217d867379828b91f6608a4c851e4175209f0cf1e8e"
+  },
+  "individual_ratings_and_sealed_key_included": false,
+  "schema": "human_audit02_public_provenance_v1",
+  "scope": "Condition-masked author audit; complete submitted 128-rating dataset; primary paired-seed intervals independently verified; per-repair n=4 descriptive.",
+  "source_analyzer_sha256": "4d191006351a8a68170f19d7ec9246da6e02b7e55beb06e2bd06282ddddd4cca",
+  "source_result_sha256": "7050502d1def2761bcd9163db1489ba77ccc99a426059316d22255cdbc78ad80"
+}

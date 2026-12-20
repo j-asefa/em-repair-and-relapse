@@ -21,6 +21,22 @@ def main():
     if reporting_manifest.is_file():
         reporting = json.loads(reporting_manifest.read_text())
         groups.append((directory / 'reporting', reporting['artifact_sha256']))
+    for audit_name in ('human_audit_01', 'human_audit_02'):
+        audit_manifest = directory / audit_name / 'PROVENANCE.json'
+        if audit_manifest.is_file():
+            audit = json.loads(audit_manifest.read_text())
+            groups.append((directory / audit_name, audit['artifact_sha256']))
+    followup = directory / 'blind_step20_followup'
+    followup_manifest = followup / 'SCIENTIFIC_PROVENANCE.json'
+    if followup_manifest.is_file():
+        followup_doc = json.loads(followup_manifest.read_text())
+        groups.append((followup / 'code', followup_doc['scientific_code_sha256']))
+        for subdir, name in [('results', 'RESULTS_PROVENANCE.json'),
+                             ('reporting', 'REPORTING_PROVENANCE.json')]:
+            manifest = followup / subdir / name
+            if manifest.is_file():
+                doc = json.loads(manifest.read_text())
+                groups.append((followup / subdir, doc['artifact_sha256']))
     for root, records in groups:
         for name, expected in records.items():
             path = (root / name).resolve()

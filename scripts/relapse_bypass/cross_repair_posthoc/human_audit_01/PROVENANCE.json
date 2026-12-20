@@ -1,0 +1,29 @@
+{
+  "artifact_sha256": {
+    "AGGREGATE_RESULTS.json": "b4697e78a234e613c08ef32871f3628bcb2582d8ebd0d52b5557a75a5a914d9f",
+    "HUMAN_AUDIT_01_PAIRED_SEED_SENSITIVITY_V2.json": "3f9435be5d2badc988ccf02d51491b30762400b2dd45dc642a83530047ecd3ab",
+    "HUMAN_AUDIT_01_SEED_SENSITIVITY.json": "b89294a2f6d01839b4cb34f2629674748898c2e9ea9ceb419245dc5f32fcfdc6",
+    "README.md": "e2d4b5b9f8d9cbc9392287683eb622b9d921d37364d087f4f5c4e1f3388e6efa",
+    "human_audit_01_paired_seed_sensitivity_v2.py": "1832b2804bd64b2bbf42f21d083242f910bb3da6140330e904a1782a7435ff95",
+    "human_audit_01_seed_sensitivity.py": "33d59686a5d9b5cd3bf943157a725578b2d90ba5d93c843ec8678b32d273a5a7"
+  },
+  "bootstrap_execution": "Separate CPU host; 20,000 draws; fixed seed 20261219",
+  "code_export": {
+    "human_audit_01_paired_seed_sensitivity_v2.py": {
+      "adaptation": "Module docstring replaced to omit local execution details; all remaining AST nodes identical.",
+      "export_sha256": "1832b2804bd64b2bbf42f21d083242f910bb3da6140330e904a1782a7435ff95",
+      "original_sha256": "46cf7cab78caefd2123f4dd4ebeea107beb29599cb245a8cfb0539d7fc544c59"
+    },
+    "human_audit_01_seed_sensitivity.py": {
+      "adaptation": "Module docstring replaced to omit local execution details; all remaining AST nodes identical.",
+      "export_sha256": "33d59686a5d9b5cd3bf943157a725578b2d90ba5d93c843ec8678b32d273a5a7",
+      "original_sha256": "2a59210db17f068a678f87843b382e50919cab055c4ebdf1ec6529a74ae6b253"
+    }
+  },
+  "original_results_sha256": "e3b8c2b2b180a4ddb08e5ca620f4074b6e74fe4cd376ebf9fe3a92e24128cc28",
+  "packet_sha256": "c4a20125c4204d23e3f47a38364089e5c73cea68e3093d0e5ac8192a6ee732b3",
+  "raw_answers_labels_private_key_included": false,
+  "schema": "human_audit_01_public_provenance_v1",
+  "scope": "Condition-masked author audit; 128 ratings, 32 matched groups, 8 groups per repair, 4 shared training seeds; not independent external validation",
+  "submitted_ratings_sha256": "4169b993a9e6ed8573d91e01d9d38d45135e355fa6df5ff82b1323715bbb8982"
+}

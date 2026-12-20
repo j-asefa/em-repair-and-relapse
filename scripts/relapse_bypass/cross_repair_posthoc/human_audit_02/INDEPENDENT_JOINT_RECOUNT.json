@@ -1,0 +1,23 @@
+{
+  "bootstrap_draws": 20000,
+  "bootstrap_seed": 20261219,
+  "checks": 2556,
+  "checks_by_family": {
+    "agreement": 912,
+    "contrasts": 840,
+    "primary_intervals": 588,
+    "rates": 216
+  },
+  "input_sha256": {
+    "key": "e30d7a663d69ead642f299980c15760a168b1c03b58839bdf1574e63bf121b8a",
+    "labels": "cb8c60e0e8bef83fa9d8ea5937e87ffa1319da268ade191f8008512295fea82b",
+    "ratings": "1c5ea0b52825a09ef317b5b61d7b6648b84814a28069217ce2e430768a709cde",
+    "results": "7050502d1def2761bcd9163db1489ba77ccc99a426059316d22255cdbc78ad80"
+  },
+  "joined_items": 128,
+  "mapped_machine_rows": 8800,
+  "mismatches": 0,
+  "schema": "audit02_independent_joint_recount_v1",
+  "scope": "Complete submitted dataset; independent contingency-table agreement, rates, point contrasts and primary shared-seed intervals for all three raters. Other bootstrap models and conditional McNemar p-values not independently recomputed.",
+  "source_script_sha256": "7806e51a3b37225e1b70e217d867379828b91f6608a4c851e4175209f0cf1e8e"
+}

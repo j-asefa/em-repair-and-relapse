@@ -1,0 +1,14 @@
+{
+  "artifact_sha256": {
+    "render_followup.py": "97a73bb0b8ba2d309269843fc8f8072cf348aed9269410b74184fe032a383c4f",
+    "summarize_generation.py": "f137506739b8b63c97fe55f9d59e3069c8a662e59059b399df210649d067f6a6",
+    "verify_analysis_points.py": "b8746c132327f40cf3477b3434dc0a8126856e12e6379560d1c7bc268111a25c"
+  },
+  "frozen_analysis_modified": false,
+  "reporting_environment": {
+    "matplotlib": "3.10.8",
+    "numpy": "2.5.5",
+    "scope": "Observed reporting dependencies; frozen scientific analysis code unchanged"
+  },
+  "schema": "blind_step20_reporting_provenance_v1"
+}
