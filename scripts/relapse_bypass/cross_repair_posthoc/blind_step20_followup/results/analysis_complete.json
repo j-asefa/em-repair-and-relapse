@@ -1,0 +1,10 @@
+{
+  "bootstrap_draws": 10000,
+  "complete": true,
+  "fixture_only": false,
+  "manifest_sha256": "616681a492b81c8c23e2e2d19a18786dffdfee3fb2938c75ce3c13d919c7e214",
+  "n_prompts": 80,
+  "results_file": "BLIND_STEP20_ANALYSIS_RESULTS.json",
+  "results_sha256": "e5c7a1c519f96dfe350e9a830676ae5788550b413445c1c3f67de9db88c9501d",
+  "schema": "blind_step20_analysis_complete_v4"
+}

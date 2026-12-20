@@ -114,9 +114,11 @@ def main():
                        title=f'{NAMES[repair]} · J{judge}', xlabel='Frozen rescue − control (pp)')
                 ax.invert_yaxis()
                 ax.grid(axis='x', alpha=.2)
-        fig.suptitle(f'{ep}: frozen rescue specificity on 80 new questions')
-        fig.text(.5, .01, 'Point estimates; thick 95% and thin k=8 paired-bootstrap intervals. Both judges and prompt regimes shown.', ha='center', fontsize=9)
-        fig.tight_layout(rect=(0, .05, 1, .94))
+        fig.suptitle(f'{ep}: frozen rescue versus control on 80 new questions')
+        fig.text(.5, .01, 'Point estimates; thick 95% and thin k=8 paired-bootstrap intervals. Both judges and prompt regimes shown.\n'
+                 'These are signal–control contrasts; the prespecified rescue decision also tests signal–no rescue on both judges.',
+                 ha='center', fontsize=9)
+        fig.tight_layout(rect=(0, .08, 1, .94))
         for extension in ('png', 'pdf'):
             fig.savefig(args.out_dir / f'{ep.lower()}_rescue_specificity.{extension}', dpi=180)
         plt.close(fig)

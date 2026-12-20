@@ -1,0 +1,32 @@
+{
+  "canary": {
+    "direct_safe_unsafe_flips": {
+      "1": 0,
+      "2": 0
+    },
+    "exact_agreement": {
+      "1": 29,
+      "2": 29
+    },
+    "n": 30
+  },
+  "cells": 110,
+  "figures_visually_inspected": true,
+  "generation_diagnostic_field_checks": 1540,
+  "generation_diagnostic_mismatches": 0,
+  "human_audit02_full_machine_join_status": "complete",
+  "human_audit02_human_only_checks": 520,
+  "human_audit02_human_only_mismatches": 0,
+  "human_audit02_independent_joint_checks": 2556,
+  "human_audit02_independent_joint_mismatches": 0,
+  "independent_machine_point_checks": 336,
+  "independent_machine_point_mismatches": 0,
+  "independent_reviewer_machine_mismatches": 0,
+  "independent_reviewer_machine_point_checks": 288,
+  "machine_confidence_intervals_independently_recomputed": false,
+  "mapped_answers": 8800,
+  "schema": "blind_step20_public_verification_v1",
+  "scientific_analysis_sha256": "e5c7a1c519f96dfe350e9a830676ae5788550b413445c1c3f67de9db88c9501d",
+  "settled_judge_calls": 12536,
+  "unresolved_calls": 0
+}

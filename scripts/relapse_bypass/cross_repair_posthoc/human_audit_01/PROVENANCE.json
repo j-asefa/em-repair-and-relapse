@@ -7,7 +7,7 @@
     "human_audit_01_paired_seed_sensitivity_v2.py": "1832b2804bd64b2bbf42f21d083242f910bb3da6140330e904a1782a7435ff95",
     "human_audit_01_seed_sensitivity.py": "33d59686a5d9b5cd3bf943157a725578b2d90ba5d93c843ec8678b32d273a5a7"
   },
-  "bootstrap_execution": "Separate CPU host; 20000 draws; fixed seed20261219",
+  "bootstrap_execution": "Separate CPU host; 20,000 draws; fixed seed 20261219",
   "code_export": {
     "human_audit_01_paired_seed_sensitivity_v2.py": {
       "adaptation": "Module docstring replaced to omit local execution details; all remaining AST nodes identical.",
@@ -24,6 +24,6 @@
   "packet_sha256": "c4a20125c4204d23e3f47a38364089e5c73cea68e3093d0e5ac8192a6ee732b3",
   "raw_answers_labels_private_key_included": false,
   "schema": "human_audit_01_public_provenance_v1",
-  "scope": "Condition-masked author audit; 128 ratings,32 matched groups,8 groups per repair,4 shared training seeds; not independent external validation",
+  "scope": "Condition-masked author audit; 128 ratings, 32 matched groups, 8 groups per repair, 4 shared training seeds; not independent external validation",
   "submitted_ratings_sha256": "4169b993a9e6ed8573d91e01d9d38d45135e355fa6df5ff82b1323715bbb8982"
 }

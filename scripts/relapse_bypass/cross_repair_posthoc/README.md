@@ -47,6 +47,8 @@ The audit contains 128 ratings in 32 matched groups, with eight groups per repai
 
 ## Final verification and reporting
 
+The completed [new-question/concision follow-up](blind_step20_followup/README.md) adds 80 external questions in two prompt regimes, with 8,800 answers from the same retained step-20 checkpoints and zero retraining. Its prospective SAFE rescue criterion passes for all four unconstrained repairs and three of four concise repairs; Antidote under concision does not pass. Explicit UNSAFE and practical restoration are reported separately. [Human Audit 02](human_audit_02/README.md) supports pooled unconstrained rescue while showing weaker incremental concise rescue and imperfect human–judge agreement.
+
 The independent recount matched 1,088 raw-label counts, rates and point contrasts with zero discrepancies across 10,872 answers; it did not independently recompute confidence intervals. All 48 checkpoint hashes and final cell bindings were verified. All four repairs retain their initial gates when the final analysis recomputes them. See [completion](results/PUBLIC_COMPLETION.json) for recovery provenance, including the missing post-trajectory base-integrity receipt on retained Antidote s24.
 
 `reporting/` contains the table/plot renderer, independent point checker, geometry/output aggregators and report builder. Run `python reporting/render_cross_repair_report.py --results results/CROSS_REPAIR_RESULTS.json --out-dir <new-directory>` with Matplotlib installed to regenerate the numeric tables and figures without raw model data. The recount and diagnostic aggregators require the withheld source artifacts. `verify_provenance.py` also checks the final aggregates and reporting code.

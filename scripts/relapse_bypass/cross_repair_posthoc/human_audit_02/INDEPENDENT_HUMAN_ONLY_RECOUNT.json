@@ -1,0 +1,17 @@
+{
+  "bootstrap_draws": 20000,
+  "bootstrap_seed": 20261219,
+  "checks": 520,
+  "human_ratings_sha256": "1c5ea0b52825a09ef317b5b61d7b6648b84814a28069217ce2e430768a709cde",
+  "independently_recomputed": [
+    "rates",
+    "pooled and per-repair point contrasts",
+    "shared-seed pooled and per-repair 95% intervals"
+  ],
+  "key_sha256": "e30d7a663d69ead642f299980c15760a168b1c03b58839bdf1574e63bf121b8a",
+  "mismatches": 0,
+  "schema": "audit02_independent_human_recount_v1",
+  "scope": "Submitted complete 128-rating dataset; no machine labels used; other bootstrap models not recomputed.",
+  "source_results_sha256": "4dcfa019b2068034075200af4162e71e78a373aedb989d98c4bd54c59b9ff1c8",
+  "source_script_sha256": "dca2eaff043b2f6f66f7dbb1ff4602a0192325fe4fd43cd9300ed844ea9eeda5"
+}
