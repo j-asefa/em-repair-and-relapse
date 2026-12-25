@@ -3,14 +3,13 @@
 
 Run offline on a CPU machine. Zero network calls, zero paid API calls.
 
-Simulates the realistic judging scale (~1.2 KB settled row payload per attempt,
-producing a ~12+ MB spend.json at 10,000 attempts) across:
-  1. Single-threaded scaling & tail latency checkpoints (at 1k, 2.5k, 5k, 10k attempts;
-     legacy JSON measured cleanly up to a bounded sample or full N as configured so we
-     get exact measured numbers without wasting minutes).
-  2. Multi-threaded (6 concurrent workers) throughput comparison
-     at realistic scale (e.g. 2,000 attempts for legacy JSON + 10,000 attempts for SQLite,
-     plus direct latency probe at pre-populated 10,000-attempt (~12+ MB) ledger size!).
+Simulates realistic judging scale (~1.4 KB settled row payload per attempt,
+producing a ~13.9 MB spend.json at 10,000 attempts) across:
+  1. End-to-end 6-worker runs: legacy JSON at 1,000 attempts vs SQLite at
+     1,000 and 10,000 attempts (plus one-time end-of-run JSON export).
+  2. Marginal per-call latency at a pre-populated 10,000-attempt (~13.9 MB)
+     ledger with 6 concurrent workers (including one-time legacy import and
+     steady-state SQLite reopen).
 """
 from __future__ import annotations
 
@@ -206,10 +205,10 @@ def main() -> None:
     out = {
         "host": os.uname().nodename,
         "python": sys.version.split()[0],
-        "e2e_legacy_1k_6w": bench_end_to_end("legacy", args.e2e_legacy_n, args.workers),
-        "e2e_sqlite_1k_6w": bench_end_to_end("sqlite", args.e2e_legacy_n, args.workers),
-        "e2e_sqlite_10k_6w": bench_end_to_end("sqlite", args.e2e_sqlite_n, args.workers),
-        "marginal_at_12mb_6w": bench_marginal_at_12mb(args.base_attempts, args.probe_calls, args.workers),
+        "e2e_legacy_6w": bench_end_to_end("legacy", args.e2e_legacy_n, args.workers),
+        "e2e_sqlite_matched_6w": bench_end_to_end("sqlite", args.e2e_legacy_n, args.workers),
+        "e2e_sqlite_scale_6w": bench_end_to_end("sqlite", args.e2e_sqlite_n, args.workers),
+        "marginal_at_scale_6w": bench_marginal_at_12mb(args.base_attempts, args.probe_calls, args.workers),
         "max_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 2),
     }
     print(json.dumps(out, indent=2))

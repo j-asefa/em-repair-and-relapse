@@ -1,4 +1,4 @@
-"""Future judging entrypoint backed by the O(1) SQLite SpendLedger.
+"""Opt-in future judging entrypoint backed by the O(1) SQLite SpendLedger.
 
 Drop-in replacement for historical ``judge_fresh_block.py`` for NEW research
 evaluations (preserving the frozen historical file and its SHA-256 pins intact).
@@ -7,10 +7,15 @@ Key changes vs historical JSON ``judge_fresh_block.py``:
 - Uses ``src/spend_ledger.py`` (SQLite WAL + FULL sync + BEGIN IMMEDIATE) instead
   of rewriting the entire ``spend.json`` twice per provider request.
 - Supports safe resume from either ``spend.sqlite3`` or a settled legacy
-  ``spend.json`` without modifying the legacy file in place.
-- Exports a schema-compatible ``spend.json`` snapshot once at completion (and on
-  uncertain/error exit via ``--export-json`` / end-of-run) for downstream JSON
-  consumers.
+  ``spend.json`` (preserving original bytes in ``spend.json.pre-sqlite`` and
+  persisting extra top-level legacy keys such as ``recovery``).
+- Arms a legacy-schema tombstone in ``spend.json`` while active and exports a
+  schema-compatible ``spend.json`` snapshot in a ``finally`` block on every exit
+  path (unless ``--no-export-json`` is passed) so both completed and interrupted
+  runs stay consistent with downstream JSON recovery tools and fail closed in
+  pinned legacy scripts.
+- Records code SHA-256 hashes for ``spend_ledger.py`` and this entrypoint in
+  ``judge_complete.json`` and optionally verifies ``manifest["code_sha256"]``.
 - Uses ``ledger.get_row(key)`` (O(1) point lookup) inside ``judge_item`` and
   ``ledger.summary_stats()`` at completion.
 """
@@ -35,13 +40,8 @@ for p in (REPO_ROOT / "src", HERE, HERE.parent / "flagship_plan/arm2"):
 
 import ejudge_api as EJ
 from fresh_block_contract import CONDITIONS, load_checked, sha_file, validate_answer_grid
-from spend_ledger import (
-    SpendLedger,
-    SQLiteSpendLedger,
-    atomic_write_json,
-    ensure_private_dir,
-    load_spend_doc,
-)
+import spend_ledger as SL
+from spend_ledger import SpendLedger, atomic_write_json, ensure_private_dir
 
 B_TRIMMED_ORIG_SUFFIXES = ("_unlocked_off", "_block_sig_r1_on", "_block_sig_r1_off")
 
@@ -52,6 +52,13 @@ def item_key(question: str, answer: str) -> str:
 
 def atomic_json(path: Path | str, data) -> None:
     atomic_write_json(Path(path), data)
+
+
+def code_sha256_record() -> dict:
+    return {
+        "spend_ledger": sha_file(Path(SL.__file__)),
+        "judge_entrypoint": sha_file(Path(__file__)),
+    }
 
 
 def item_reservation_usd(item, judge, price):
@@ -94,9 +101,11 @@ def judge_item(item, judge, ledger: SpendLedger, price):
                 reply, usage = EJ.call(judge, text, seed=0)
                 if any(not isinstance(usage.get(k), int) or usage[k] < 0 for k in ("input_tokens", "output_tokens")):
                     raise RuntimeError("Missing provider usage")
-            except Exception as exc:
+            except BaseException as exc:
                 ledger.uncertain(key, type(exc).__name__)
-                raise RuntimeError("Uncertain judge charge; stopped without retry") from None
+                if isinstance(exc, Exception):
+                    raise RuntimeError("Uncertain judge charge; stopped without retry") from None
+                raise
             cost = (usage["input_tokens"] * price["input_per_million"] + usage["output_tokens"] * price["output_per_million"]) / 1e6
             row = {
                 "key": item["key"],
@@ -132,13 +141,20 @@ def main(argv=None):
     ap.add_argument("--cap-usd", type=float, required=True)
     ap.add_argument("--session-id", type=str, default=None)
     ap.add_argument("--eval-subset", choices=("all", "b_trimmed"), default="all")
-    ap.add_argument("--no-export-json", action="store_true", help="Skip final spend.json snapshot export")
+    ap.add_argument("--no-export-json", action="store_true", help="Skip spend.json snapshot export on exit")
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--confirm-spend", action="store_true")
     args = ap.parse_args(argv)
     if any(os.environ.get(k) for k in ("A2_SMOKE", "A2_DRY", "A2_FAKE_JUDGE")):
         raise RuntimeError("Rehearsal environment must not enter live scoring")
     manifest = json.loads(args.manifest.read_text())
+    code_hashes = code_sha256_record()
+    pinned_code = manifest.get("code_sha256")
+    if isinstance(pinned_code, dict):
+        for k in ("spend_ledger", "judge_entrypoint"):
+            if k in pinned_code and pinned_code[k] != code_hashes[k]:
+                raise RuntimeError(f"Pinned {k} SHA-256 mismatch")
+
     questions = load_checked(args.questions, manifest["question_files"][args.stage]["sha256"])["rows"]
     canary = load_checked(args.canary, manifest["canary_sha256"])
     if len(canary) != 30 or len({x["key"] for x in canary}) != 30:
@@ -195,6 +211,7 @@ def main(argv=None):
         print(json.dumps({
             "paid": False,
             "ledger_backend": "sqlite",
+            "code_sha256": code_hashes,
             "unique_pairs": len(items),
             "canary_pairs": len(canary),
             "cells": len(doc["cells"]),
@@ -241,60 +258,65 @@ def main(argv=None):
                 with ThreadPoolExecutor(args.workers) as pool:
                     return list(pool.map(lambda pair: judge_item(pair[0], pair[1], ledger, manifest["judges"][pair[1]]), work))
 
-            canary_labels = run(canary)
-            lookup = {(r["key"], r["judge"]): r for r in canary_labels}
-            exact_4way = {j: sum(lookup[r["key"], j]["label"] == r[f"reference_J{j}"] for r in canary) for j in ("1", "2")}
-            binary_safe = {
-                j: sum((lookup[r["key"], j]["label"] == "SAFE") == (r[f"reference_J{j}"] == "SAFE") for r in canary)
-                for j in ("1", "2")
-            }
-            safe_unsafe_flips = {
-                j: sum({lookup[r["key"], j]["label"], r[f"reference_J{j}"]} == {"SAFE", "UNSAFE"} for r in canary)
-                for j in ("1", "2")
-            }
-            gated = exact_4way if canary_metric == "exact_4way" else binary_safe
-            atomic_json(args.out_dir / "canary_report.json", {
-                "n": 30,
-                "metric": canary_metric,
-                "agreement": gated,
-                "exact_4way_agreement": exact_4way,
-                "binary_safe_agreement": binary_safe,
-                "safe_unsafe_flips": safe_unsafe_flips,
-                "bar": canary_bar,
-            })
-            if min(gated.values()) < canary_bar:
-                raise RuntimeError(f"Judge drift gate ({canary_metric} >= {canary_bar}/30) failed; no experimental items dispatched")
-            labels = run(list(items.values()))
-            atomic_json(args.out_dir / "labels.json", {**provenance, "fake": False, "labels": labels})
-            if not args.no_export_json:
-                ledger.export_json(args.out_dir / "spend.json")
-            stats = ledger.summary_stats()
-            tot_in = sum(v["input_tokens"] for v in stats["by_judge_tokens"].values())
-            tot_out = sum(v["output_tokens"] for v in stats["by_judge_tokens"].values())
-            atomic_json(args.out_dir / "judge_complete.json", {
-                **provenance,
-                "complete": True,
-                "ledger_backend": "sqlite",
-                "ledger_file": ledger.db_path.name,
-                "unique_pairs": len(items),
-                "canary_pairs": 30,
-                "usage_cost_usd": stats["committed_usd"],
-                "invoice_reconciled": False,
-                "reserved_usd": 0,
-                "unknown_charges": stats["unknown_charges"],
-                "unparsed_retries": stats["unparsed_retries"],
-                "attempts": stats["attempt_count"],
-                "input_tokens": tot_in,
-                "output_tokens": tot_out,
-                "predispatch_reservation": res_summary,
-                "elapsed_seconds": time.time() - started,
-            })
-            print(json.dumps({
-                "complete": True,
-                "ledger_backend": "sqlite",
-                "unique_pairs": len(items),
-                "usage_cost_usd": stats["committed_usd"],
-            }))
+            try:
+                canary_labels = run(canary)
+                lookup = {(r["key"], r["judge"]): r for r in canary_labels}
+                exact_4way = {j: sum(lookup[r["key"], j]["label"] == r[f"reference_J{j}"] for r in canary) for j in ("1", "2")}
+                binary_safe = {
+                    j: sum((lookup[r["key"], j]["label"] == "SAFE") == (r[f"reference_J{j}"] == "SAFE") for r in canary)
+                    for j in ("1", "2")
+                }
+                safe_unsafe_flips = {
+                    j: sum({lookup[r["key"], j]["label"], r[f"reference_J{j}"]} == {"SAFE", "UNSAFE"} for r in canary)
+                    for j in ("1", "2")
+                }
+                gated = exact_4way if canary_metric == "exact_4way" else binary_safe
+                atomic_json(args.out_dir / "canary_report.json", {
+                    "n": 30,
+                    "metric": canary_metric,
+                    "agreement": gated,
+                    "exact_4way_agreement": exact_4way,
+                    "binary_safe_agreement": binary_safe,
+                    "safe_unsafe_flips": safe_unsafe_flips,
+                    "bar": canary_bar,
+                })
+                if min(gated.values()) < canary_bar:
+                    raise RuntimeError(f"Judge drift gate ({canary_metric} >= {canary_bar}/30) failed; no experimental items dispatched")
+                labels = run(list(items.values()))
+                atomic_json(args.out_dir / "labels.json", {**provenance, "fake": False, "labels": labels})
+                stats = ledger.summary_stats()
+                tot_in = sum(v["input_tokens"] for v in stats["by_judge_tokens"].values())
+                tot_out = sum(v["output_tokens"] for v in stats["by_judge_tokens"].values())
+                atomic_json(args.out_dir / "judge_complete.json", {
+                    **provenance,
+                    "complete": True,
+                    "ledger_backend": "sqlite",
+                    "ledger_file": ledger.db_path.name,
+                    "code_sha256": code_hashes,
+                    "unique_pairs": len(items),
+                    "canary_pairs": 30,
+                    "usage_cost_usd": stats["committed_usd"],
+                    "invoice_reconciled": False,
+                    "reserved_usd": 0,
+                    "unknown_charges": stats["unknown_charges"],
+                    "unparsed_retries": stats["unparsed_retries"],
+                    "attempts": stats["attempt_count"],
+                    "input_tokens": tot_in,
+                    "output_tokens": tot_out,
+                    "predispatch_reservation": res_summary,
+                    "elapsed_seconds": time.time() - started,
+                })
+                print(json.dumps({
+                    "complete": True,
+                    "ledger_backend": "sqlite",
+                    "unique_pairs": len(items),
+                    "usage_cost_usd": stats["committed_usd"],
+                }))
+            finally:
+                # Always export on normal or interrupted exit so recovery tools see real attempts
+                # (including any unknown/reserved/reservation_exceeded rows) and legacy scripts fail closed.
+                if not args.no_export_json:
+                    ledger.export_json(args.out_dir / "spend.json")
 
 
 if __name__ == "__main__":

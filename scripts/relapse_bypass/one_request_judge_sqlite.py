@@ -2,8 +2,9 @@
 
 Reuses ``judge_fresh_block_sqlite.py`` (O(1) SQLite WAL+FULL SpendLedger) with
 single-request HTTP transport for Judge 1 (zero automatic SDK retries) and the
-standard OpenAI single-request HTTP transport for Judge 2. No credentials are
-printed or stored by this module.
+standard OpenAI single-request HTTP transport for Judge 2. Supports optional
+``--transport-export <path>`` code SHA-256 verification mirroring the frozen
+study transport gate. No credentials are printed or stored by this module.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import sys
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[1]
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import judge_fresh_block_sqlite as J
@@ -71,13 +73,50 @@ def verify_access(token):
         raise RuntimeError("Judge availability changed")
 
 
+def verify_transport_export(export_path: Path) -> None:
+    """Verify code SHA-256 pins in a TRANSPORT_EXPORT.json record relative to repo root or export parent."""
+    record = json.loads(Path(export_path).read_text(encoding="utf-8"))
+    pins = record.get("code_sha256")
+    if not isinstance(pins, dict) or not pins:
+        raise RuntimeError(f"Invalid transport export missing code_sha256: {export_path}")
+    base_dir = Path(export_path).resolve().parent.parent
+    for rel_path, expected in pins.items():
+        candidate = REPO_ROOT / rel_path
+        if not candidate.is_file():
+            candidate = base_dir / rel_path
+        if not candidate.is_file() or J.sha_file(candidate) != expected:
+            raise RuntimeError(f"Transport or scorer implementation changed: {rel_path}")
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv == ["--verify-access-only"]:
         verify_access(credential())
-        print(json.dumps({"access_verified": True, "model_calls": 0, "ledger_backend": "sqlite"}))
+        print(json.dumps({
+            "access_verified": True,
+            "model_calls": 0,
+            "ledger_backend": "sqlite",
+            "code_sha256": {**J.code_sha256_record(), "transport_wrapper": J.sha_file(Path(__file__))},
+        }))
         return
-    if "--check-only" not in argv:
+
+    filtered = []
+    transport_export: Path | None = None
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--transport-export":
+            if i + 1 >= len(argv):
+                raise RuntimeError("--transport-export requires a path")
+            transport_export = Path(argv[i + 1])
+            i += 2
+        else:
+            filtered.append(argv[i])
+            i += 1
+
+    if transport_export is not None:
+        verify_transport_export(transport_export)
+
+    if "--check-only" not in filtered:
         token = credential()
         verify_access(token)
 
@@ -88,7 +127,7 @@ def main(argv=None):
 
         J.EJ.call = dispatch
     try:
-        J.main(argv)
+        J.main(filtered)
     finally:
         J.EJ.call = ORIGINAL_CALL
 
