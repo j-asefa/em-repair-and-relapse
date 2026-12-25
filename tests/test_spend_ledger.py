@@ -122,9 +122,35 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 self.assertTrue(sql.reserve("1:b:0", 0.6))
                 sql.uncertain("1:b:0", "TimeoutError")
 
-            # Pinned legacy SpendLedger MUST fail closed on d1/spend.json (tombstone has unknown attempt)
+            # Pinned legacy SpendLedger MUST fail closed on d1/spend.json (tombstone has sqlite_ledger_active)
             with self.assertRaisesRegex(RuntimeError, "reconciliation"):
                 LegacyJ.SpendLedger(d1 / "spend.json", 1.0, prov)
+
+            # Blocker A: prepare_judge_recovery AND load_spend_doc MUST ALSO refuse the tombstone!
+            sys.path.insert(0, str(REPO_ROOT / "scripts/relapse_bypass/fresh_followup/analysis"))
+            import prepare_judge_recovery as PJR
+
+            with self.assertRaises(ValueError):
+                PJR.prepare(d1 / "spend.json", root / "rec_from_tombstone", recovery_id="rec-bad")
+            self.assertFalse((root / "rec_from_tombstone").exists())
+            with self.assertRaisesRegex(RuntimeError, "tombstone"):
+                load_spend_doc(d1 / "spend.json")
+
+            # Blocker B: unrelated 100-row SQLite DB MUST NOT be deleted or overwritten!
+            unrel_dir = root / "unrelated_db"
+            unrel_dir.mkdir()
+            unrel_db = unrel_dir / "results.db"
+            uc = sqlite3.connect(str(unrel_db))
+            uc.execute("CREATE TABLE experiments (id INTEGER PRIMARY KEY, val TEXT)")
+            uc.executemany("INSERT INTO experiments (val) VALUES (?)", [(f"row_{i}",) for i in range(100)])
+            uc.commit()
+            uc.close()
+            with self.assertRaisesRegex(RuntimeError, "unrelated or corrupt SQLite"):
+                SpendLedger(unrel_db, 5.0, prov)
+            self.assertFalse((unrel_dir / "results.json").exists())
+            uc2 = sqlite3.connect(str(unrel_db))
+            self.assertEqual(uc2.execute("SELECT COUNT(*) FROM experiments").fetchone()[0], 100)
+            uc2.close()
 
             # 1b. External write to spend.json after SQLite took over MUST be detected & refused on reopen
             d2 = root / "case1b"
@@ -176,7 +202,15 @@ class SpendLedgerCoreTests(unittest.TestCase):
             orig = _legacy_doc(
                 4.95,
                 prov,
-                {"1:old:0": {"status": "settled", "reserved_usd": 0.05, "usage_cost_usd": 0.004, "row": _sample_row("old")}},
+                {
+                    "1:old:0": {
+                        "status": "settled",
+                        "reserved_usd": 0.05,
+                        "usage_cost_usd": 0.004,
+                        "is_malformed_replacement": True,
+                        "row": _sample_row("old"),
+                    }
+                },
                 recovery=rec_block,
             )
             orig_bytes = (json.dumps(orig, indent=2) + "\n").encode("utf-8")
@@ -185,16 +219,35 @@ class SpendLedgerCoreTests(unittest.TestCase):
             with SpendLedger(root / "spend.json", 4.95, prov) as ledger:
                 # Original bytes preserved at spend.json.pre-sqlite
                 self.assertEqual((root / "spend.json.pre-sqlite").read_bytes(), orig_bytes)
-                # Recovery block visible in doc view, to_dict, load_spend_doc, and exported JSON
+                # Recovery block & per-attempt extra keys preserved everywhere
                 self.assertEqual(ledger.doc["recovery"], rec_block)
+                self.assertTrue(ledger.get_attempt("1:old:0")["is_malformed_replacement"])
                 self.assertTrue(ledger.reserve("1:new:0", 0.05))
                 ledger.settle("1:new:0", _sample_row("new"), 0.002)
 
                 exported_path = ledger.export_json(root / "spend.json")
                 exp_doc = load_spend_doc(exported_path)
                 self.assertEqual(exp_doc["recovery"], rec_block)
+                self.assertTrue(exp_doc["attempts"]["1:old:0"]["is_malformed_replacement"])
                 self.assertEqual(set(exp_doc["attempts"].keys()), {"1:old:0", "1:new:0"})
                 self.assertEqual(load_spend_doc(ledger.db_path)["recovery"], rec_block)
+
+                # Non-sibling export refuses ledger's own files and uses atomic no-clobber
+                with self.assertRaisesRegex(RuntimeError, "internal ledger file"):
+                    ledger.export_json(ledger.db_path)
+                with self.assertRaisesRegex(RuntimeError, "internal ledger file"):
+                    ledger.export_json(root / "spend.json.pre-sqlite")
+                non_sib = root / "snapshot.json"
+                ledger.export_json(non_sib)
+                with self.assertRaises(FileExistsError):
+                    ledger.export_json(non_sib)
+                ledger.export_json(non_sib, overwrite=True)
+                # Exporting to a group/world-writable non-ledger dir succeeds
+                shared_out = root / "shared_0775"
+                shared_out.mkdir(mode=0o775)
+                os.chmod(shared_out, 0o775)
+                ledger.export_json(shared_out / "exported.json")
+                self.assertTrue((shared_out / "exported.json").is_file())
 
                 # If spend.json is modified out-of-band, export_json() refuses to overwrite it
                 (root / "spend.json").write_text('{"tampered": true}\n')
@@ -289,7 +342,7 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 for sidecar in (
                     Path(str(db) + "-wal"),
                     Path(str(db) + "-shm"),
-                    existing_parent / ".spend.sqlite3.init.lock",
+                    existing_parent / ".spend.init.lock",
                     existing_parent / "spend.json",
                 ):
                     if sidecar.exists():
@@ -320,7 +373,7 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 "1:old0:0": {"status": "settled", "reserved_usd": 0.05, "usage_cost_usd": 0.003, "row": _sample_row("old0")}
             })
 
-            # Cap and provenance mismatch MUST be refused on legacy import without creating DB
+            # Cap, provenance, non-settled status, and session_id mismatches MUST be refused without creating DB
             bad_cap_dir = root / "bad_cap"
             bad_cap_dir.mkdir()
             (bad_cap_dir / "spend.json").write_text(json.dumps(legacy_doc))
@@ -330,6 +383,39 @@ class SpendLedgerCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "cap or provenance"):
                 SpendLedger(bad_cap_dir / "spend.json", 10.0, {"t": "wrong_prov"})
             self.assertFalse((bad_cap_dir / "spend.sqlite3").exists())
+
+            for bad_status in ("unknown", "reserved"):
+                st_dir = root / f"bad_{bad_status}"
+                st_dir.mkdir()
+                (st_dir / "spend.json").write_text(json.dumps(_legacy_doc(10.0, prov, {
+                    "1:bad:0": {"status": bad_status, "reserved_usd": 0.05}
+                })))
+                with self.assertRaisesRegex(RuntimeError, "reconciliation"):
+                    SpendLedger(st_dir / "spend.json", 10.0, prov)
+                self.assertFalse((st_dir / "spend.sqlite3").exists())
+
+            sess_dir = root / "bad_sess"
+            sess_dir.mkdir()
+            (sess_dir / "spend.json").write_text(json.dumps(_legacy_doc(10.0, prov, {}, session_id="sess-orig")))
+            with self.assertRaisesRegex(RuntimeError, "session_id"):
+                SpendLedger(sess_dir / "spend.json", 10.0, prov, session_id=None)
+            with self.assertRaisesRegex(RuntimeError, "session_id"):
+                SpendLedger(sess_dir / "spend.json", 10.0, prov, session_id="sess-other")
+            self.assertFalse((sess_dir / "spend.sqlite3").exists())
+
+            # Should-fix 3: crash-window recovery with pending_json_sha256 committed in ledger_meta
+            pend_dir = root / "pending_sha"
+            pend_dir.mkdir()
+            with SpendLedger(pend_dir / "spend.sqlite3", 10.0, prov) as pl:
+                self.assertTrue(pl.reserve("1:ok:0", 0.05))
+                pl.settle("1:ok:0", _sample_row("ok"), 0.002)
+                doc_bytes = (json.dumps(pl.to_dict(), indent=2, sort_keys=True) + "\n").encode("utf-8")
+                pend_sha = SL._sha256_bytes(doc_bytes)
+                pl._conn.execute("UPDATE ledger_meta SET pending_json_sha256 = ? WHERE id = 1", (pend_sha,))
+                (pend_dir / "spend.json").write_bytes(doc_bytes)
+            # Reopen succeeds cleanly even if process died after writing spend.json before finalizing last_exported_sha
+            with SpendLedger(pend_dir / "spend.sqlite3", 10.0, prov) as pl2:
+                self.assertAlmostEqual(pl2.committed(), 0.002, places=12)
 
             # 6 concurrent threads racing on spend.json migration
             t_dir = root / "th_mig"
@@ -425,10 +511,10 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 ("reservation_exceeded", _sample_row("k"), 0.99, RuntimeError),
             ):
                 db = Path(td) / f"waiter_{case_name}.sqlite3"
-                with SpendLedger(db, 5.0, {"t": case_name}) as ledger:
+                with SpendLedger(db, 5.0, {"t": case_name}) as ledger, SpendLedger(db, 5.0, {"t": case_name}) as other:
                     self.assertTrue(ledger.reserve("1:dup:0", 0.05))
                     # Replace the Event's wait() with a deterministic signal when the waiter actually blocks
-                    orig_ev, owner_tid = ledger._inflight["1:dup:0"]
+                    orig_ev, _owner_tid = ledger._inflight["1:dup:0"]
                     waiter_blocked = threading.Event()
                     orig_wait = orig_ev.wait
 
@@ -461,6 +547,9 @@ class SpendLedgerCoreTests(unittest.TestCase):
                     self.assertEqual(len(waiter_outcome), 1)
                     self.assertEqual(waiter_outcome[0][0], "raised")
                     self.assertIs(waiter_outcome[0][1], RuntimeError)
+                    # Should-fix 7: verify durable stop persisted to SQLite blocks second open handle!
+                    with self.assertRaisesRegex(RuntimeError, "stopped"):
+                        other.reserve("1:after_settle_err:0", 0.01)
 
     def test_hard_crash_after_reserve_blocks_replay_and_readonly_cli_export(self):
         """SIGKILL/os._exit after reserve() blocks replay; read-only CLI export recovers interrupted state."""
@@ -482,7 +571,7 @@ class SpendLedgerCoreTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "reconciliation"):
                 LegacyJ.SpendLedger(Path(td) / "spend.json", 5.0, {"run": "crash"})
 
-            # Read-only CLI export extracts the exact reserved attempt for recovery staging
+            # Read-only CLI export extracts the exact reserved attempt and refuses overwrite/internal files
             exported = Path(td) / "interrupted_export.json"
             exp_proc = subprocess.run(
                 [sys.executable, str(REPO_ROOT / "src/spend_ledger.py"), "export", str(db), str(exported)],
@@ -494,6 +583,10 @@ class SpendLedgerCoreTests(unittest.TestCase):
             doc = load_spend_doc(exported)
             self.assertEqual(doc["attempts"]["1:k_crash:0"]["status"], "reserved")
             self.assertAlmostEqual(doc["attempts"]["1:k_crash:0"]["reserved_usd"], 0.07)
+            with self.assertRaises(FileExistsError):
+                export_sqlite_readonly(db, exported)
+            with self.assertRaisesRegex(RuntimeError, "internal ledger file"):
+                export_sqlite_readonly(db, db)
 
     def test_uncertain_fail_closed_before_io_double_settle_and_settled_uncertain(self):
         """Findings 3 & 13: uncertain() sets stopped=True before I/O; double settle() refused."""
@@ -750,6 +843,33 @@ class SpendLedgerCoreTests(unittest.TestCase):
             finally:
                 os.chmod(ro_dir, 0o700)
 
+            # Should-fix 1: non-empty -wal in 0500 dir MUST raise instead of silently dropping WAL via immutable=1
+            wal_dir = Path(td) / "ro_wal_dir"
+            wal_dir.mkdir(mode=0o700)
+            wal_db = wal_dir / "spend.sqlite3"
+            # Crash a child after reserve() so an uncheckpointed -wal exists
+            code = (
+                f"import os, sys; sys.path.insert(0, {str(REPO_ROOT / 'src')!r}); "
+                f"from spend_ledger import SpendLedger; "
+                f"l = SpendLedger({str(wal_db)!r}, 5.0, {{'t': 'ro_wal'}}); "
+                f"assert l.reserve('1:unckpt:0', 0.09); "
+                f"os._exit(137)"
+            )
+            proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 137)
+            wal_sidecar = Path(str(wal_db) + "-wal")
+            shm_sidecar = Path(str(wal_db) + "-shm")
+            self.assertTrue(wal_sidecar.exists() and wal_sidecar.stat().st_size > 0)
+            # Remove -shm so mode=ro cannot open/create -shm inside a 0500 read-only dir
+            if shm_sidecar.exists():
+                shm_sidecar.unlink()
+            os.chmod(wal_dir, 0o500)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "non-empty"):
+                    load_spend_doc(wal_db)
+            finally:
+                os.chmod(wal_dir, 0o700)
+
     def test_startup_and_hot_path_zero_full_scans_and_zero_hot_json_writes(self):
         """Finding 10: EXPLAIN QUERY PLAN uses index on startup & PK on hot path; zero spend.json writes."""
         with tempfile.TemporaryDirectory() as td:
@@ -905,10 +1025,51 @@ class SpendLedgerCoreTests(unittest.TestCase):
             self.assertIn("unknown", statuses)
             self.assertNotIn(SL.TOMBSTONE_ATTEMPT_KEY, exported_err["attempts"])
 
-            # Verify pinned code_sha256 mismatch is rejected
+            # Should-fix 2: failed export on success path MUST NOT write judge_complete.json
+            fail_exp_dir = root / "fail_export_out"
+            with patch.object(JS.EJ, "call", return_value=("SAFE\nOK.", {"input_tokens": 100, "output_tokens": 10})), \
+                 patch.object(JS.SpendLedger, "export_json", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    JS.main([
+                        "--manifest", str(manifest), "--stage", "pilot", "--questions", str(questions),
+                        "--answers", str(answers), "--canary", str(canary), "--out-dir", str(fail_exp_dir),
+                        "--workers", "1", "--cap-usd", "4", "--confirm-spend",
+                    ])
+            self.assertFalse((fail_exp_dir / "judge_complete.json").exists())
+
+            # Verify SIGTERM handler raises SystemExit so judge_item calls uncertain() and finally exports spend.json
+            sig_dir = root / "sigterm_out"
+            sig_code = (
+                f"import os, signal, sys\n"
+                f"sys.path.insert(0, {str(REPO_ROOT / 'scripts/relapse_bypass')!r})\n"
+                f"import judge_fresh_block_sqlite as JS\n"
+                f"def on_call(judge, text, seed=0):\n"
+                f"    os.kill(os.getpid(), signal.SIGTERM)\n"
+                f"    raise InterruptedError('sigterm')\n"
+                f"JS.EJ.call = on_call\n"
+                f"JS.main([\n"
+                f"    '--manifest', {str(manifest)!r}, '--stage', 'pilot',\n"
+                f"    '--questions', {str(questions)!r}, '--answers', {str(answers)!r},\n"
+                f"    '--canary', {str(canary)!r}, '--out-dir', {str(sig_dir)!r},\n"
+                f"    '--workers', '1', '--cap-usd', '4', '--confirm-spend',\n"
+                f"])\n"
+            )
+            sig_proc = subprocess.run([sys.executable, "-c", sig_code], capture_output=True, text=True)
+            self.assertNotEqual(sig_proc.returncode, 0, sig_proc.stderr)
+            self.assertFalse((sig_dir / "judge_complete.json").exists())
+            sig_doc = load_spend_doc(sig_dir / "spend.json")
+            self.assertIn("unknown", [a["status"] for a in sig_doc["attempts"].values()])
+            self.assertNotIn(SL.TOMBSTONE_ATTEMPT_KEY, sig_doc["attempts"])
+
+            # Verify pinned code_sha256 mismatch AND unknown key are rejected
             bad_manifest = save("bad_manifest.json", {**manifest_data, "code_sha256": {"spend_ledger": "0" * 64}})
             with self.assertRaisesRegex(RuntimeError, "SHA-256 mismatch"):
                 JS.main(["--manifest", str(bad_manifest), "--stage", "pilot", "--questions", str(questions),
+                         "--answers", str(answers), "--canary", str(canary), "--out-dir", str(out_dir),
+                         "--cap-usd", "4", "--check-only"])
+            unk_key_manifest = save("unk_manifest.json", {**manifest_data, "code_sha256": {"bogus_key": "0" * 64}})
+            with self.assertRaisesRegex(RuntimeError, "Unknown keys"):
+                JS.main(["--manifest", str(unk_key_manifest), "--stage", "pilot", "--questions", str(questions),
                          "--answers", str(answers), "--canary", str(canary), "--out-dir", str(out_dir),
                          "--cap-usd", "4", "--check-only"])
 
@@ -921,6 +1082,7 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 "code_sha256": {
                     "src/spend_ledger.py": JS.code_sha256_record()["spend_ledger"],
                     "scripts/relapse_bypass/judge_fresh_block_sqlite.py": JS.code_sha256_record()["judge_entrypoint"],
+                    "scripts/relapse_bypass/one_request_judge_sqlite.py": JS.sha_file(Path(ORJ.__file__)),
                 }
             }))
             with patch.object(ORJ, "credential") as cred, patch.object(ORJ, "verify_access") as ver, patch.object(
@@ -931,8 +1093,24 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 ver.assert_not_called()
                 jmain.assert_called_once_with(["--check-only", "--manifest", "m.json"])
 
+            # Missing required running SQLite pins (e.g., pinning only frozen legacy file) MUST be rejected
+            incomplete_export = Path(td) / "INCOMPLETE_TRANSPORT_EXPORT.json"
+            incomplete_export.write_text(json.dumps({
+                "code_sha256": {
+                    "scripts/relapse_bypass/judge_fresh_block.py": JS.sha_file(REPO_ROOT / "scripts/relapse_bypass/judge_fresh_block.py"),
+                }
+            }))
+            with self.assertRaisesRegex(RuntimeError, "must pin running SQLite"):
+                ORJ.main(["--transport-export", str(incomplete_export), "--check-only", "--manifest", "m.json"])
+
             bad_export = Path(td) / "BAD_TRANSPORT_EXPORT.json"
-            bad_export.write_text(json.dumps({"code_sha256": {"src/spend_ledger.py": "f" * 64}}))
+            bad_export.write_text(json.dumps({
+                "code_sha256": {
+                    "src/spend_ledger.py": "f" * 64,
+                    "scripts/relapse_bypass/judge_fresh_block_sqlite.py": JS.code_sha256_record()["judge_entrypoint"],
+                    "scripts/relapse_bypass/one_request_judge_sqlite.py": JS.sha_file(Path(ORJ.__file__)),
+                }
+            }))
             with self.assertRaisesRegex(RuntimeError, "Transport or scorer implementation changed"):
                 ORJ.main(["--transport-export", str(bad_export), "--check-only", "--manifest", "m.json"])
 

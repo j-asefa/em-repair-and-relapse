@@ -2,12 +2,14 @@
 
 Reuses ``judge_fresh_block_sqlite.py`` (O(1) SQLite WAL+FULL SpendLedger) with
 single-request HTTP transport for Judge 1 (zero automatic SDK retries) and the
-standard OpenAI single-request HTTP transport for Judge 2. Supports optional
-``--transport-export <path>`` code SHA-256 verification mirroring the frozen
-study transport gate. No credentials are printed or stored by this module.
+standard OpenAI single-request HTTP transport for Judge 2. Supports
+``--transport-export <path>`` code SHA-256 verification requiring pins for the
+running SQLite ledger, entrypoint, and transport wrapper. No credentials are
+printed or stored by this module.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -24,6 +26,11 @@ import judge_fresh_block_sqlite as J
 API = "https://api.anthropic.com/v1"
 VERSION = "2026-10-21"
 ORIGINAL_CALL = J.EJ.call
+REQUIRED_TRANSPORT_PIN_PATHS = (
+    "src/spend_ledger.py",
+    "scripts/relapse_bypass/judge_fresh_block_sqlite.py",
+    "scripts/relapse_bypass/one_request_judge_sqlite.py",
+)
 
 
 def post_once(text, token, *, url=API + "/messages"):
@@ -74,11 +81,16 @@ def verify_access(token):
 
 
 def verify_transport_export(export_path: Path) -> None:
-    """Verify code SHA-256 pins in a TRANSPORT_EXPORT.json record relative to repo root or export parent."""
+    """Verify code SHA-256 pins in a TRANSPORT_EXPORT.json record, requiring pins for all running SQLite files."""
     record = json.loads(Path(export_path).read_text(encoding="utf-8"))
     pins = record.get("code_sha256")
     if not isinstance(pins, dict) or not pins:
         raise RuntimeError(f"Invalid transport export missing code_sha256: {export_path}")
+    missing = [p for p in REQUIRED_TRANSPORT_PIN_PATHS if p not in pins]
+    if missing:
+        raise RuntimeError(
+            f"Transport export must pin running SQLite scorer files; missing: {missing}"
+        )
     base_dir = Path(export_path).resolve().parent.parent
     for rel_path, expected in pins.items():
         candidate = REPO_ROOT / rel_path
@@ -100,21 +112,12 @@ def main(argv=None):
         }))
         return
 
-    filtered = []
-    transport_export: Path | None = None
-    i = 0
-    while i < len(argv):
-        if argv[i] == "--transport-export":
-            if i + 1 >= len(argv):
-                raise RuntimeError("--transport-export requires a path")
-            transport_export = Path(argv[i + 1])
-            i += 2
-        else:
-            filtered.append(argv[i])
-            i += 1
+    ap = argparse.ArgumentParser(add_help=False)
+    ap.add_argument("--transport-export", type=Path, default=None)
+    known, filtered = ap.parse_known_args(argv)
 
-    if transport_export is not None:
-        verify_transport_export(transport_export)
+    if known.transport_export is not None:
+        verify_transport_export(known.transport_export)
 
     if "--check-only" not in filtered:
         token = credential()

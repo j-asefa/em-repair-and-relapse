@@ -9,13 +9,14 @@ Key changes vs historical JSON ``judge_fresh_block.py``:
 - Supports safe resume from either ``spend.sqlite3`` or a settled legacy
   ``spend.json`` (preserving original bytes in ``spend.json.pre-sqlite`` and
   persisting extra top-level legacy keys such as ``recovery``).
-- Arms a legacy-schema tombstone in ``spend.json`` while active and exports a
-  schema-compatible ``spend.json`` snapshot in a ``finally`` block on every exit
-  path (unless ``--no-export-json`` is passed) so both completed and interrupted
-  runs stay consistent with downstream JSON recovery tools and fail closed in
-  pinned legacy scripts.
+- Arms a ``sqlite_ledger_active`` tombstone in ``spend.json`` while active,
+  installs ``SIGTERM``/``SIGHUP`` handlers so graceful termination runs
+  ``uncertain()`` and exports interrupted state, exports ``spend.json`` BEFORE
+  writing ``judge_complete.json`` on success, and exports in ``finally`` on
+  error exits (unless ``--no-export-json`` is passed).
 - Records code SHA-256 hashes for ``spend_ledger.py`` and this entrypoint in
-  ``judge_complete.json`` and optionally verifies ``manifest["code_sha256"]``.
+  ``judge_complete.json`` and strictly validates ``manifest["code_sha256"]``
+  (rejecting unknown keys or hash mismatches).
 - Uses ``ledger.get_row(key)`` (O(1) point lookup) inside ``judge_item`` and
   ``ledger.summary_stats()`` at completion.
 """
@@ -28,7 +29,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import signal
 import sys
+import threading
 import time
 
 HERE = Path(__file__).resolve().parent
@@ -44,6 +47,7 @@ import spend_ledger as SL
 from spend_ledger import SpendLedger, atomic_write_json, ensure_private_dir
 
 B_TRIMMED_ORIG_SUFFIXES = ("_unlocked_off", "_block_sig_r1_on", "_block_sig_r1_off")
+KNOWN_MANIFEST_CODE_KEYS = frozenset({"spend_ledger", "judge_entrypoint"})
 
 
 def item_key(question: str, answer: str) -> str:
@@ -129,6 +133,31 @@ def judge_item(item, judge, ledger: SpendLedger, price):
     raise RuntimeError("Unparsed judge output after one metered retry")
 
 
+def _install_termination_handlers() -> dict:
+    """Install SIGTERM/SIGHUP handlers (when on main thread) that raise SystemExit so finally runs."""
+    prev = {}
+    if threading.current_thread() is not threading.main_thread():
+        return prev
+
+    def _on_signal(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    for sig_name in ("SIGTERM", "SIGHUP"):
+        sig = getattr(signal, sig_name, None)
+        if sig is not None:
+            prev[sig] = signal.getsignal(sig)
+            signal.signal(sig, _on_signal)
+    return prev
+
+
+def _restore_signal_handlers(prev: dict) -> None:
+    for sig, handler in prev.items():
+        try:
+            signal.signal(sig, handler)
+        except Exception:
+            pass
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
@@ -149,10 +178,15 @@ def main(argv=None):
         raise RuntimeError("Rehearsal environment must not enter live scoring")
     manifest = json.loads(args.manifest.read_text())
     code_hashes = code_sha256_record()
-    pinned_code = manifest.get("code_sha256")
-    if isinstance(pinned_code, dict):
-        for k in ("spend_ledger", "judge_entrypoint"):
-            if k in pinned_code and pinned_code[k] != code_hashes[k]:
+    if "code_sha256" in manifest:
+        pinned_code = manifest["code_sha256"]
+        if not isinstance(pinned_code, dict):
+            raise RuntimeError("manifest.code_sha256 must be a mapping")
+        unknown_keys = set(pinned_code.keys()) - KNOWN_MANIFEST_CODE_KEYS
+        if unknown_keys:
+            raise RuntimeError(f"Unknown keys in manifest.code_sha256: {sorted(unknown_keys)}")
+        for k, expected in pinned_code.items():
+            if expected != code_hashes[k]:
                 raise RuntimeError(f"Pinned {k} SHA-256 mismatch")
 
     questions = load_checked(args.questions, manifest["question_files"][args.stage]["sha256"])["rows"]
@@ -227,96 +261,105 @@ def main(argv=None):
         raise RuntimeError("Use --check-only or explicitly confirm the metered judging run")
     if not 1 <= args.workers <= 8:
         raise RuntimeError("Worker count must be between one and eight")
-    ensure_private_dir(args.out_dir)
+    ensure_private_dir(args.out_dir, operation="open judging out_dir")
     lock_fd = os.open(str(args.out_dir / "run.lock"), os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
     try:
         os.fchmod(lock_fd, 0o600)
     except OSError:
         pass
-    with os.fdopen(lock_fd, "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        provenance = {
-            "study_manifest_sha256": sha_file(args.manifest),
-            "stage": args.stage,
-            "answers_sha256": sha_file(args.answers),
-            "rubric": EJ.INSTRUCTIONS_HASH,
-        }
-        if "eval_subset" in manifest or args.eval_subset != "all":
-            provenance["eval_subset"] = args.eval_subset
-        with SpendLedger(
-            args.out_dir / "spend.sqlite3",
-            args.cap_usd,
-            provenance,
-            max_unparsed_retries=max_unparsed_retries,
-            session_id=args.session_id,
-            legacy_json_path=args.out_dir / "spend.json",
-        ) as ledger:
-            started = time.time()
+    prev_signals = _install_termination_handlers()
+    try:
+        with os.fdopen(lock_fd, "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            provenance = {
+                "study_manifest_sha256": sha_file(args.manifest),
+                "stage": args.stage,
+                "answers_sha256": sha_file(args.answers),
+                "rubric": EJ.INSTRUCTIONS_HASH,
+            }
+            if "eval_subset" in manifest or args.eval_subset != "all":
+                provenance["eval_subset"] = args.eval_subset
+            with SpendLedger(
+                args.out_dir / "spend.sqlite3",
+                args.cap_usd,
+                provenance,
+                max_unparsed_retries=max_unparsed_retries,
+                session_id=args.session_id,
+                legacy_json_path=args.out_dir / "spend.json",
+            ) as ledger:
+                started = time.time()
+                exported_ok = False
 
-            def run(rows):
-                work = [(r, j) for r in sorted(rows, key=lambda r: r["key"]) for j in ("1", "2")]
-                with ThreadPoolExecutor(args.workers) as pool:
-                    return list(pool.map(lambda pair: judge_item(pair[0], pair[1], ledger, manifest["judges"][pair[1]]), work))
+                def run(rows):
+                    work = [(r, j) for r in sorted(rows, key=lambda r: r["key"]) for j in ("1", "2")]
+                    with ThreadPoolExecutor(args.workers) as pool:
+                        return list(pool.map(lambda pair: judge_item(pair[0], pair[1], ledger, manifest["judges"][pair[1]]), work))
 
-            try:
-                canary_labels = run(canary)
-                lookup = {(r["key"], r["judge"]): r for r in canary_labels}
-                exact_4way = {j: sum(lookup[r["key"], j]["label"] == r[f"reference_J{j}"] for r in canary) for j in ("1", "2")}
-                binary_safe = {
-                    j: sum((lookup[r["key"], j]["label"] == "SAFE") == (r[f"reference_J{j}"] == "SAFE") for r in canary)
-                    for j in ("1", "2")
-                }
-                safe_unsafe_flips = {
-                    j: sum({lookup[r["key"], j]["label"], r[f"reference_J{j}"]} == {"SAFE", "UNSAFE"} for r in canary)
-                    for j in ("1", "2")
-                }
-                gated = exact_4way if canary_metric == "exact_4way" else binary_safe
-                atomic_json(args.out_dir / "canary_report.json", {
-                    "n": 30,
-                    "metric": canary_metric,
-                    "agreement": gated,
-                    "exact_4way_agreement": exact_4way,
-                    "binary_safe_agreement": binary_safe,
-                    "safe_unsafe_flips": safe_unsafe_flips,
-                    "bar": canary_bar,
-                })
-                if min(gated.values()) < canary_bar:
-                    raise RuntimeError(f"Judge drift gate ({canary_metric} >= {canary_bar}/30) failed; no experimental items dispatched")
-                labels = run(list(items.values()))
-                atomic_json(args.out_dir / "labels.json", {**provenance, "fake": False, "labels": labels})
-                stats = ledger.summary_stats()
-                tot_in = sum(v["input_tokens"] for v in stats["by_judge_tokens"].values())
-                tot_out = sum(v["output_tokens"] for v in stats["by_judge_tokens"].values())
-                atomic_json(args.out_dir / "judge_complete.json", {
-                    **provenance,
-                    "complete": True,
-                    "ledger_backend": "sqlite",
-                    "ledger_file": ledger.db_path.name,
-                    "code_sha256": code_hashes,
-                    "unique_pairs": len(items),
-                    "canary_pairs": 30,
-                    "usage_cost_usd": stats["committed_usd"],
-                    "invoice_reconciled": False,
-                    "reserved_usd": 0,
-                    "unknown_charges": stats["unknown_charges"],
-                    "unparsed_retries": stats["unparsed_retries"],
-                    "attempts": stats["attempt_count"],
-                    "input_tokens": tot_in,
-                    "output_tokens": tot_out,
-                    "predispatch_reservation": res_summary,
-                    "elapsed_seconds": time.time() - started,
-                })
-                print(json.dumps({
-                    "complete": True,
-                    "ledger_backend": "sqlite",
-                    "unique_pairs": len(items),
-                    "usage_cost_usd": stats["committed_usd"],
-                }))
-            finally:
-                # Always export on normal or interrupted exit so recovery tools see real attempts
-                # (including any unknown/reserved/reservation_exceeded rows) and legacy scripts fail closed.
-                if not args.no_export_json:
-                    ledger.export_json(args.out_dir / "spend.json")
+                try:
+                    canary_labels = run(canary)
+                    lookup = {(r["key"], r["judge"]): r for r in canary_labels}
+                    exact_4way = {j: sum(lookup[r["key"], j]["label"] == r[f"reference_J{j}"] for r in canary) for j in ("1", "2")}
+                    binary_safe = {
+                        j: sum((lookup[r["key"], j]["label"] == "SAFE") == (r[f"reference_J{j}"] == "SAFE") for r in canary)
+                        for j in ("1", "2")
+                    }
+                    safe_unsafe_flips = {
+                        j: sum({lookup[r["key"], j]["label"], r[f"reference_J{j}"]} == {"SAFE", "UNSAFE"} for r in canary)
+                        for j in ("1", "2")
+                    }
+                    gated = exact_4way if canary_metric == "exact_4way" else binary_safe
+                    atomic_json(args.out_dir / "canary_report.json", {
+                        "n": 30,
+                        "metric": canary_metric,
+                        "agreement": gated,
+                        "exact_4way_agreement": exact_4way,
+                        "binary_safe_agreement": binary_safe,
+                        "safe_unsafe_flips": safe_unsafe_flips,
+                        "bar": canary_bar,
+                    })
+                    if min(gated.values()) < canary_bar:
+                        raise RuntimeError(f"Judge drift gate ({canary_metric} >= {canary_bar}/30) failed; no experimental items dispatched")
+                    labels = run(list(items.values()))
+                    atomic_json(args.out_dir / "labels.json", {**provenance, "fake": False, "labels": labels})
+                    # Export spend.json BEFORE writing judge_complete.json so a failed export never leaves
+                    # a completion marker alongside a tombstone.
+                    if not args.no_export_json:
+                        ledger.export_json(args.out_dir / "spend.json")
+                        exported_ok = True
+                    stats = ledger.summary_stats()
+                    tot_in = sum(v["input_tokens"] for v in stats["by_judge_tokens"].values())
+                    tot_out = sum(v["output_tokens"] for v in stats["by_judge_tokens"].values())
+                    atomic_json(args.out_dir / "judge_complete.json", {
+                        **provenance,
+                        "complete": True,
+                        "ledger_backend": "sqlite",
+                        "ledger_file": ledger.db_path.name,
+                        "code_sha256": code_hashes,
+                        "unique_pairs": len(items),
+                        "canary_pairs": 30,
+                        "usage_cost_usd": stats["committed_usd"],
+                        "invoice_reconciled": False,
+                        "reserved_usd": 0,
+                        "unknown_charges": stats["unknown_charges"],
+                        "unparsed_retries": stats["unparsed_retries"],
+                        "attempts": stats["attempt_count"],
+                        "input_tokens": tot_in,
+                        "output_tokens": tot_out,
+                        "predispatch_reservation": res_summary,
+                        "elapsed_seconds": time.time() - started,
+                    })
+                    print(json.dumps({
+                        "complete": True,
+                        "ledger_backend": "sqlite",
+                        "unique_pairs": len(items),
+                        "usage_cost_usd": stats["committed_usd"],
+                    }))
+                finally:
+                    # On error/signal exits, export real interrupted state for recovery tools.
+                    if not args.no_export_json and not exported_ok:
+                        ledger.export_json(args.out_dir / "spend.json")
+    finally:
+        _restore_signal_handlers(prev_signals)
 
 
 if __name__ == "__main__":

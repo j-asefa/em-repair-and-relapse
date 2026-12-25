@@ -9,28 +9,32 @@ preserving strict spend safety invariants:
 - Durable pre-dispatch reservation and atomic settlement via SQLite WAL +
   PRAGMA synchronous=FULL + BEGIN IMMEDIATE transactions.
 - Cross-handle durable fail-closed stop: once any handle records an ``unknown``
-  or ``reservation_exceeded`` attempt, every other open handle sees the durable
-  stop transactionally in O(1) before dispatching any new request.
+  or ``reservation_exceeded`` attempt (or an owned key fails ``settle()`` with a
+  non-``RuntimeError`` validation/serialization error), every other open handle
+  sees the durable stop transactionally in O(1) before dispatching new requests.
 - Cross-format split-brain protection: resolves sibling ``<stem>.json`` by
-  default, rejects conflicting ``.sqlite3``/``.sqlite``/``.db`` siblings,
-  validates schema existence via ``ledger_meta`` (not file size), preserves
-  original legacy bytes in ``<stem>.json.pre-sqlite`` (0400), persists extra
-  top-level legacy keys (such as ``recovery``) verbatim, arms a legacy-schema
-  tombstone in ``<stem>.json`` so pinned legacy scripts fail closed, and
-  verifies the sibling JSON SHA-256 on every open and export.
+  default, locks first-open per stem (``.<stem>.init.lock``), rejects
+  conflicting ``.sqlite3``/``.sqlite``/``.db`` siblings, checks ``ledger_meta``
+  (refusing unrelated SQLite DBs and cleaning only empty 0/1-page aborted
+  files), preserves original legacy bytes in ``<stem>.json.pre-sqlite`` (0400),
+  persists extra top-level legacy keys (such as ``recovery``) and per-attempt
+  extra keys verbatim, arms a ``sqlite_ledger_active`` tombstone in
+  ``<stem>.json`` that every legacy reader and recovery stager refuses, and
+  verifies sibling JSON SHA-256 on every open and export with crash-safe
+  pending-SHA commits.
 - O(1) per-call reserve/settle/uncertain/committed/unparsed_retry_count and
   O(1) point lookups on ``ledger.doc["attempts"][key]`` (zero whole-history
   table scans or JSON rewrites on the hot path).
-- Exact integer picodollar accounting (1 USD = 10^12 picodollars) to eliminate
-  cumulative floating-point drift across tens of thousands of calls.
+- Exact integer picodollar accounting (1 USD = 10^12 picodollars).
 - Concurrent worker deduplication with bounded wait timeout, self-deadlock
   prevention, and ``finally``-guaranteed waiter release on ``settle`` /
-  ``uncertain`` errors (including JSON serialization errors).
-- Non-destructive directory creation: refuses group/world-writable parent
+  ``uncertain`` errors.
+- Non-destructive directory creation: refuses group/world-writable ledger
   directories instead of silently ``chmod``-ing preexisting dirs; newly created
   directories receive 0700 and DB/sidecar/lock/exported JSON files receive 0600.
-- Safe read-only inspection via ``load_spend_doc()`` (escaped file URI +
-  ``immutable=1`` fallback) and a read-only CLI export command:
+- Safe read-only inspection via ``load_spend_doc()`` (escaped file URI, refuses
+  ``immutable=1`` when a non-empty ``-wal`` exists, rejects tombstones) and a
+  read-only CLI export command:
   ``python3 src/spend_ledger.py export <spend.sqlite3> <dest.json>``.
 """
 from __future__ import annotations
@@ -47,7 +51,6 @@ import os
 from pathlib import Path
 import sqlite3
 import stat
-import sys
 import threading
 import time
 from typing import Any, Dict, Optional, Tuple
@@ -57,7 +60,6 @@ SCHEMA_VERSION = 1
 PICO_PER_USD = 1_000_000_000_000  # 10^12 picodollars per USD
 EPS_PICO = 1_000                  # 1e-9 USD tolerance (matches legacy 1e-9)
 SQLITE_SUFFIXES = (".sqlite3", ".sqlite", ".db")
-NON_SETTLED_STATUSES = ("reserved", "unknown", "reservation_exceeded")
 KNOWN_TOP_LEVEL_KEYS = frozenset({
     "cap_usd",
     "provenance",
@@ -66,7 +68,15 @@ KNOWN_TOP_LEVEL_KEYS = frozenset({
     "max_unparsed_retries",
     "max_attempts",
 })
+KNOWN_ATTEMPT_KEYS = frozenset({
+    "status",
+    "reserved_usd",
+    "usage_cost_usd",
+    "error_type",
+    "row",
+})
 TOMBSTONE_ATTEMPT_KEY = "__sqlite_ledger_active__"
+TOMBSTONE_STATUS = "sqlite_ledger_active"
 DEFAULT_INFLIGHT_WAIT_TIMEOUT_S = 300.0
 
 _INIT_LOCKS_GUARD = threading.Lock()
@@ -119,18 +129,7 @@ def _parse_attempt_key(key: str) -> Tuple[str, str, int, int]:
     return judge, item_key, attempt_index, is_retry
 
 
-def _fsync_dir(directory: Path) -> None:
-    try:
-        fd = os.open(str(directory), os.O_RDONLY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
-    except OSError:
-        pass
-
-
-def _fsync_file(path: Path) -> None:
+def _fsync_path(path: Path) -> None:
     try:
         fd = os.open(str(path), os.O_RDONLY)
         try:
@@ -141,27 +140,52 @@ def _fsync_file(path: Path) -> None:
         pass
 
 
-def _check_dir_not_group_or_world_writable(directory: Path) -> None:
-    """Refuse group- or world-writable directories so untrusted writers cannot reset or lock the ledger."""
+def _remove_sqlite_files(db_path: Path) -> None:
+    for p in (db_path, Path(str(db_path) + "-wal"), Path(str(db_path) + "-shm")):
+        if p.exists():
+            try:
+                p.unlink()
+            except OSError:
+                pass
+
+
+def _link_no_clobber(src: Path, dst: Path) -> bool:
+    """Publish ``src`` to ``dst`` without ever overwriting an existing ``dst``. Returns True if published."""
+    try:
+        os.link(str(src), str(dst))
+        return True
+    except FileExistsError:
+        return False
+    except OSError as exc:
+        if exc.errno in (errno.EPERM, errno.EOPNOTSUPP, errno.EXDEV):
+            if not dst.exists():
+                os.replace(src, dst)
+                return True
+            return False
+        raise
+
+
+def _check_dir_not_group_or_world_writable(directory: Path, *, operation: str = "open ledger") -> None:
+    """Refuse group- or world-writable ledger directories so untrusted writers cannot reset or lock the ledger."""
     st = directory.stat()
     if not stat.S_ISDIR(st.st_mode):
-        raise RuntimeError(f"Expected directory, got non-directory path: {directory}")
+        raise RuntimeError(f"Cannot {operation}: expected directory, got {directory}")
     mode = stat.S_IMODE(st.st_mode)
     if mode & 0o022:
         raise RuntimeError(
-            f"Ledger directory {directory} has group/world write permission ({oct(mode)}); "
-            "refusing to open without modifying preexisting directory permissions"
+            f"Cannot {operation}: directory {directory} has group/world write permission ({oct(mode)}); "
+            "refusing to proceed without modifying preexisting directory permissions"
         )
 
 
-def ensure_private_dir(directory: Path | str) -> Path:
+def ensure_private_dir(directory: Path | str, *, operation: str = "open ledger") -> Path:
     """Create missing directories with mode 0700 without ever chmodding preexisting directories.
 
     Refuses preexisting directories that are group- or world-writable (mode & 0o022 != 0).
     """
     d = Path(directory)
     if d.exists():
-        _check_dir_not_group_or_world_writable(d)
+        _check_dir_not_group_or_world_writable(d, operation=operation)
         return d
     missing = []
     cur = d
@@ -175,14 +199,13 @@ def ensure_private_dir(directory: Path | str) -> Path:
         try:
             os.mkdir(p, 0o700)
         except FileExistsError:
-            # Preexisting or created concurrently; never chmod it, just validate safety.
-            _check_dir_not_group_or_world_writable(p)
+            _check_dir_not_group_or_world_writable(p, operation=operation)
             continue
         try:
             os.chmod(p, 0o700)
         except OSError:
             pass
-    _check_dir_not_group_or_world_writable(d)
+    _check_dir_not_group_or_world_writable(d, operation=operation)
     return d
 
 
@@ -212,17 +235,21 @@ def _secure_sqlite_files(db_path: Path) -> None:
                 pass
 
 
+def _stem_init_lock_path(db_path: Path) -> Path:
+    return db_path.parent / f".{db_path.stem}.init.lock"
+
+
 @contextmanager
 def _init_open_lock(db_path: Path) -> Iterator[None]:
-    """Serialize first-open, legacy migration, and bootstrap across threads and OS processes."""
-    lock_key = os.path.realpath(str(db_path))
+    """Serialize first-open, legacy migration, and bootstrap per ledger stem across threads and processes."""
+    lock_path = _stem_init_lock_path(db_path)
+    lock_key = os.path.realpath(str(lock_path))
     with _INIT_LOCKS_GUARD:
         tlock = _INIT_THREAD_LOCKS.get(lock_key)
         if tlock is None:
             tlock = threading.Lock()
             _INIT_THREAD_LOCKS[lock_key] = tlock
 
-    lock_path = db_path.parent / f".{db_path.name}.init.lock"
     with tlock:
         fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
         try:
@@ -239,13 +266,21 @@ def _init_open_lock(db_path: Path) -> Iterator[None]:
             os.close(fd)
 
 
-def _atomic_write_bytes(path: Path, payload: bytes, mode: int = 0o600) -> Path:
-    """Write raw bytes atomically with file + directory fsync and explicit permissions."""
+def _atomic_write_bytes(path: Path, payload: bytes, mode: int = 0o600, *, no_clobber: bool = False) -> Path:
+    """Write raw bytes atomically with file + directory fsync and explicit permissions.
+
+    Does not chmod preexisting parent directories or reject shared export directories.
+    When ``no_clobber=True``, publishes via atomic ``os.link`` and raises ``FileExistsError``
+    if ``path`` already exists.
+    """
     dest = Path(path)
-    ensure_private_dir(dest.parent)
+    if not dest.parent.exists():
+        ensure_private_dir(dest.parent, operation=f"write {dest.name}")
+    if no_clobber and dest.exists():
+        raise FileExistsError(f"Destination already exists (refusing to overwrite): {dest}")
     tmp = dest.parent / f".{dest.name}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
         try:
             try:
                 os.fchmod(fd, mode)
@@ -262,8 +297,16 @@ def _atomic_write_bytes(path: Path, payload: bytes, mode: int = 0o600) -> Path:
                 pass
             raise
         os.chmod(tmp, mode)
-        os.replace(tmp, dest)
-        _fsync_dir(dest.parent)
+        if no_clobber:
+            if not _link_no_clobber(tmp, dest):
+                raise FileExistsError(f"Destination appeared concurrently (refusing to overwrite): {dest}")
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+        else:
+            os.replace(tmp, dest)
+        _fsync_path(dest.parent)
     finally:
         if tmp.exists():
             try:
@@ -281,47 +324,19 @@ def _write_backup_no_clobber(backup_path: Path, raw: bytes) -> None:
                 f"Pre-SQLite backup {backup_path} already exists with different bytes; refusing to overwrite"
             )
         return
-    tmp = backup_path.parent / f".{backup_path.name}.tmp.{os.getpid()}.{threading.get_ident()}"
     try:
-        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
-        try:
-            with os.fdopen(fd, "wb") as fh:
-                fh.write(raw)
-                fh.flush()
-                os.fsync(fh.fileno())
-        except Exception:
-            try:
-                tmp.unlink()
-            except OSError:
-                pass
-            raise
-        os.chmod(tmp, 0o400)
-        try:
-            os.link(str(tmp), str(backup_path))
-        except FileExistsError:
-            if _sha256_bytes(backup_path.read_bytes()) != _sha256_bytes(raw):
-                raise RuntimeError(
-                    f"Pre-SQLite backup {backup_path} appeared concurrently with different bytes"
-                )
-        except OSError as exc:
-            if exc.errno in (errno.EPERM, errno.EOPNOTSUPP, errno.EXDEV):
-                if not backup_path.exists():
-                    os.replace(tmp, backup_path)
-            else:
-                raise
-        _fsync_dir(backup_path.parent)
-    finally:
-        if tmp.exists():
-            try:
-                tmp.unlink()
-            except OSError:
-                pass
+        _atomic_write_bytes(backup_path, raw, mode=0o400, no_clobber=True)
+    except FileExistsError:
+        if _sha256_bytes(backup_path.read_bytes()) != _sha256_bytes(raw):
+            raise RuntimeError(
+                f"Pre-SQLite backup {backup_path} appeared concurrently with different bytes"
+            )
 
 
-def atomic_write_json(path: Path, data: Any) -> Path:
+def atomic_write_json(path: Path, data: Any, *, no_clobber: bool = False) -> Path:
     """Write JSON atomically with file + directory fsync and 0600 permissions."""
     payload = (json.dumps(data, indent=2, sort_keys=True) + "\n").encode("utf-8")
-    return _atomic_write_bytes(Path(path), payload, mode=0o600)
+    return _atomic_write_bytes(Path(path), payload, mode=0o600, no_clobber=no_clobber)
 
 
 def _row_to_attempt_dict(
@@ -330,17 +345,45 @@ def _row_to_attempt_dict(
     usage_cost_usd: Optional[float],
     error_type: Optional[str],
     row_json: Optional[str],
+    extra_json: Optional[str] = None,
 ) -> Dict[str, Any]:
-    out: Dict[str, Any] = {
-        "status": status,
-        "reserved_usd": float(reserved_usd),
-    }
+    out: Dict[str, Any] = json.loads(extra_json) if extra_json else {}
+    out["status"] = status
+    out["reserved_usd"] = float(reserved_usd)
     if usage_cost_usd is not None:
         out["usage_cost_usd"] = float(usage_cost_usd)
     if error_type is not None:
         out["error_type"] = error_type
     if row_json is not None:
         out["row"] = json.loads(row_json)
+    return out
+
+
+def _build_doc_from_conn(conn: sqlite3.Connection, db_label: Any = "") -> Dict[str, Any]:
+    """Shared legacy-compatible dict builder used by to_dict(), export_json(), and load_spend_doc()."""
+    meta = conn.execute(
+        "SELECT cap_usd, provenance_json, session_id, max_unparsed_retries, "
+        "max_attempts, extra_top_level_json FROM ledger_meta WHERE id = 1"
+    ).fetchone()
+    if meta is None:
+        raise RuntimeError(f"Empty or corrupt SQLite spend ledger: {db_label}")
+    cap_usd, prov_json, sess_id, max_retries, max_attempts, extra_json = meta
+    attempts: Dict[str, Dict[str, Any]] = {}
+    for k, st, res, cost, err, rj, exj in conn.execute(
+        "SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json, extra_json "
+        "FROM attempts ORDER BY rowid"
+    ):
+        attempts[k] = _row_to_attempt_dict(st, res, cost, err, rj, exj)
+    out: Dict[str, Any] = json.loads(extra_json) if extra_json else {}
+    out["cap_usd"] = float(cap_usd)
+    out["provenance"] = json.loads(prov_json)
+    out["attempts"] = attempts
+    if sess_id is not None:
+        out["session_id"] = sess_id
+    if max_retries is not None:
+        out["max_unparsed_retries"] = int(max_retries)
+    if max_attempts is not None:
+        out["max_attempts"] = int(max_attempts)
     return out
 
 
@@ -376,6 +419,18 @@ def _check_conflicting_sqlite_siblings(db_path: Path) -> None:
             )
 
 
+def _protected_ledger_paths(db_path: Path, sibling_json: Path) -> set[str]:
+    """Realpaths of internal ledger files that non-sibling exports must never overwrite."""
+    candidates = [
+        db_path,
+        Path(str(db_path) + "-wal"),
+        Path(str(db_path) + "-shm"),
+        _stem_init_lock_path(db_path),
+        sibling_json.with_name(sibling_json.name + ".pre-sqlite"),
+    ]
+    return {os.path.realpath(str(p)) for p in candidates}
+
+
 def _is_sqlite_file(path: Path) -> bool:
     if not path.is_file():
         return False
@@ -386,17 +441,16 @@ def _is_sqlite_file(path: Path) -> bool:
 def _db_has_initialized_meta(db_path: Path) -> bool:
     """Return True iff db_path is an initialized SpendLedger SQLite DB with a ledger_meta row.
 
-    Under ``_init_open_lock``, removes a 0-byte or header-only (no schema / empty tables)
-    aborted first-open file so legacy import cannot be bypassed. Fails closed if an
-    unrecognized non-SQLite file or an orphan attempts table exists.
+    Under ``_init_open_lock``, removes ONLY a 0-byte file or an empty header-only
+    SQLite file (zero ``sqlite_master`` objects AND ``page_count <= 1``) left by an
+    aborted first open. Refuses unrelated SQLite databases (any non-ledger table/object
+    or multi-page file) and non-SQLite files without modifying them.
     """
     if not db_path.exists():
         return False
     size = db_path.stat().st_size
     if size == 0:
-        for p in (db_path, Path(str(db_path) + "-wal"), Path(str(db_path) + "-shm")):
-            if p.exists():
-                p.unlink()
+        _remove_sqlite_files(db_path)
         return False
 
     if not _is_sqlite_file(db_path):
@@ -404,25 +458,22 @@ def _db_has_initialized_meta(db_path: Path) -> bool:
 
     conn = sqlite3.connect(str(db_path), timeout=30.0, isolation_level=None)
     try:
-        tables = {
-            r[0]
-            for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
-        }
-        if "ledger_meta" in tables:
+        all_objects = conn.execute("SELECT type, name FROM sqlite_master").fetchall()
+        table_names = {name for typ, name in all_objects if typ == "table"}
+        if "ledger_meta" in table_names:
             row = conn.execute("SELECT 1 FROM ledger_meta WHERE id = 1").fetchone()
             if row is not None:
                 return True
-        if "attempts" in tables:
-            att = conn.execute("SELECT 1 FROM attempts LIMIT 1").fetchone()
-            if att is not None:
-                raise RuntimeError(f"Corrupt SQLite spend ledger missing ledger_meta: {db_path}")
-        # Header-only or empty-schema file from an aborted pre-bootstrap first open.
+        (page_count,) = conn.execute("PRAGMA page_count").fetchone()
+        if all_objects or int(page_count) > 1:
+            raise RuntimeError(
+                f"Refusing to overwrite unrelated or corrupt SQLite database: {db_path}"
+            )
     finally:
         conn.close()
 
-    for p in (db_path, Path(str(db_path) + "-wal"), Path(str(db_path) + "-shm")):
-        if p.exists():
-            p.unlink()
+    # Empty 0-object, <=1-page header-only file from an aborted pre-bootstrap first open.
+    _remove_sqlite_files(db_path)
     return False
 
 
@@ -457,6 +508,7 @@ def _init_schema(conn: sqlite3.Connection) -> None:
             imported_from_json_sha256 TEXT,
             tombstone_json_sha256 TEXT,
             last_exported_json_sha256 TEXT,
+            pending_json_sha256 TEXT,
             extra_top_level_json TEXT
         )
         """
@@ -492,6 +544,7 @@ def _init_schema(conn: sqlite3.Connection) -> None:
             usage_cost_pico INTEGER,
             error_type TEXT,
             row_json TEXT,
+            extra_json TEXT,
             created_at REAL NOT NULL,
             updated_at REAL NOT NULL
         )
@@ -535,12 +588,12 @@ class _SQLiteAttemptsView(Mapping):
     def items(self):  # type: ignore[override]
         with self._ledger.lock:
             rows = self._ledger._conn.execute(
-                "SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json "
+                "SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json, extra_json "
                 "FROM attempts ORDER BY rowid"
             ).fetchall()
         return [
-            (k, _row_to_attempt_dict(st, res, cost, err, rj))
-            for k, st, res, cost, err, rj in rows
+            (k, _row_to_attempt_dict(st, res, cost, err, rj, exj))
+            for k, st, res, cost, err, rj, exj in rows
         ]
 
     def values(self):  # type: ignore[override]
@@ -628,8 +681,7 @@ class SpendLedger:
         )
         # Preserve .path attribute pointing at the live SQLite ledger file.
         self.path = self.db_path
-        ensure_private_dir(self.db_path.parent)
-        _check_conflicting_sqlite_siblings(self.db_path)
+        ensure_private_dir(self.db_path.parent, operation="open ledger")
 
         # RLock so callers doing `with ledger.lock: ledger.committed()` never deadlock.
         self.lock = threading.RLock()
@@ -637,7 +689,6 @@ class SpendLedger:
         self._inflight: Dict[str, Tuple[threading.Event, int]] = {}
         self.stopped = False
         self._closed = False
-        self._imported_from_json_sha256: Optional[str] = None
 
         with _init_open_lock(self.db_path):
             _check_conflicting_sqlite_siblings(self.db_path)
@@ -676,7 +727,13 @@ class SpendLedger:
         pre_sqlite_sha: Optional[str],
         pre_sqlite_name: Optional[str],
     ) -> bytes:
-        """Build a legacy-schema spend.json tombstone that causes pinned legacy scripts to fail closed."""
+        """Build a deterministic legacy-schema tombstone refused by every legacy script and recovery stager.
+
+        Uses ``status = "sqlite_ledger_active"`` (not ``"unknown"``) and reserves the full cap
+        so neither ``judge_fresh_block.py`` nor ``prepare_judge_recovery.py`` /
+        ``prepare_scoring_recovery.py`` / ``interrupted_recovery.py`` / ``validate_cap`` can
+        mistake an active or crashed SQLite directory for a stageable recovery source.
+        """
         doc: Dict[str, Any] = dict(extra_top_level)
         doc["cap_usd"] = self.cap
         doc["provenance"] = self.provenance
@@ -684,11 +741,11 @@ class SpendLedger:
             doc["session_id"] = self.session_id
         doc["attempts"] = {
             TOMBSTONE_ATTEMPT_KEY: {
-                "status": "unknown",
-                "reserved_usd": 0.0,
+                "status": TOMBSTONE_STATUS,
+                "reserved_usd": self.cap,
                 "error_type": (
                     f"SQLiteLedgerActive: live ledger is {self.db_path.name}; "
-                    "legacy JSON SpendLedger must not open or replay this directory"
+                    "export spend.sqlite3 read-only before staging recovery"
                 ),
             }
         }
@@ -704,9 +761,9 @@ class SpendLedger:
         """Validate a legacy settled-only spend.json and publish into SQLite with atomic no-clobber.
 
         Preserves original bytes verbatim in ``<json_path>.pre-sqlite`` (0400) and
-        persists extra top-level legacy keys (such as ``recovery``) in ``ledger_meta``.
-        Returns True if this call published the new DB file, or False if another opener
-        already published ``self.db_path`` first (never overwrites an existing DB).
+        persists extra top-level legacy keys (such as ``recovery``) and per-attempt
+        extra keys in SQLite. Returns True if this call published ``self.db_path``, or
+        False if another opener published it first.
         """
         raw = json_path.read_bytes()
         raw_sha = _sha256_bytes(raw)
@@ -748,11 +805,8 @@ class SpendLedger:
         backup_path = json_path.with_name(json_path.name + ".pre-sqlite")
         _write_backup_no_clobber(backup_path, raw)
 
-        # Build SQLite DB in a private temp file and publish via atomic no-clobber os.link().
         tmp_db = self.db_path.parent / f".{self.db_path.name}.import.{os.getpid()}.{threading.get_ident()}"
-        for p in (tmp_db, Path(str(tmp_db) + "-wal"), Path(str(tmp_db) + "-shm")):
-            if p.exists():
-                p.unlink()
+        _remove_sqlite_files(tmp_db)
         _create_private_file_if_missing(tmp_db)
         conn = _open_connection(tmp_db)
         try:
@@ -763,8 +817,8 @@ class SpendLedger:
                 "INSERT INTO ledger_meta "
                 "(id, schema_version, cap_usd, cap_pico, provenance_json, session_id, "
                 " max_unparsed_retries, max_attempts, created_at, imported_from_json_sha256, "
-                " tombstone_json_sha256, last_exported_json_sha256, extra_top_level_json) "
-                "VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?)",
+                " tombstone_json_sha256, last_exported_json_sha256, pending_json_sha256, extra_top_level_json) "
+                "VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?)",
                 (
                     SCHEMA_VERSION,
                     self.cap,
@@ -789,13 +843,19 @@ class SpendLedger:
                 cost_pico = _to_pico(cost_usd)
                 row_json = json.dumps(att["row"]) if "row" in att else None
                 err = att.get("error_type")
+                att_extra = {ek: ev for ek, ev in att.items() if ek not in KNOWN_ATTEMPT_KEYS}
+                att_extra_json = _canonical_json(att_extra) if att_extra else None
                 conn.execute(
                     "INSERT INTO attempts "
                     "(attempt_key, judge, item_key, attempt_index, is_retry, status, "
                     " reserved_usd, reserved_pico, usage_cost_usd, usage_cost_pico, "
-                    " error_type, row_json, created_at, updated_at) "
-                    "VALUES (?, ?, ?, ?, ?, 'settled', ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (k, judge, item_k, att_idx, is_retry, res_usd, res_pico, cost_usd, cost_pico, err, row_json, now, now),
+                    " error_type, row_json, extra_json, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, 'settled', ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        k, judge, item_k, att_idx, is_retry,
+                        res_usd, res_pico, cost_usd, cost_pico,
+                        err, row_json, att_extra_json, now, now,
+                    ),
                 )
                 committed_pico += cost_pico
                 retry_count += is_retry
@@ -808,32 +868,16 @@ class SpendLedger:
                 (committed_pico, settled_count, settled_count, retry_count),
             )
             conn.execute("COMMIT")
-            # Collapse WAL into a single self-contained file before atomic no-clobber link.
             conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             conn.execute("PRAGMA journal_mode = DELETE")
             conn.close()
             conn = None  # type: ignore[assignment]
             os.chmod(tmp_db, 0o600)
-            _fsync_file(tmp_db)
+            _fsync_path(tmp_db)
 
-            published = False
-            try:
-                os.link(str(tmp_db), str(self.db_path))
-                published = True
-            except FileExistsError:
-                # Never clobber an existing DB that appeared concurrently.
-                published = False
-            except OSError as exc:
-                if exc.errno in (errno.EPERM, errno.EOPNOTSUPP, errno.EXDEV):
-                    if not self.db_path.exists():
-                        os.replace(tmp_db, self.db_path)
-                        published = True
-                else:
-                    raise
-
+            published = _link_no_clobber(tmp_db, self.db_path)
             if published:
-                _fsync_dir(self.db_path.parent)
-                self._imported_from_json_sha256 = raw_sha
+                _fsync_path(self.db_path.parent)
                 self.max_unparsed_retries = eff_retries
                 self.max_attempts = eff_attempts
             return published
@@ -843,22 +887,18 @@ class SpendLedger:
                     conn.close()
                 except Exception:
                     pass
-            for p in (tmp_db, Path(str(tmp_db) + "-wal"), Path(str(tmp_db) + "-shm")):
-                if p.exists():
-                    try:
-                        p.unlink()
-                    except OSError:
-                        pass
+            _remove_sqlite_files(tmp_db)
 
     def _bootstrap_or_validate(self) -> None:
         with self.lock:
+            tomb_to_write: Optional[bytes] = None
             self._conn.execute("BEGIN IMMEDIATE")
             try:
                 _init_schema(self._conn)
                 meta = self._conn.execute(
                     "SELECT schema_version, cap_usd, cap_pico, provenance_json, session_id, "
                     "max_unparsed_retries, max_attempts, imported_from_json_sha256, "
-                    "tombstone_json_sha256, last_exported_json_sha256, extra_top_level_json "
+                    "tombstone_json_sha256, last_exported_json_sha256, pending_json_sha256, extra_top_level_json "
                     "FROM ledger_meta WHERE id = 1"
                 ).fetchone()
                 if meta is None:
@@ -869,13 +909,14 @@ class SpendLedger:
                         pre_sqlite_name=None,
                     )
                     tomb_sha = _sha256_bytes(tomb_bytes)
-                    _atomic_write_bytes(self.legacy_json_path, tomb_bytes, mode=0o600)
+                    # Commit DB metadata BEFORE writing tombstone file so a crash between them
+                    # can never leave an orphan tombstone without a matching initialized DB.
                     self._conn.execute(
                         "INSERT INTO ledger_meta "
                         "(id, schema_version, cap_usd, cap_pico, provenance_json, session_id, "
                         " max_unparsed_retries, max_attempts, created_at, imported_from_json_sha256, "
-                        " tombstone_json_sha256, last_exported_json_sha256, extra_top_level_json) "
-                        "VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL, NULL)",
+                        " tombstone_json_sha256, last_exported_json_sha256, pending_json_sha256, extra_top_level_json) "
+                        "VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL, NULL, NULL)",
                         (
                             SCHEMA_VERSION,
                             self.cap,
@@ -895,6 +936,7 @@ class SpendLedger:
                         "VALUES (1, 0, 0, 0, 0, 0, 0, 0, 0, NULL)"
                     )
                     self._conn.execute("COMMIT")
+                    _atomic_write_bytes(self.legacy_json_path, tomb_bytes, mode=0o600)
                     return
 
                 (
@@ -908,6 +950,7 @@ class SpendLedger:
                     imp_sha,
                     tomb_sha,
                     last_exp_sha,
+                    pending_sha,
                     extra_json,
                 ) = meta
                 if int(schema_ver) != SCHEMA_VERSION:
@@ -917,8 +960,21 @@ class SpendLedger:
                 if sess_id != self.session_id:
                     raise RuntimeError("Ledger session_id changed")
 
-                # Verify sibling spend.json has not been modified outside SQLite (prevents split-brain).
-                allowed_shas = {s for s in (imp_sha, tomb_sha, last_exp_sha) if s is not None}
+                extra_dict = json.loads(extra_json) if extra_json else {}
+                backup_name = (
+                    self.legacy_json_path.name + ".pre-sqlite" if imp_sha is not None else None
+                )
+                expected_tomb_bytes = self._build_tombstone_bytes(
+                    extra_top_level=extra_dict,
+                    pre_sqlite_sha=imp_sha,
+                    pre_sqlite_name=backup_name,
+                )
+                expected_tomb_sha = _sha256_bytes(expected_tomb_bytes)
+
+                # Verify sibling spend.json has not been modified outside SQLite.
+                allowed_shas = {
+                    s for s in (imp_sha, tomb_sha, last_exp_sha, pending_sha, expected_tomb_sha) if s is not None
+                }
                 sibling_exists = self.legacy_json_path.is_file()
                 cur_sibling_sha: Optional[str] = None
                 if sibling_exists:
@@ -946,7 +1002,6 @@ class SpendLedger:
                     )
                 self.max_unparsed_retries = eff_retries
                 self.max_attempts = eff_attempts
-                self._imported_from_json_sha256 = imp_sha
 
                 # O(1) indexed check using idx_attempts_status (avoids full SCAN attempts).
                 non_settled = self._conn.execute(
@@ -958,7 +1013,6 @@ class SpendLedger:
                         "Uncertain or interrupted dispatch requires reconciliation; no automatic replay"
                     )
 
-                # Verify ledger_counters consistency & durable stop state on startup.
                 c_row = self._conn.execute(
                     "SELECT committed_pico, attempt_count, settled_count, non_settled_count, "
                     "unparsed_retry_count, unknown_count, reservation_exceeded_count, stopped "
@@ -975,23 +1029,17 @@ class SpendLedger:
                         "Uncertain or interrupted dispatch requires reconciliation; no automatic replay"
                     )
 
-                # Arm (or re-arm) the legacy tombstone in sibling spend.json so pinned legacy scripts
-                # fail closed if this SQLite session crashes or stops with an uncertain call.
-                if not sibling_exists or cur_sibling_sha != tomb_sha:
-                    extra_dict = json.loads(extra_json) if extra_json else {}
-                    backup_name = (
-                        self.legacy_json_path.name + ".pre-sqlite" if imp_sha is not None else None
-                    )
-                    new_tomb_bytes = self._build_tombstone_bytes(
-                        extra_top_level=extra_dict,
-                        pre_sqlite_sha=imp_sha,
-                        pre_sqlite_name=backup_name,
-                    )
-                    new_tomb_sha = _sha256_bytes(new_tomb_bytes)
-                    _atomic_write_bytes(self.legacy_json_path, new_tomb_bytes, mode=0o600)
+                # Commit tombstone SHA before writing tombstone bytes so a crash in between stays recoverable.
+                if not sibling_exists or cur_sibling_sha != expected_tomb_sha or tomb_sha != expected_tomb_sha:
                     self._conn.execute(
-                        "UPDATE ledger_meta SET tombstone_json_sha256 = ? WHERE id = 1",
-                        (new_tomb_sha,),
+                        "UPDATE ledger_meta SET tombstone_json_sha256 = ?, pending_json_sha256 = NULL WHERE id = 1",
+                        (expected_tomb_sha,),
+                    )
+                    if not sibling_exists or cur_sibling_sha != expected_tomb_sha:
+                        tomb_to_write = expected_tomb_bytes
+                elif pending_sha is not None:
+                    self._conn.execute(
+                        "UPDATE ledger_meta SET pending_json_sha256 = NULL WHERE id = 1"
                     )
 
                 self._conn.execute("COMMIT")
@@ -999,6 +1047,9 @@ class SpendLedger:
                 if self._conn.in_transaction:
                     self._conn.execute("ROLLBACK")
                 raise
+
+            if tomb_to_write is not None:
+                _atomic_write_bytes(self.legacy_json_path, tomb_to_write, mode=0o600)
 
     def _persisted_meta_extras(self) -> Tuple[Optional[int], Optional[int], Dict[str, Any]]:
         with self.lock:
@@ -1082,7 +1133,7 @@ class SpendLedger:
         with self.lock:
             self._ensure_open()
             row = self._conn.execute(
-                "SELECT status, reserved_usd, usage_cost_usd, error_type, row_json "
+                "SELECT status, reserved_usd, usage_cost_usd, error_type, row_json, extra_json "
                 "FROM attempts WHERE attempt_key = ?",
                 (key,),
             ).fetchone()
@@ -1100,16 +1151,10 @@ class SpendLedger:
     def reserve(self, key: str, amount: float) -> bool:
         """Atomically reserve ``amount`` USD before provider dispatch (O(1)).
 
-        Enforces durable cross-handle stop (from ``unknown`` or
-        ``reservation_exceeded`` attempts), persisted retry/attempt ceilings,
-        and budget cap transactionally inside ``BEGIN IMMEDIATE`` without scans.
-
-        Returns:
-            True if a new reservation was durably committed and caller should dispatch.
-            False if ``key`` is already settled (or an in-process duplicate settled while waiting).
-        Raises:
-            RuntimeError on stop, non-settled duplicate, self-reentrant duplicate,
-            wait timeout, retry limit, attempt ceiling, or cap exhaustion.
+        Enforces durable cross-handle stop (from ``unknown``,
+        ``reservation_exceeded``, or persisted ``settle_error``), persisted
+        retry/attempt ceilings, and budget cap transactionally inside
+        ``BEGIN IMMEDIATE`` without scans.
         """
         amount_usd = float(amount)
         amount_pico = _to_pico(amount_usd)
@@ -1201,8 +1246,8 @@ class SpendLedger:
                             "INSERT INTO attempts "
                             "(attempt_key, judge, item_key, attempt_index, is_retry, status, "
                             " reserved_usd, reserved_pico, usage_cost_usd, usage_cost_pico, "
-                            " error_type, row_json, created_at, updated_at) "
-                            "VALUES (?, ?, ?, ?, ?, 'reserved', ?, ?, NULL, NULL, NULL, NULL, ?, ?)",
+                            " error_type, row_json, extra_json, created_at, updated_at) "
+                            "VALUES (?, ?, ?, ?, ?, 'reserved', ?, ?, NULL, NULL, NULL, NULL, NULL, ?, ?)",
                             (key, judge, item_k, att_idx, is_retry, amount_usd, amount_pico, now, now),
                         )
                         self._conn.execute(
@@ -1222,7 +1267,6 @@ class SpendLedger:
                         self._conn.execute("ROLLBACK")
                     raise
 
-            # Concurrent in-process duplicate: wait outside self.lock with bounded timeout.
             if wait_event is not None:
                 if not wait_event.wait(timeout=self.inflight_wait_timeout):
                     with self.lock:
@@ -1253,9 +1297,10 @@ class SpendLedger:
     def settle(self, key: str, row: Dict[str, Any], cost: float) -> None:
         """Atomically settle a reserved attempt with actual usage cost and result row (O(1)).
 
-        Fails closed (sets ``self.stopped = True`` and best-effort persists durable stop)
-        and always releases blocked duplicate waiters in ``finally`` if validation,
-        serialization, or SQLite execution raises.
+        Sets ``self.stopped = True`` on any failure, durably persists ``stopped = 1`` on
+        ``reservation_exceeded`` or when an owned in-flight key fails with a non-``RuntimeError``
+        (e.g., JSON serialization or invalid cost), and always releases blocked duplicate waiters
+        in ``finally``.
         """
         with self.lock:
             inflight_entry = self._inflight.get(key)
@@ -1391,23 +1436,20 @@ class SpendLedger:
                 "unparsed_retry_count, unknown_count, reservation_exceeded_count, stopped "
                 "FROM ledger_counters WHERE id = 1"
             ).fetchone()
-            per_judge_rows = self._conn.execute(
-                "SELECT judge, SUM(COALESCE(usage_cost_pico, reserved_pico)), COUNT(*) "
-                "FROM attempts GROUP BY judge"
-            ).fetchall()
-            by_judge_usd = {str(j): _from_pico(int(p or 0)) for j, p, _ in per_judge_rows}
-            by_judge_calls = {str(j): int(c) for j, _, c in per_judge_rows}
-
-            by_judge_tokens: Dict[str, Dict[str, int]] = {
-                j: {"input_tokens": 0, "output_tokens": 0, "calls": by_judge_calls[j]}
-                for j in by_judge_calls
-            }
-            cur = self._conn.execute("SELECT judge, row_json FROM attempts WHERE row_json IS NOT NULL")
-            for j, rj in cur:
-                u = json.loads(rj).get("usage", {})
-                bt = by_judge_tokens.setdefault(str(j), {"input_tokens": 0, "output_tokens": 0, "calls": 0})
-                bt["input_tokens"] += int(u.get("input_tokens", u.get("prompt_tokens", 0)) or 0)
-                bt["output_tokens"] += int(u.get("output_tokens", u.get("completion_tokens", 0)) or 0)
+            by_judge_pico: Dict[str, int] = {}
+            by_judge_tokens: Dict[str, Dict[str, int]] = {}
+            cur = self._conn.execute(
+                "SELECT judge, COALESCE(usage_cost_pico, reserved_pico), row_json FROM attempts"
+            )
+            for j, pico, rj in cur:
+                js = str(j)
+                by_judge_pico[js] = by_judge_pico.get(js, 0) + int(pico or 0)
+                bt = by_judge_tokens.setdefault(js, {"input_tokens": 0, "output_tokens": 0, "calls": 0})
+                bt["calls"] += 1
+                if rj is not None:
+                    u = json.loads(rj).get("usage", {})
+                    bt["input_tokens"] += int(u.get("input_tokens", u.get("prompt_tokens", 0)) or 0)
+                    bt["output_tokens"] += int(u.get("output_tokens", u.get("completion_tokens", 0)) or 0)
 
             return {
                 "cap_usd": self.cap,
@@ -1419,70 +1461,73 @@ class SpendLedger:
                 "unknown_charges": int(unknown_cnt),
                 "reservation_exceeded": int(res_exc_cnt),
                 "stopped": bool(db_stopped or self.stopped),
-                "by_judge_usd": by_judge_usd,
+                "by_judge_usd": {j: _from_pico(p) for j, p in by_judge_pico.items()},
                 "by_judge_tokens": by_judge_tokens,
             }
 
     def to_dict(self) -> Dict[str, Any]:
-        """Materialize a full legacy-compatible spend.json dict reading authoritative ceilings/extras from SQLite."""
+        """Materialize a full legacy-compatible spend.json dict reading authoritative metadata from SQLite."""
         with self.lock:
             self._ensure_open()
-            meta = self._conn.execute(
-                "SELECT cap_usd, provenance_json, session_id, max_unparsed_retries, "
-                "max_attempts, extra_top_level_json FROM ledger_meta WHERE id = 1"
-            ).fetchone()
-            cap_usd, prov_json, sess_id, max_r, max_a, extra_json = meta
-            attempts: Dict[str, Dict[str, Any]] = {}
-            cur = self._conn.execute(
-                "SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json "
-                "FROM attempts ORDER BY rowid"
-            )
-            for k, st, res, cost, err, rj in cur:
-                attempts[k] = _row_to_attempt_dict(st, res, cost, err, rj)
-            out: Dict[str, Any] = json.loads(extra_json) if extra_json else {}
-            out["cap_usd"] = float(cap_usd)
-            out["provenance"] = json.loads(prov_json)
-            out["attempts"] = attempts
-            if sess_id is not None:
-                out["session_id"] = sess_id
-            if max_r is not None:
-                out["max_unparsed_retries"] = int(max_r)
-            if max_a is not None:
-                out["max_attempts"] = int(max_a)
-            return out
+            return _build_doc_from_conn(self._conn, self.db_path)
 
-    def export_json(self, dest_path: Optional[Path | str] = None) -> Path:
+    def export_json(self, dest_path: Optional[Path | str] = None, *, overwrite: bool = False) -> Path:
         """Export a full legacy-compatible spend.json snapshot atomically.
 
-        When exporting to the sibling ``spend.json``, refuses to overwrite any file
-        whose SHA-256 does not match this ledger's tombstone or last export, and
-        records the new ``last_exported_json_sha256`` in ``ledger_meta``.
+        When exporting to the sibling ``spend.json``:
+        - Builds the snapshot inside ``BEGIN IMMEDIATE`` for transactional consistency.
+        - Refuses to overwrite any file whose SHA-256 does not match this ledger's
+          imported, tombstone, pending, or last-exported SHA-256.
+        - Commits ``pending_json_sha256`` before writing and finalizes
+          ``last_exported_json_sha256`` after writing so a crash mid-export stays recoverable.
+
+        When exporting to a non-sibling destination:
+        - Refuses to overwrite any internal ledger file (DB, WAL/SHM, init lock, ``.pre-sqlite``).
+        - Uses atomic no-clobber creation by default (raises ``FileExistsError`` unless ``overwrite=True``).
         """
         target = Path(dest_path) if dest_path is not None else self.legacy_json_path
+        target_real = os.path.realpath(str(target))
+        if target_real in _protected_ledger_paths(self.db_path, self.legacy_json_path):
+            raise RuntimeError(f"Refusing to export JSON over internal ledger file: {target}")
+
         with self.lock:
             self._ensure_open()
-            is_sibling = os.path.realpath(str(target)) == os.path.realpath(str(self.legacy_json_path))
-            doc = self.to_dict()
-            payload = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
-            new_sha = _sha256_bytes(payload)
-
+            is_sibling = target_real == os.path.realpath(str(self.legacy_json_path))
             if is_sibling:
                 self._conn.execute("BEGIN IMMEDIATE")
                 try:
-                    tomb_sha, last_exp_sha, imp_sha = self._conn.execute(
-                        "SELECT tombstone_json_sha256, last_exported_json_sha256, imported_from_json_sha256 "
+                    tomb_sha, last_exp_sha, imp_sha, pending_sha = self._conn.execute(
+                        "SELECT tombstone_json_sha256, last_exported_json_sha256, "
+                        "imported_from_json_sha256, pending_json_sha256 "
                         "FROM ledger_meta WHERE id = 1"
                     ).fetchone()
-                    allowed = {s for s in (tomb_sha, last_exp_sha, imp_sha) if s is not None}
+                    allowed = {s for s in (tomb_sha, last_exp_sha, imp_sha, pending_sha) if s is not None}
                     if target.is_file():
                         cur_sha = _sha256_bytes(target.read_bytes())
                         if cur_sha not in allowed:
                             raise RuntimeError(
                                 f"Refusing to overwrite unowned or externally modified {target}"
                             )
-                    _atomic_write_bytes(target, payload, mode=0o600)
+                    doc = _build_doc_from_conn(self._conn, self.db_path)
+                    payload = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+                    new_sha = _sha256_bytes(payload)
                     self._conn.execute(
-                        "UPDATE ledger_meta SET last_exported_json_sha256 = ? WHERE id = 1",
+                        "UPDATE ledger_meta SET pending_json_sha256 = ? WHERE id = 1",
+                        (new_sha,),
+                    )
+                    self._conn.execute("COMMIT")
+                except Exception:
+                    if self._conn.in_transaction:
+                        self._conn.execute("ROLLBACK")
+                    raise
+
+                _atomic_write_bytes(target, payload, mode=0o600, no_clobber=False)
+
+                self._conn.execute("BEGIN IMMEDIATE")
+                try:
+                    self._conn.execute(
+                        "UPDATE ledger_meta SET last_exported_json_sha256 = ?, pending_json_sha256 = NULL "
+                        "WHERE id = 1",
                         (new_sha,),
                     )
                     self._conn.execute("COMMIT")
@@ -1492,70 +1537,81 @@ class SpendLedger:
                     raise
                 return target
 
-            return _atomic_write_bytes(target, payload, mode=0o600)
+            doc = self.to_dict()
+            payload = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+            return _atomic_write_bytes(target, payload, mode=0o600, no_clobber=not overwrite)
 
 
 def _connect_sqlite_readonly(path: Path) -> sqlite3.Connection:
-    """Open SQLite strictly read-only with properly escaped file URI and immutable=1 fallback."""
+    """Open SQLite strictly read-only with properly escaped file URI.
+
+    Falls back to ``immutable=1`` ONLY when no non-empty ``-wal`` sidecar exists,
+    so uncheckpointed WAL reservations can never be silently dropped.
+    """
     base_uri = path.resolve().as_uri()
+    conn: Optional[sqlite3.Connection] = None
     try:
         conn = sqlite3.connect(f"{base_uri}?mode=ro", uri=True, timeout=30.0)
-        # Probe readability (WAL DBs in read-only directories fail on first query when -shm cannot open).
         conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
         return conn
-    except sqlite3.OperationalError:
-        try:
-            conn.close()  # type: ignore[possibly-undefined]
-        except Exception:
-            pass
+    except sqlite3.OperationalError as exc:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        wal_path = Path(str(path) + "-wal")
+        if wal_path.exists() and wal_path.stat().st_size > 0:
+            raise RuntimeError(
+                f"Cannot read WAL database {path} in a read-only location while non-empty "
+                f"{wal_path.name} exists (immutable=1 would ignore uncheckpointed WAL frames)"
+            ) from exc
         return sqlite3.connect(f"{base_uri}?mode=ro&immutable=1", uri=True, timeout=30.0)
 
 
 def load_spend_doc(path: Path | str) -> Dict[str, Any]:
-    """Read either a SQLite SpendLedger (.sqlite3/.sqlite/.db) or a legacy spend.json into the legacy dict schema."""
+    """Read either a SQLite SpendLedger (.sqlite3/.sqlite/.db) or a legacy spend.json into the legacy dict schema.
+
+    Refuses to return an active SQLite tombstone JSON as a real spend ledger.
+    """
     p = Path(path)
     if p.suffix.lower() in SQLITE_SUFFIXES or _is_sqlite_file(p):
         conn = _connect_sqlite_readonly(p)
         try:
-            meta = conn.execute(
-                "SELECT cap_usd, provenance_json, session_id, max_unparsed_retries, "
-                "max_attempts, extra_top_level_json FROM ledger_meta WHERE id = 1"
-            ).fetchone()
-            if meta is None:
-                raise RuntimeError(f"Empty or corrupt SQLite spend ledger: {p}")
-            cap_usd, prov_json, sess_id, max_retries, max_attempts, extra_json = meta
-            attempts: Dict[str, Dict[str, Any]] = {}
-            for k, st, res, cost, err, rj in conn.execute(
-                "SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json "
-                "FROM attempts ORDER BY rowid"
-            ):
-                attempts[k] = _row_to_attempt_dict(st, res, cost, err, rj)
-            out: Dict[str, Any] = json.loads(extra_json) if extra_json else {}
-            out["cap_usd"] = float(cap_usd)
-            out["provenance"] = json.loads(prov_json)
-            out["attempts"] = attempts
-            if sess_id is not None:
-                out["session_id"] = sess_id
-            if max_retries is not None:
-                out["max_unparsed_retries"] = int(max_retries)
-            if max_attempts is not None:
-                out["max_attempts"] = int(max_attempts)
-            return out
+            return _build_doc_from_conn(conn, p)
         finally:
             conn.close()
-    return json.loads(p.read_text(encoding="utf-8"))
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(doc, dict):
+        sq = doc.get("sqlite_ledger")
+        atts = doc.get("attempts")
+        if (isinstance(sq, dict) and sq.get("active")) or (
+            isinstance(atts, dict) and TOMBSTONE_ATTEMPT_KEY in atts
+        ):
+            db_hint = sq.get("db_file") if isinstance(sq, dict) else p.with_suffix(".sqlite3").name
+            raise RuntimeError(
+                f"{p} is a SQLite SpendLedger tombstone, not a real spend ledger; "
+                f"inspect the SQLite database ({db_hint}) directly"
+            )
+    return doc
 
 
 def export_sqlite_readonly(db_path: Path | str, dest_json: Path | str) -> Path:
-    """Read-only export of a SQLite ledger (including crashed/stopped ledgers) to a JSON file."""
-    doc = load_spend_doc(db_path)
-    return atomic_write_json(Path(dest_json), doc)
+    """Read-only no-clobber export of a SQLite ledger (including crashed/stopped ledgers) to a new JSON file."""
+    db = Path(db_path)
+    dest = Path(dest_json)
+    sibling_json = db.with_suffix(".json")
+    dest_real = os.path.realpath(str(dest))
+    if dest_real in _protected_ledger_paths(db, sibling_json):
+        raise RuntimeError(f"Refusing to export JSON over internal ledger file: {dest}")
+    doc = load_spend_doc(db)
+    return atomic_write_json(dest, doc, no_clobber=True)
 
 
 def _cli(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Inspect or export a SQLite SpendLedger read-only.")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p_exp = sub.add_parser("export", help="Export a SQLite ledger to legacy-compatible JSON read-only")
+    p_exp = sub.add_parser("export", help="Export a SQLite ledger to a new legacy-compatible JSON file read-only")
     p_exp.add_argument("db_path", type=Path)
     p_exp.add_argument("dest_json", type=Path)
     args = ap.parse_args(argv)
