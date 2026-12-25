@@ -10,13 +10,15 @@ Key changes vs historical JSON ``judge_fresh_block.py``:
   ``spend.json`` (preserving original bytes in ``spend.json.pre-sqlite`` and
   persisting extra top-level legacy keys such as ``recovery``).
 - Arms a ``sqlite_ledger_active`` tombstone in ``spend.json`` while active,
-  installs ``SIGTERM``/``SIGHUP`` handlers so graceful termination runs
-  ``uncertain()`` and exports interrupted state, exports ``spend.json`` BEFORE
-  writing ``judge_complete.json`` on success, and exports in ``finally`` on
-  error exits (unless ``--no-export-json`` is passed).
+  installs ``SIGTERM``/``SIGHUP`` handlers (preserving ``SIG_IGN``, e.g. under
+  ``nohup``) that immediately stop further dispatches via ``ledger.stopped = True``,
+  let in-flight calls settle cleanly, and export ``spend.json`` in ``finally``
+  so graceful termination can be resumed by rerunning.
+- Exports ``spend.json`` BEFORE writing ``judge_complete.json`` on success.
 - Records code SHA-256 hashes for ``spend_ledger.py`` and this entrypoint in
   ``judge_complete.json`` and strictly validates ``manifest["code_sha256"]``
-  (rejecting unknown keys or hash mismatches).
+  (requiring both ``spend_ledger`` and ``judge_entrypoint``, optionally checking
+  ``transport_wrapper``, and rejecting unknown keys or hash mismatches).
 - Uses ``ledger.get_row(key)`` (O(1) point lookup) inside ``judge_item`` and
   ``ledger.summary_stats()`` at completion.
 """
@@ -47,7 +49,9 @@ import spend_ledger as SL
 from spend_ledger import SpendLedger, atomic_write_json, ensure_private_dir
 
 B_TRIMMED_ORIG_SUFFIXES = ("_unlocked_off", "_block_sig_r1_on", "_block_sig_r1_off")
-KNOWN_MANIFEST_CODE_KEYS = frozenset({"spend_ledger", "judge_entrypoint"})
+REQUIRED_MANIFEST_CODE_KEYS = frozenset({"spend_ledger", "judge_entrypoint"})
+OPTIONAL_MANIFEST_CODE_KEYS = frozenset({"transport_wrapper"})
+KNOWN_MANIFEST_CODE_KEYS = REQUIRED_MANIFEST_CODE_KEYS | OPTIONAL_MANIFEST_CODE_KEYS
 
 
 def item_key(question: str, answer: str) -> str:
@@ -133,19 +137,29 @@ def judge_item(item, judge, ledger: SpendLedger, price):
     raise RuntimeError("Unparsed judge output after one metered retry")
 
 
-def _install_termination_handlers() -> dict:
-    """Install SIGTERM/SIGHUP handlers (when on main thread) that raise SystemExit so finally runs."""
+def _install_termination_handlers(active_ledger: list) -> dict:
+    """Install SIGTERM/SIGHUP handlers (on main thread, skipping SIG_IGN such as nohup).
+
+    Sets ``ledger.stopped = True`` immediately so no further reserves or retries
+    start, then raises ``SystemExit(128 + signum)`` so in-flight calls drain and
+    the ``finally`` export runs.
+    """
     prev = {}
     if threading.current_thread() is not threading.main_thread():
         return prev
 
     def _on_signal(signum, _frame):
+        if active_ledger:
+            active_ledger[0].stopped = True
         raise SystemExit(128 + signum)
 
     for sig_name in ("SIGTERM", "SIGHUP"):
         sig = getattr(signal, sig_name, None)
         if sig is not None:
-            prev[sig] = signal.getsignal(sig)
+            cur = signal.getsignal(sig)
+            if cur == signal.SIG_IGN:
+                continue
+            prev[sig] = cur
             signal.signal(sig, _on_signal)
     return prev
 
@@ -185,8 +199,17 @@ def main(argv=None):
         unknown_keys = set(pinned_code.keys()) - KNOWN_MANIFEST_CODE_KEYS
         if unknown_keys:
             raise RuntimeError(f"Unknown keys in manifest.code_sha256: {sorted(unknown_keys)}")
+        missing_keys = REQUIRED_MANIFEST_CODE_KEYS - set(pinned_code.keys())
+        if missing_keys:
+            raise RuntimeError(f"Missing required keys in manifest.code_sha256: {sorted(missing_keys)}")
+        expected_map = dict(code_hashes)
+        if "transport_wrapper" in pinned_code:
+            wrapper_path = HERE / "one_request_judge_sqlite.py"
+            if not wrapper_path.is_file():
+                raise RuntimeError("Missing transport_wrapper file for manifest.code_sha256 pin")
+            expected_map["transport_wrapper"] = sha_file(wrapper_path)
         for k, expected in pinned_code.items():
-            if expected != code_hashes[k]:
+            if expected != expected_map[k]:
                 raise RuntimeError(f"Pinned {k} SHA-256 mismatch")
 
     questions = load_checked(args.questions, manifest["question_files"][args.stage]["sha256"])["rows"]
@@ -267,7 +290,8 @@ def main(argv=None):
         os.fchmod(lock_fd, 0o600)
     except OSError:
         pass
-    prev_signals = _install_termination_handlers()
+    active_ledger: list = []
+    prev_signals = _install_termination_handlers(active_ledger)
     try:
         with os.fdopen(lock_fd, "a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -287,6 +311,7 @@ def main(argv=None):
                 session_id=args.session_id,
                 legacy_json_path=args.out_dir / "spend.json",
             ) as ledger:
+                active_ledger.append(ledger)
                 started = time.time()
                 exported_ok = False
 

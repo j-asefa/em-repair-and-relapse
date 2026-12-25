@@ -9,9 +9,9 @@ Historical `scripts/relapse_bypass/judge_fresh_block.py` is intentionally left u
 1. **Standard CLI judging run**:
    - Use `scripts/relapse_bypass/judge_fresh_block_sqlite.py` in place of `judge_fresh_block.py`.
    - For single-request HTTP transport (no SDK automatic retries), use `scripts/relapse_bypass/one_request_judge_sqlite.py`. Pass `--transport-export <path/to/TRANSPORT_EXPORT.json>` to enforce `code_sha256` pins before dispatch; the transport export must pin `src/spend_ledger.py`, `scripts/relapse_bypass/judge_fresh_block_sqlite.py`, and `scripts/relapse_bypass/one_request_judge_sqlite.py`.
-   - New study manifests can pin `spend_ledger` and `judge_entrypoint` under `manifest["code_sha256"]` (unknown keys or hash mismatches are rejected), and `judge_fresh_block_sqlite.py` records `code_sha256` in `judge_complete.json`.
+   - New study manifests can pin `spend_ledger` and `judge_entrypoint` (and optionally `transport_wrapper`) under `manifest["code_sha256"]` (both `spend_ledger` and `judge_entrypoint` are required when `code_sha256` is present; unknown keys or hash mismatches are rejected), and `judge_fresh_block_sqlite.py` records `code_sha256` in `judge_complete.json`.
    - Supports `--session-id <id>` (persisted and enforced on reopen) and `--no-export-json` (skips the exit-time `spend.json` snapshot export; the active tombstone remains in `spend.json` so pinned legacy scripts and recovery stagers fail closed).
-   - Live state is stored in `<out-dir>/spend.sqlite3`. Unless `--no-export-json` is passed, `judge_fresh_block_sqlite.py` exports `<out-dir>/spend.json` **before** writing `judge_complete.json` on success, and exports in a `finally` block on error/signal (`SIGTERM`/`SIGHUP`) exits.
+   - Live state is stored in `<out-dir>/spend.sqlite3`. Unless `--no-export-json` is passed, `judge_fresh_block_sqlite.py` exports `<out-dir>/spend.json` **before** writing `judge_complete.json` on success, and exports in a `finally` block on error or signal (`SIGTERM`/`SIGHUP`, preserving `SIG_IGN` such as under `nohup`) exits.
 
 2. **Custom study wrappers**:
    - Put `src/` on `sys.path` and import `SpendLedger` and `load_spend_doc`:
@@ -42,8 +42,9 @@ When `<out-dir>/spend.sqlite3` is not yet initialized and `<out-dir>/spend.json`
 
 ## Recovery Procedure After a Stop or Crash
 
-1. **Uncertain / reservation-exceeded / `SIGTERM` / `SIGHUP` stop (normal CLI exit)**: `judge_fresh_block_sqlite.py`'s signal handlers and `finally` block export `<out-dir>/spend.json` containing all settled attempts plus the exact `unknown`, `reserved`, or `reservation_exceeded` row (and any `recovery` block). Both `spend.sqlite3` and `spend.json` fail closed against automatic replay. Pass `<out-dir>/spend.json` directly as `--source` to `prepare_judge_recovery.py` or `prepare_scoring_recovery.py` to stage an owner-authorized recovery directory.
-2. **Hard crash (`SIGKILL`) or `--no-export-json` run**: `<out-dir>/spend.json` still contains the `sqlite_ledger_active` tombstone (refused by all legacy runners and recovery stagers) while `<out-dir>/spend.sqlite3` holds the durable `reserved` row. Export the interrupted SQLite ledger read-only to a new file without opening it for writes:
+1. **Graceful termination (`SIGTERM` / `SIGHUP`)**: `judge_fresh_block_sqlite.py`'s signal handler immediately sets `ledger.stopped = True` (preventing queued dispatches or attempt-1 retries), allows in-flight calls to settle cleanly, and exports `<out-dir>/spend.json` containing only settled attempts (no `judge_complete.json`). Because all recorded attempts are settled, **resume simply by rerunning the same judging command** (reopening re-arms the tombstone and reuses settled results). Note: `SIGHUP` is left untouched when already ignored (`SIG_IGN`, e.g. `nohup ... &`).
+2. **Uncertain / reservation-exceeded stop**: `judge_fresh_block_sqlite.py`'s `finally` block exports `<out-dir>/spend.json` containing all settled attempts plus the exact `unknown`, `reserved`, or `reservation_exceeded` row (and any `recovery` block). Both `spend.sqlite3` and `spend.json` fail closed against automatic replay. Pass `<out-dir>/spend.json` directly as `--source` to `prepare_judge_recovery.py` or `prepare_scoring_recovery.py` to stage an owner-authorized recovery directory.
+3. **Hard crash (`SIGKILL`) or `--no-export-json` run**: `<out-dir>/spend.json` still contains the `sqlite_ledger_active` tombstone (refused by all legacy runners and recovery stagers) while `<out-dir>/spend.sqlite3` holds the durable `reserved` row. Export the interrupted SQLite ledger read-only to a new file without opening it for writes:
    ```bash
    python3 src/spend_ledger.py export <out-dir>/spend.sqlite3 <out-dir>/spend.interrupted.json
    ```
