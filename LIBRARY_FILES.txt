@@ -22,6 +22,7 @@ src/recorder.py
 src/replies.py
 src/retention.py
 src/snapshots.py
+src/spend_ledger.py
 src/stats.py
 src/stopping.py
 src/tap.py
