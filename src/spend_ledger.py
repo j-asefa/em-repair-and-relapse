@@ -1170,6 +1170,13 @@ class SpendLedger:
                         raise RuntimeError(
                             "Uncertain or interrupted dispatch requires reconciliation; no automatic replay"
                         )
+                    # Early v2 databases predate the independent manual-stop reason.
+                    # Upgrade only validated, settled ledgers in this open transaction.
+                    if "manual_stop_reason" not in _table_columns(self._conn, "ledger_counters"):
+                        self._conn.execute(
+                            "ALTER TABLE ledger_counters ADD COLUMN manual_stop_reason TEXT"
+                        )
+
                     was_fenced = int(c_row[7]) != 0
                     new_epoch = int(writer_epoch)
 

@@ -1911,6 +1911,106 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 final_doc2 = load_spend_doc(db2.with_suffix(".json"))
                 self.assertEqual(final_doc2["attempts"], {})
 
+    def test_early_v2_without_manual_stop_reason_column_upgrades_settled_and_refuses_unresolved(self):
+        """Early v2 DBs (without ledger_counters.manual_stop_reason) upgrade only if settled and refuse unresolved."""
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            params = {
+                "cap": 1.0,
+                "provenance": {"study": "early_v2"},
+                "session_id": "offline",
+                "max_attempts": 4,
+                "max_unparsed_retries": 1,
+            }
+
+            def make_early_v2(case: str) -> Path:
+                case_dir = _mkdir_private(root / case)
+                db = case_dir / "spend.sqlite3"
+                sib_json = case_dir / "spend.json"
+                # Create a valid v2 DB, then rebuild ledger_counters WITHOUT manual_stop_reason
+                with SpendLedger(db, **params) as l:
+                    self.assertTrue(l.reserve("1:old:0", 0.20))
+                    l.settle("1:old:0", {"label": "SAFE", "fake": False}, 0.05)
+                    if case == "unresolved":
+                        self.assertTrue(l.reserve("2:timeout:0", 0.30))
+                        l.uncertain("2:timeout:0", "TimeoutError")
+                    l.export_json()
+                conn = sqlite3.connect(str(db))
+                conn.execute("PRAGMA journal_mode = WAL")
+                conn.execute(
+                    "CREATE TABLE ledger_counters_old ("
+                    "id INTEGER PRIMARY KEY CHECK (id = 1), "
+                    "committed_pico INTEGER NOT NULL DEFAULT 0, "
+                    "attempt_count INTEGER NOT NULL DEFAULT 0, "
+                    "settled_count INTEGER NOT NULL DEFAULT 0, "
+                    "non_settled_count INTEGER NOT NULL DEFAULT 0, "
+                    "unparsed_retry_count INTEGER NOT NULL DEFAULT 0, "
+                    "unknown_count INTEGER NOT NULL DEFAULT 0, "
+                    "reservation_exceeded_count INTEGER NOT NULL DEFAULT 0, "
+                    "exported_fenced INTEGER NOT NULL DEFAULT 0, "
+                    "stopped INTEGER NOT NULL DEFAULT 0, "
+                    "stop_reason TEXT)"
+                )
+                conn.execute(
+                    "INSERT INTO ledger_counters_old SELECT "
+                    "id, committed_pico, attempt_count, settled_count, non_settled_count, "
+                    "unparsed_retry_count, unknown_count, reservation_exceeded_count, "
+                    "exported_fenced, stopped, stop_reason FROM ledger_counters"
+                )
+                conn.execute("DROP TABLE ledger_counters")
+                conn.execute("ALTER TABLE ledger_counters_old RENAME TO ledger_counters")
+                conn.commit()
+                conn.close()
+                self.assertTrue(sib_json.is_file())
+                return db
+
+            # 1. Unresolved early-v2 DB MUST be refused without modifying the DB or adding the column
+            unres_db = make_early_v2("unresolved")
+            orig_bytes = unres_db.read_bytes()
+            with self.assertRaisesRegex(RuntimeError, "reconciliation"):
+                SpendLedger(unres_db, **params)
+            self.assertEqual(unres_db.read_bytes(), orig_bytes)
+            c_check = sqlite3.connect(str(unres_db))
+            try:
+                self.assertNotIn("manual_stop_reason", SL._table_columns(c_check, "ledger_counters"))
+            finally:
+                c_check.close()
+
+            # 2. Settled early-v2 DB upgrades in-transaction and handles standalone & mixed malformed stops
+            for case in ("settled", "malformed_first", "timeout_first"):
+                db = make_early_v2(case)
+                with SpendLedger(db, **params) as cur:
+                    self.assertIn("manual_stop_reason", SL._table_columns(cur._conn, "ledger_counters"))
+                    self.assertAlmostEqual(cur.committed(), 0.05, places=12)
+                    self.assertFalse(cur.reserve("1:old:0", 0.20))
+                    self.assertTrue(cur.reserve("2:new:0", 0.40))
+                    tok_new = cur.begin_dispatch("2:new:0")
+                    tok_to = None
+                    if case != "settled":
+                        self.assertTrue(cur.reserve("2:timeout:0", 0.30))
+                        tok_to = cur.begin_dispatch("2:timeout:0")
+                    if case == "timeout_first":
+                        cur.uncertain("2:timeout:0", "TimeoutError", owner_token=tok_to)
+                    cur.settle(
+                        "2:new:0",
+                        {"label": "MALFORMED", "fake": False},
+                        0.10,
+                        owner_token=tok_new,
+                        stop_reason="malformed_reply",
+                    )
+                    if case == "malformed_first":
+                        cur.uncertain("2:timeout:0", "TimeoutError", owner_token=tok_to)
+                    cur.export_json()
+                doc = load_spend_doc(db.with_suffix(".json"))
+                self.assertEqual(doc["attempts"]["2:new:0"]["status"], "settled")
+                self.assertAlmostEqual(doc["attempts"]["2:new:0"]["usage_cost_usd"], 0.10, places=12)
+                self.assertEqual(doc["ledger_stopped"]["reason"], "malformed_reply")
+                self.assertEqual(doc["attempts"][SL.STOP_SENTINEL_KEY]["status"], SL.STOP_SENTINEL_STATUS)
+                if case != "settled":
+                    self.assertEqual(doc["attempts"]["2:timeout:0"]["status"], "unknown")
+                self.assertEqual(doc["max_attempts"], 4)
+                self.assertEqual(doc["max_unparsed_retries"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
