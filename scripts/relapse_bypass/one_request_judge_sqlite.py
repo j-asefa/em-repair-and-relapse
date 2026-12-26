@@ -128,6 +128,9 @@ def main(argv=None):
                 return post_once(text, token)
             return ORIGINAL_CALL(judge, text, seed)
 
+        dispatch._single_request_j1 = True  # type: ignore[attr-defined]
+        dispatch._transport_name = "anthropic_http_single_request"  # type: ignore[attr-defined]
+        dispatch._transport_name_j2 = "openai_http_single_request"  # type: ignore[attr-defined]
         J.EJ.call = dispatch
     try:
         J.main(filtered)

@@ -149,7 +149,8 @@ def bench_marginal_at_12mb(base_attempts: int = 10000, probe_calls: int = 100, w
 
         # 2. Import legacy ~12+ MB spend.json into SQLite SpendLedger and measure same `probe_calls`
         mig_dir = root / "mig"
-        mig_dir.mkdir()
+        mig_dir.mkdir(mode=0o700)
+        os.chmod(mig_dir, 0o700)
         mig_json = mig_dir / "spend.json"
         # Re-write clean base snapshot for fair identical starting state
         mig_json.write_text(json.dumps(legacy_doc, indent=2) + "\n", encoding="utf-8")

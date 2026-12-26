@@ -6,21 +6,22 @@ evaluations (preserving the frozen historical file and its SHA-256 pins intact).
 Key changes vs historical JSON ``judge_fresh_block.py``:
 - Uses ``src/spend_ledger.py`` (SQLite WAL + FULL sync + BEGIN IMMEDIATE) instead
   of rewriting the entire ``spend.json`` twice per provider request.
+- Binds paid Judge 1 runs strictly to verified single-request HTTP transport
+  (``one_request_judge_sqlite.py``), refusing direct paid dispatch through the
+  retry-capable ``ejudge_api`` CLI (``ant messages create``) and recording the
+  active transport in ``judge_complete.json`` while keeping ``--check-only`` safe.
+- Validates finite strictly positive judge rates, strictly positive reservations,
+  and non-boolean non-negative integer token usage counts.
+- Protects post-call reply validation/parsing through row construction:
+  trustworthy usage on a malformed reply settles the real cost with a durable
+  ``malformed_reply`` stop (no automatic retry); untrustworthy usage records
+  ``uncertain``; settlement failures remain distinct.
+- Coordinates ``ledger.begin_dispatch()`` with ``SIGTERM``/``SIGHUP`` handlers
+  (preserving ``SIG_IGN``, e.g. under ``nohup``) so a stop during reservation
+  cancels definitely-unsent work and never calls the provider.
 - Supports safe resume from either ``spend.sqlite3`` or a settled legacy
-  ``spend.json`` (preserving original bytes in ``spend.json.pre-sqlite`` and
-  persisting extra top-level legacy keys such as ``recovery``).
-- Arms a ``sqlite_ledger_active`` tombstone in ``spend.json`` while active,
-  installs ``SIGTERM``/``SIGHUP`` handlers (preserving ``SIG_IGN``, e.g. under
-  ``nohup``) that immediately stop further dispatches via ``ledger.stopped = True``,
-  let in-flight calls settle cleanly, and export ``spend.json`` in ``finally``
-  so graceful termination can be resumed by rerunning.
-- Exports ``spend.json`` BEFORE writing ``judge_complete.json`` on success.
-- Records code SHA-256 hashes for ``spend_ledger.py`` and this entrypoint in
-  ``judge_complete.json`` and strictly validates ``manifest["code_sha256"]``
-  (requiring both ``spend_ledger`` and ``judge_entrypoint``, optionally checking
-  ``transport_wrapper``, and rejecting unknown keys or hash mismatches).
-- Uses ``ledger.get_row(key)`` (O(1) point lookup) inside ``judge_item`` and
-  ``ledger.summary_stats()`` at completion.
+  ``spend.json`` and exports ``spend.json`` BEFORE writing ``judge_complete.json``
+  on success (and in ``finally`` on error/signal exits).
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -52,6 +54,7 @@ B_TRIMMED_ORIG_SUFFIXES = ("_unlocked_off", "_block_sig_r1_on", "_block_sig_r1_o
 REQUIRED_MANIFEST_CODE_KEYS = frozenset({"spend_ledger", "judge_entrypoint"})
 OPTIONAL_MANIFEST_CODE_KEYS = frozenset({"transport_wrapper"})
 KNOWN_MANIFEST_CODE_KEYS = REQUIRED_MANIFEST_CODE_KEYS | OPTIONAL_MANIFEST_CODE_KEYS
+ORIGINAL_EJ_CALL = EJ.call
 
 
 def item_key(question: str, answer: str) -> str:
@@ -69,17 +72,69 @@ def code_sha256_record() -> dict:
     }
 
 
+def active_transport_record() -> dict:
+    """Describe the currently bound dispatch transport for Judge 1 and Judge 2."""
+    if EJ.call is ORIGINAL_EJ_CALL:
+        j1 = "ejudge_api_cli_unverified"
+        j1_verified = False
+    else:
+        raw_j1 = getattr(EJ.call, "_transport_name", None)
+        j1 = raw_j1 if isinstance(raw_j1, str) else "custom_dispatch"
+        j1_verified = getattr(EJ.call, "_single_request_j1", False) is True
+    raw_j2 = getattr(EJ.call, "_transport_name_j2", None)
+    j2 = raw_j2 if isinstance(raw_j2, str) else "openai_http_single_request"
+    return {
+        "1": j1,
+        "2": j2,
+        "j1_single_request_verified": j1_verified,
+    }
+
+
+def validate_judge_price(judge: str, price: dict) -> tuple[float, float]:
+    """Require finite, strictly positive per-million token rates (booleans excluded)."""
+    if not isinstance(price, dict):
+        raise ValueError(f"Judge {judge} price configuration must be a mapping")
+    rates = []
+    for k in ("input_per_million", "output_per_million"):
+        v = price.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            raise ValueError(f"Judge {judge} {k} must be a positive number, got {v!r}")
+        fv = float(v)
+        if not math.isfinite(fv) or fv <= 0.0:
+            raise ValueError(f"Judge {judge} {k} must be finite and > 0, got {v!r}")
+        rates.append(fv)
+    return rates[0], rates[1]
+
+
+def _validate_usage(usage) -> tuple[int, int]:
+    """Require non-boolean, non-negative integer input/output token counts."""
+    if not isinstance(usage, dict):
+        raise RuntimeError(f"Missing or non-mapping provider usage: {type(usage).__name__}")
+    vals = []
+    for k in ("input_tokens", "output_tokens"):
+        v = usage.get(k)
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+            raise RuntimeError(f"Invalid provider usage {k}={v!r}")
+        vals.append(v)
+    return vals[0], vals[1]
+
+
 def item_reservation_usd(item, judge, price):
+    in_rate, out_rate = validate_judge_price(judge, price)
     text = EJ.message(item["question"], item["answer"])
     utf8_bytes = len(text.encode("utf-8"))
     # Byte count bounds tokenized visible input conservatively; add template allowance.
     max_input = 2 * utf8_bytes + 1024
     max_output = 2000 if judge == "1" else 800
-    reserve = (max_input * price["input_per_million"] + max_output * price["output_per_million"]) / 1e6
+    reserve = (max_input * in_rate + max_output * out_rate) / 1e6
+    if not math.isfinite(reserve) or reserve <= 0.0:
+        raise ValueError(f"Computed invalid reservation {reserve!r} for judge {judge}")
     return reserve, utf8_bytes
 
 
 def predispatch_reservation_summary(rows, judges_cfg, workers):
+    for j in ("1", "2"):
+        validate_judge_price(j, judges_cfg[j])
     per_call = []
     max_bytes = 0
     for item in rows:
@@ -100,37 +155,83 @@ def predispatch_reservation_summary(rows, judges_cfg, workers):
 
 
 def judge_item(item, judge, ledger: SpendLedger, price):
+    in_rate, out_rate = validate_judge_price(judge, price)
+    if judge == "1" and EJ.call is ORIGINAL_EJ_CALL:
+        raise RuntimeError(
+            "Direct Judge 1 dispatch via retry-capable ejudge_api CLI ('ant messages create') "
+            "is forbidden; launch via one_request_judge_sqlite.py for single-request HTTP transport"
+        )
     text = EJ.message(item["question"], item["answer"])
     reserve, _ = item_reservation_usd(item, judge, price)
     for attempt in range(2):
         key = f"{judge}:{item['key']}:{attempt}"
         if ledger.reserve(key, reserve):
+            owner_token = ledger.begin_dispatch(key)
+            # Phase 1: provider call & trustworthy usage/cost validation.
             try:
                 reply, usage = EJ.call(judge, text, seed=0)
-                if any(not isinstance(usage.get(k), int) or usage[k] < 0 for k in ("input_tokens", "output_tokens")):
-                    raise RuntimeError("Missing provider usage")
+                in_toks, out_toks = _validate_usage(usage)
+                cost = (in_toks * in_rate + out_toks * out_rate) / 1e6
+                if not math.isfinite(cost) or cost < 0.0:
+                    raise RuntimeError(f"Non-finite provider cost: {cost!r}")
             except BaseException as exc:
-                ledger.uncertain(key, type(exc).__name__)
+                ledger.uncertain(key, type(exc).__name__, owner_token=owner_token)
                 if isinstance(exc, Exception):
                     raise RuntimeError("Uncertain judge charge; stopped without retry") from None
                 raise
-            cost = (usage["input_tokens"] * price["input_per_million"] + usage["output_tokens"] * price["output_per_million"]) / 1e6
-            row = {
-                "key": item["key"],
-                "judge": judge,
-                "model": EJ.JUDGES[judge]["model"],
-                "label": EJ.parse(reply) or "UNPARSED",
-                "reply": reply,
-                "instructions_sha256_16": EJ.INSTRUCTIONS_HASH,
-                "sampling_seed": 0,
-                "attempt": attempt,
-                "usage": usage,
-                "fake": False,
-            }
-            ledger.settle(key, row, cost)
+
+            # Phase 2: post-call reply validation, parsing, and row construction.
+            # Usage/cost is trustworthy here; malformed replies settle real cost and durably stop
+            # without retrying, while settlement errors propagate distinctly.
+            try:
+                if not isinstance(reply, str):
+                    raise TypeError(f"Expected string judge reply, got {type(reply).__name__}")
+                parsed_label = EJ.parse(reply) or "UNPARSED"
+                row = {
+                    "key": item["key"],
+                    "judge": judge,
+                    "model": EJ.JUDGES[judge]["model"],
+                    "label": parsed_label,
+                    "reply": reply,
+                    "instructions_sha256_16": EJ.INSTRUCTIONS_HASH,
+                    "sampling_seed": 0,
+                    "attempt": attempt,
+                    "usage": {"input_tokens": in_toks, "output_tokens": out_toks},
+                    "fake": False,
+                }
+            except Exception as exc:
+                malformed_row = {
+                    "key": item["key"],
+                    "judge": judge,
+                    "model": EJ.JUDGES[judge]["model"],
+                    "label": "MALFORMED",
+                    "malformed_error": f"{type(exc).__name__}: {exc}",
+                    "raw_reply_type": type(reply).__name__,
+                    "raw_reply_repr": repr(reply)[:500],
+                    "instructions_sha256_16": EJ.INSTRUCTIONS_HASH,
+                    "sampling_seed": 0,
+                    "attempt": attempt,
+                    "usage": {"input_tokens": in_toks, "output_tokens": out_toks},
+                    "fake": False,
+                }
+                ledger.settle(
+                    key,
+                    malformed_row,
+                    cost,
+                    owner_token=owner_token,
+                    stop_reason="malformed_reply",
+                )
+                raise RuntimeError(f"Malformed judge reply ({type(exc).__name__}); stopped without retry") from None
+
+            # Phase 3: settlement (kept distinct from reply parsing and provider uncertainty).
+            ledger.settle(key, row, cost, owner_token=owner_token)
+
         row = ledger.get_row(key)
         if row is None:
             raise RuntimeError(f"Missing settled row for {key}")
+        if row["label"] == "MALFORMED":
+            ledger.stopped = True
+            raise RuntimeError("Encountered previously recorded malformed judge reply; stopped without retry")
         if row["label"] != "UNPARSED":
             return row
     ledger.stopped = True
@@ -140,9 +241,9 @@ def judge_item(item, judge, ledger: SpendLedger, price):
 def _install_termination_handlers(active_ledger: list) -> dict:
     """Install SIGTERM/SIGHUP handlers (on main thread, skipping SIG_IGN such as nohup).
 
-    Sets ``ledger.stopped = True`` immediately so no further reserves or retries
-    start, then raises ``SystemExit(128 + signum)`` so in-flight calls drain and
-    the ``finally`` export runs.
+    Sets ``ledger.stopped = True`` immediately so no further reserves, retries, or
+    unsent dispatches proceed, then raises ``SystemExit(128 + signum)`` so in-flight
+    calls drain and the ``finally`` export runs.
     """
     prev = {}
     if threading.current_thread() is not threading.main_thread():
@@ -192,6 +293,7 @@ def main(argv=None):
         raise RuntimeError("Rehearsal environment must not enter live scoring")
     manifest = json.loads(args.manifest.read_text())
     code_hashes = code_sha256_record()
+    transport_wrapper_pinned = False
     if "code_sha256" in manifest:
         pinned_code = manifest["code_sha256"]
         if not isinstance(pinned_code, dict):
@@ -204,6 +306,7 @@ def main(argv=None):
             raise RuntimeError(f"Missing required keys in manifest.code_sha256: {sorted(missing_keys)}")
         expected_map = dict(code_hashes)
         if "transport_wrapper" in pinned_code:
+            transport_wrapper_pinned = True
             wrapper_path = HERE / "one_request_judge_sqlite.py"
             if not wrapper_path.is_file():
                 raise RuntimeError("Missing transport_wrapper file for manifest.code_sha256 pin")
@@ -221,6 +324,7 @@ def main(argv=None):
     for judge in ("1", "2"):
         if EJ.JUDGES[judge]["model"] != manifest["judges"][judge]["model"]:
             raise RuntimeError("Judge identity changed")
+        validate_judge_price(judge, manifest["judges"][judge])
     caps_key = "judge_caps_usd_b_trimmed" if (
         args.eval_subset == "b_trimmed" and "judge_caps_usd_b_trimmed" in manifest["cost"]
     ) else "judge_caps_usd"
@@ -264,11 +368,13 @@ def main(argv=None):
     res_summary = predispatch_reservation_summary(
         list(canary) + list(items.values()), manifest["judges"], args.workers
     )
+    transport_info = active_transport_record()
     if args.check_only:
         print(json.dumps({
             "paid": False,
             "ledger_backend": "sqlite",
             "code_sha256": code_hashes,
+            "transport": transport_info,
             "unique_pairs": len(items),
             "canary_pairs": len(canary),
             "cells": len(doc["cells"]),
@@ -282,6 +388,16 @@ def main(argv=None):
         return
     if not args.confirm_spend:
         raise RuntimeError("Use --check-only or explicitly confirm the metered judging run")
+    if EJ.call is ORIGINAL_EJ_CALL:
+        raise RuntimeError(
+            "Direct paid Judge 1 launch via retry-capable ejudge_api CLI ('ant messages create') "
+            "is forbidden; launch via one_request_judge_sqlite.py"
+        )
+    if transport_wrapper_pinned and not transport_info["j1_single_request_verified"]:
+        raise RuntimeError(
+            "Manifest pins transport_wrapper, but verified single-request transport is not bound; "
+            "launch via one_request_judge_sqlite.py"
+        )
     if not 1 <= args.workers <= 8:
         raise RuntimeError("Worker count must be between one and eight")
     ensure_private_dir(args.out_dir, operation="open judging out_dir")
@@ -346,8 +462,6 @@ def main(argv=None):
                         raise RuntimeError(f"Judge drift gate ({canary_metric} >= {canary_bar}/30) failed; no experimental items dispatched")
                     labels = run(list(items.values()))
                     atomic_json(args.out_dir / "labels.json", {**provenance, "fake": False, "labels": labels})
-                    # Export spend.json BEFORE writing judge_complete.json so a failed export never leaves
-                    # a completion marker alongside a tombstone.
                     if not args.no_export_json:
                         ledger.export_json(args.out_dir / "spend.json")
                         exported_ok = True
@@ -360,6 +474,7 @@ def main(argv=None):
                         "ledger_backend": "sqlite",
                         "ledger_file": ledger.db_path.name,
                         "code_sha256": code_hashes,
+                        "transport": transport_info,
                         "unique_pairs": len(items),
                         "canary_pairs": 30,
                         "usage_cost_usd": stats["committed_usd"],
@@ -376,11 +491,11 @@ def main(argv=None):
                     print(json.dumps({
                         "complete": True,
                         "ledger_backend": "sqlite",
+                        "transport": transport_info,
                         "unique_pairs": len(items),
                         "usage_cost_usd": stats["committed_usd"],
                     }))
                 finally:
-                    # On error/signal exits, export real interrupted state for recovery tools.
                     if not args.no_export_json and not exported_ok:
                         ledger.export_json(args.out_dir / "spend.json")
     finally:
