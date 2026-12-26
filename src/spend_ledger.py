@@ -4,43 +4,45 @@ Drop-in replacement for the legacy whole-file JSON SpendLedger that avoids
 O(N) whole-history scans and twice-per-call multi-megabyte JSON rewrites while
 preserving strict spend safety invariants:
 
-- Provenance, optional session_id, budget cap, and persisted retry/attempt
-  ceiling checks on open/resume (ceilings cannot be silently relaxed).
-- Durable pre-dispatch reservation (strictly positive USD) and atomic
-  owner-bound settlement via SQLite WAL + PRAGMA synchronous=FULL +
-  BEGIN IMMEDIATE transactions with ``BaseException`` rollback guards.
+- Schema versioned (``SCHEMA_VERSION = 2``): prevents older v1 code from opening
+  v2 ledgers and bypassing export fencing; refuses v1 DBs cleanly before reading
+  v2 columns while ``load_spend_doc()`` / ``export_sqlite_readonly()`` support
+  read-only export of settled v1 DBs for offline conversion.
+- Provenance, optional session_id, budget cap, canonical sibling JSON path, and
+  persisted retry/attempt ceiling checks on open/resume (ceilings cannot be
+  silently relaxed).
+- Durable pre-dispatch reservation (strictly positive integer picodollars after
+  rounding) and atomic owner-bound settlement via SQLite WAL +
+  PRAGMA synchronous=FULL + BEGIN IMMEDIATE transactions with ``BaseException``
+  rollback guards.
 - Reservation ownership binding: each live reservation carries a unique
   ``owner_token`` persisted in ``attempts``; unrelated handles and stale
-  callbacks cannot settle, mark uncertain, or cancel another handle's live
-  reservation.
-- Coordinated pre-send stop & cancellation: ``reserve()`` re-checks
-  ``self.stopped`` right before ``COMMIT`` (rolling back if stopped mid-insert),
-  and ``begin_dispatch()`` checks ``self.stopped`` immediately before provider
-  send, atomically cancelling definitely-unsent reservations while forbidding
-  cancellation once dispatch has begun.
+  callbacks cannot settle, mark uncertain, cancel, or clear the real owner's
+  token.
+- One-shot coordinated pre-send gate (``begin_dispatch()``): rejects duplicate
+  dispatch of the same token, re-checks ``self.stopped`` both before and after
+  its DB read (treating missing metadata as a stop), and atomically cancels
+  definitely-unsent reservations while forbidding cancellation once dispatch
+  has begun.
 - Cross-handle durable fail-closed stop: once any handle records an ``unknown``,
   ``reservation_exceeded``, ``malformed_reply`` stop, or an owned ``settle()``
   non-``RuntimeError`` failure, every other open handle sees the durable stop
-  transactionally in O(1) before dispatching new requests.
-- Durable export fencing & cross-format split-brain protection: sibling
-  ``export_json()`` serializes with opening under ``.<stem>.init.lock``,
-  increments ``writer_epoch`` and sets ``exported_fenced = 1`` transactionally
-  before replacing the ``sqlite_ledger_active`` tombstone, permanently fencing
-  all preexisting handles until a fresh open re-arms the tombstone and bumps
-  the epoch. Refuses symlinked DB/JSON paths, conflicting ``.sqlite3``/``.db``
-  siblings, and unrelated SQLite DBs; preserves original legacy bytes in
-  ``<stem>.json.pre-sqlite`` (0400) and extra top-level / per-attempt legacy
-  keys verbatim.
+  transactionally in O(1). When a stopped ledger has no non-settled rows (e.g.
+  ``malformed_reply``), JSON exports preserve paid usage AND include a durable
+  ``__ledger_stopped__`` sentinel so legacy JSON readers, fresh SQLite imports,
+  and automated recovery helpers all refuse automatic restart.
+- Durable export fencing & cross-format split-brain protection: binds the active
+  companion JSON strictly to the canonical ``<stem>.json`` sibling (persisted in
+  ``ledger_meta``; refuses alternate ``legacy_json_path`` aliases and mixed-case
+  collisions), serializes sibling ``export_json()`` with opening under
+  ``.<stem>.init.lock``, rejects exports from stale handles or while another
+  writer holds a live reservation, increments ``writer_epoch`` and sets
+  ``exported_fenced = 1`` before replacing the ``sqlite_ledger_active``
+  tombstone, and verifies sibling SHA-256 on open/export with crash-safe
+  ``pending_json_sha256``.
 - O(1) per-call hot path with exact integer picodollar accounting (1 USD = 10^12
   picodollars) and zero table scans.
-- Concurrent worker deduplication with bounded wait timeout, self-deadlock
-  prevention, and ``finally``-guaranteed waiter release on errors.
-- Non-destructive directory creation: refuses group/world-writable ledger
-  directories instead of silently ``chmod``-ing preexisting dirs; newly created
-  directories receive 0700 and DB/sidecar/lock/exported JSON files receive 0600.
-- Safe read-only inspection via ``load_spend_doc()`` (escaped file URI, refuses
-  ``immutable=1`` when a non-empty resolved ``-wal`` exists, rejects tombstones)
-  and a read-only CLI export command:
+- Safe read-only inspection via ``load_spend_doc()`` and CLI export:
   ``python3 src/spend_ledger.py export <spend.sqlite3> <dest.json>``.
 """
 from __future__ import annotations
@@ -64,7 +66,7 @@ from typing import Any, Dict, Optional, Tuple
 import uuid
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 PICO_PER_USD = 1_000_000_000_000  # 10^12 picodollars per USD
 EPS_PICO = 1_000                  # 1e-9 USD tolerance (matches legacy 1e-9)
 SQLITE_SUFFIXES = (".sqlite3", ".sqlite", ".db")
@@ -85,6 +87,8 @@ KNOWN_ATTEMPT_KEYS = frozenset({
 })
 TOMBSTONE_ATTEMPT_KEY = "__sqlite_ledger_active__"
 TOMBSTONE_STATUS = "sqlite_ledger_active"
+STOP_SENTINEL_KEY = "__ledger_stopped__"
+STOP_SENTINEL_STATUS = "ledger_stopped"
 DEFAULT_INFLIGHT_WAIT_TIMEOUT_S = 300.0
 
 _INIT_LOCKS_GUARD = threading.Lock()
@@ -97,7 +101,12 @@ def _to_pico(usd: float, *, allow_zero: bool = True) -> int:
     val = float(usd)
     if not math.isfinite(val) or (val < 0.0 if allow_zero else val <= 0.0):
         raise ValueError(f"Invalid USD value: {usd!r}")
-    return int(round(val * PICO_PER_USD))
+    pico = int(round(val * PICO_PER_USD))
+    if not allow_zero and pico <= 0:
+        raise ValueError(
+            f"USD value {usd!r} rounds to 0 picodollars; strictly positive amount required"
+        )
+    return pico
 
 
 def _from_pico(pico: int) -> float:
@@ -244,12 +253,12 @@ def _secure_sqlite_files(db_path: Path) -> None:
 
 
 def _stem_init_lock_path(db_path: Path) -> Path:
-    return db_path.parent / f".{db_path.stem}.init.lock"
+    return db_path.parent / f".{db_path.stem.lower()}.init.lock"
 
 
 @contextmanager
 def _init_open_lock(db_path: Path) -> Iterator[None]:
-    """Serialize open, legacy migration, bootstrap, and sibling export per ledger stem across threads and processes."""
+    """Serialize open, legacy migration, bootstrap, and sibling export per case-folded ledger stem."""
     lock_path = _stem_init_lock_path(db_path)
     lock_key = os.path.realpath(str(lock_path))
     with _INIT_LOCKS_GUARD:
@@ -362,11 +371,20 @@ def _row_to_attempt_dict(
     return out
 
 
+def _table_columns(conn: sqlite3.Connection, table_name: str) -> set[str]:
+    return {str(r[1]) for r in conn.execute(f"PRAGMA table_info({table_name})").fetchall()}
+
+
 def _build_meta_from_conn(conn: sqlite3.Connection, db_label: Any = "") -> Dict[str, Any]:
-    """Single authoritative metadata dict builder shared by doc view, to_dict(), export_json(), and load_spend_doc()."""
+    """Single authoritative metadata dict builder supporting both v2 and read-only v1 ledgers."""
+    cols = _table_columns(conn, "ledger_meta")
+    if not cols:
+        raise RuntimeError(f"Empty or corrupt SQLite spend ledger: {db_label}")
+    select_max_att = "max_attempts" if "max_attempts" in cols else "NULL"
+    select_extra = "extra_top_level_json" if "extra_top_level_json" in cols else "NULL"
     meta = conn.execute(
-        "SELECT cap_usd, provenance_json, session_id, max_unparsed_retries, "
-        "max_attempts, extra_top_level_json FROM ledger_meta WHERE id = 1"
+        f"SELECT cap_usd, provenance_json, session_id, max_unparsed_retries, "
+        f"{select_max_att}, {select_extra} FROM ledger_meta WHERE id = 1"
     ).fetchone()
     if meta is None:
         raise RuntimeError(f"Empty or corrupt SQLite spend ledger: {db_label}")
@@ -384,14 +402,36 @@ def _build_meta_from_conn(conn: sqlite3.Connection, db_label: Any = "") -> Dict[
 
 
 def _build_doc_from_conn(conn: sqlite3.Connection, db_label: Any = "") -> Dict[str, Any]:
-    """Shared legacy-compatible full document builder."""
+    """Shared legacy-compatible full document builder (preserves durable manual/malformed stops)."""
     out = _build_meta_from_conn(conn, db_label)
+    att_cols = _table_columns(conn, "attempts")
+    select_extra = "extra_json" if "extra_json" in att_cols else "NULL"
     attempts: Dict[str, Dict[str, Any]] = {}
+    has_non_settled = False
     for k, st, res, cost, err, rj, exj in conn.execute(
-        "SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json, extra_json "
+        f"SELECT attempt_key, status, reserved_usd, usage_cost_usd, error_type, row_json, {select_extra} "
         "FROM attempts ORDER BY rowid"
     ):
         attempts[k] = _row_to_attempt_dict(st, res, cost, err, rj, exj)
+        if st != "settled":
+            has_non_settled = True
+
+    # If the ledger has a durable stop (e.g. malformed_reply) with all paid attempts settled,
+    # emit a non-settled stop sentinel + metadata so legacy JSON readers, fresh SQLite imports,
+    # and automated recovery helpers refuse automatic restart while preserving exact paid usage.
+    cnt_cols = _table_columns(conn, "ledger_counters")
+    if "stopped" in cnt_cols:
+        select_reason = "stop_reason" if "stop_reason" in cnt_cols else "NULL"
+        c_row = conn.execute(f"SELECT stopped, {select_reason} FROM ledger_counters WHERE id = 1").fetchone()
+        if c_row is not None and int(c_row[0]) != 0 and not has_non_settled:
+            reason = str(c_row[1] or "durable_stop")
+            out["ledger_stopped"] = {"stopped": True, "reason": reason}
+            attempts[STOP_SENTINEL_KEY] = {
+                "status": STOP_SENTINEL_STATUS,
+                "reserved_usd": 0.0,
+                "error_type": f"DurableLedgerStop:{reason}",
+            }
+
     out["attempts"] = attempts
     return out
 
@@ -400,31 +440,61 @@ def _resolve_paths(
     path: Path,
     legacy_json_path: Optional[Path] = None,
 ) -> Tuple[Path, Path]:
-    """Map caller path (spend.json or spend.sqlite3/.sqlite/.db) to (db_path, sibling_json_path)."""
+    """Map caller path to (db_path, canonical_sibling_json_path), refusing non-canonical aliases."""
     p = Path(path)
     if p.suffix.lower() in SQLITE_SUFFIXES:
         db_path = p
-        json_path = Path(legacy_json_path) if legacy_json_path is not None else p.with_suffix(".json")
+        canonical_json = p.with_suffix(".json")
     elif p.suffix.lower() == ".json":
         db_path = p.with_suffix(".sqlite3")
-        json_path = Path(legacy_json_path) if legacy_json_path is not None else p
+        canonical_json = p.with_suffix(".json")
     else:
         db_path = p.with_suffix(p.suffix + ".sqlite3") if p.suffix else Path(str(p) + ".sqlite3")
-        json_path = Path(legacy_json_path) if legacy_json_path is not None else Path(str(p) + ".json")
+        canonical_json = db_path.with_suffix(".json")
+
+    if legacy_json_path is not None:
+        req = Path(legacy_json_path)
+        if os.path.islink(str(req)):
+            raise RuntimeError(f"Refusing symlinked legacy_json_path: {req}")
+        if (
+            os.path.realpath(str(req)) != os.path.realpath(str(canonical_json))
+            or req.name != canonical_json.name
+        ):
+            raise RuntimeError(
+                f"legacy_json_path ({req}) must match canonical sibling {canonical_json}; "
+                "use export_json(dest) for standalone snapshots"
+            )
+        json_path = req
+    else:
+        json_path = canonical_json
     return db_path, json_path
 
 
-def _check_conflicting_sqlite_siblings(db_path: Path) -> None:
-    """Refuse when another SQLite ledger file with a different extension shares the same stem."""
-    cur_suffix = db_path.suffix.lower()
-    for suf in SQLITE_SUFFIXES:
-        if suf == cur_suffix:
+def _check_conflicting_siblings(db_path: Path, sibling_json: Path) -> None:
+    """Refuse conflicting SQLite extensions or mixed-case SQLite/JSON siblings under the same stem."""
+    parent = db_path.parent
+    if not parent.is_dir():
+        return
+    stem_lower = db_path.stem.lower()
+    db_name = db_path.name
+    json_name = sibling_json.name
+    for entry in parent.iterdir():
+        name = entry.name
+        if name in (db_name, json_name):
             continue
-        other = db_path.with_suffix(suf)
-        if os.path.lexists(str(other)):
+        p = Path(name)
+        if p.stem.lower() != stem_lower:
+            continue
+        suf_lower = p.suffix.lower()
+        if suf_lower in SQLITE_SUFFIXES:
             raise RuntimeError(
-                f"Conflicting sibling SQLite ledger exists ({other} alongside {db_path}); "
+                f"Conflicting sibling SQLite ledger exists ({entry} alongside {db_path}); "
                 "refusing to create a second ledger under the same stem"
+            )
+        if suf_lower == ".json":
+            raise RuntimeError(
+                f"Conflicting mixed-case sibling JSON exists ({entry} alongside {sibling_json}); "
+                "refusing to open to prevent split-brain"
             )
 
 
@@ -515,6 +585,7 @@ def _init_schema(conn: sqlite3.Connection) -> None:
             max_unparsed_retries INTEGER,
             max_attempts INTEGER,
             writer_epoch INTEGER NOT NULL DEFAULT 1,
+            sibling_json_path TEXT NOT NULL,
             created_at REAL NOT NULL,
             imported_from_json_sha256 TEXT,
             tombstone_json_sha256 TEXT,
@@ -647,7 +718,7 @@ class _SQLiteDocView(Mapping):
 
 
 class SpendLedger:
-    """Durable SQLite pre-dispatch spend ledger (O(1) hot path, WAL + FULL sync)."""
+    """Durable SQLite pre-dispatch spend ledger (O(1) hot path, WAL + FULL sync, schema v2)."""
 
     def __init__(
         self,
@@ -693,21 +764,20 @@ class SpendLedger:
 
         self.path = self.db_path
         ensure_private_dir(self.db_path.parent, operation="open ledger")
+        self._sibling_json_real = os.path.realpath(str(self.legacy_json_path))
 
         self.lock = threading.RLock()
         self._handle_id = uuid.uuid4().hex
         # Map attempt_key -> (wait_event, owner_thread_ident, owner_token)
         self._inflight: Dict[str, Tuple[threading.Event, int, str]] = {}
-        # Active reservation ownership tokens held by this handle
         self._owned_tokens: Dict[str, str] = {}
-        # Tokens that have passed begin_dispatch() and may have reached a provider
         self._dispatched_tokens: set[str] = set()
         self._writer_epoch: int = 1
         self.stopped = False
         self._closed = False
 
         with _init_open_lock(self.db_path):
-            _check_conflicting_sqlite_siblings(self.db_path)
+            _check_conflicting_siblings(self.db_path, self.legacy_json_path)
             db_initialized = _db_has_initialized_meta(self.db_path)
             if not db_initialized and os.path.lexists(str(self.legacy_json_path)):
                 if not self.legacy_json_path.is_file():
@@ -774,7 +844,7 @@ class SpendLedger:
         return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
     def _import_legacy_json(self, json_path: Path) -> bool:
-        """Validate a legacy settled-only spend.json and publish into SQLite with atomic no-clobber."""
+        """Validate a legacy settled-only spend.json and publish into SQLite v2 with atomic no-clobber."""
         raw = json_path.read_bytes()
         raw_sha = _sha256_bytes(raw)
         legacy = json.loads(raw.decode("utf-8"))
@@ -784,6 +854,10 @@ class SpendLedger:
             raise RuntimeError(
                 "Sibling spend.json is a SQLite ledger tombstone without a matching SQLite DB; "
                 "refusing automatic import/replay"
+            )
+        if legacy.get("ledger_stopped") or STOP_SENTINEL_KEY in legacy.get("attempts", {}):
+            raise RuntimeError(
+                "Legacy spend.json records a durable stop requiring manual reconciliation; no automatic replay"
             )
         if float(legacy["cap_usd"]) != self.cap or _canonical_json(legacy["provenance"]) != self._provenance_json:
             raise RuntimeError("Ledger cap or provenance changed")
@@ -828,9 +902,10 @@ class SpendLedger:
             conn.execute(
                 "INSERT INTO ledger_meta "
                 "(id, schema_version, cap_usd, cap_pico, provenance_json, session_id, "
-                " max_unparsed_retries, max_attempts, writer_epoch, created_at, imported_from_json_sha256, "
-                " tombstone_json_sha256, last_exported_json_sha256, pending_json_sha256, extra_top_level_json) "
-                "VALUES (1, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, NULL, NULL, NULL, ?)",
+                " max_unparsed_retries, max_attempts, writer_epoch, sibling_json_path, created_at, "
+                " imported_from_json_sha256, tombstone_json_sha256, last_exported_json_sha256, "
+                " pending_json_sha256, extra_top_level_json) "
+                "VALUES (1, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, NULL, NULL, NULL, ?)",
                 (
                     SCHEMA_VERSION,
                     self.cap,
@@ -839,6 +914,7 @@ class SpendLedger:
                     self.session_id,
                     eff_retries,
                     eff_attempts,
+                    self._sibling_json_real,
                     now,
                     raw_sha,
                     extra_json,
@@ -872,7 +948,6 @@ class SpendLedger:
                 committed_pico += cost_pico
                 retry_count += is_retry
                 settled_count += 1
-            # Keep exported_fenced = 1 until _bootstrap_or_validate writes the active tombstone.
             conn.execute(
                 "INSERT INTO ledger_counters "
                 "(id, committed_pico, attempt_count, settled_count, non_settled_count, "
@@ -908,11 +983,30 @@ class SpendLedger:
             need_clear_fence = False
             self._conn.execute("BEGIN IMMEDIATE")
             try:
+                # Check schema_version BEFORE selecting any v2-only columns so v1 DBs get a
+                # clean refusal (and remain untouched) rather than sqlite3 OperationalError.
+                existing_tables = {
+                    r[0]
+                    for r in self._conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                }
+                if "ledger_meta" in existing_tables:
+                    ver_row = self._conn.execute(
+                        "SELECT schema_version FROM ledger_meta WHERE id = 1"
+                    ).fetchone()
+                    if ver_row is not None and int(ver_row[0]) != SCHEMA_VERSION:
+                        raise RuntimeError(
+                            f"Unsupported spend ledger schema version {ver_row[0]} (expected {SCHEMA_VERSION}); "
+                            "leave active/unresolved databases untouched, or for a settled v1 ledger export it "
+                            "read-only (`python3 src/spend_ledger.py export <old.sqlite3> <settled.json>`) "
+                            "and resume in a fresh directory"
+                        )
+
                 _init_schema(self._conn)
                 meta = self._conn.execute(
                     "SELECT schema_version, cap_usd, cap_pico, provenance_json, session_id, "
-                    "max_unparsed_retries, max_attempts, writer_epoch, imported_from_json_sha256, "
-                    "tombstone_json_sha256, last_exported_json_sha256, pending_json_sha256, extra_top_level_json "
+                    "max_unparsed_retries, max_attempts, writer_epoch, sibling_json_path, "
+                    "imported_from_json_sha256, tombstone_json_sha256, last_exported_json_sha256, "
+                    "pending_json_sha256, extra_top_level_json "
                     "FROM ledger_meta WHERE id = 1"
                 ).fetchone()
                 if meta is None:
@@ -927,13 +1021,13 @@ class SpendLedger:
                         pre_sqlite_name=None,
                     )
                     tomb_sha = _sha256_bytes(tomb_bytes)
-                    # Start with exported_fenced = 1 until the tombstone is durably on disk.
                     self._conn.execute(
                         "INSERT INTO ledger_meta "
                         "(id, schema_version, cap_usd, cap_pico, provenance_json, session_id, "
-                        " max_unparsed_retries, max_attempts, writer_epoch, created_at, imported_from_json_sha256, "
-                        " tombstone_json_sha256, last_exported_json_sha256, pending_json_sha256, extra_top_level_json) "
-                        "VALUES (1, ?, ?, ?, ?, ?, ?, ?, 1, ?, NULL, ?, NULL, NULL, NULL)",
+                        " max_unparsed_retries, max_attempts, writer_epoch, sibling_json_path, created_at, "
+                        " imported_from_json_sha256, tombstone_json_sha256, last_exported_json_sha256, "
+                        " pending_json_sha256, extra_top_level_json) "
+                        "VALUES (1, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, NULL, ?, NULL, NULL, NULL)",
                         (
                             SCHEMA_VERSION,
                             self.cap,
@@ -942,6 +1036,7 @@ class SpendLedger:
                             self.session_id,
                             self.max_unparsed_retries,
                             self.max_attempts,
+                            self._sibling_json_real,
                             now,
                             tomb_sha,
                         ),
@@ -966,6 +1061,7 @@ class SpendLedger:
                         stored_retries,
                         stored_attempts,
                         writer_epoch,
+                        stored_sibling_json,
                         imp_sha,
                         tomb_sha,
                         last_exp_sha,
@@ -973,7 +1069,14 @@ class SpendLedger:
                         extra_json,
                     ) = meta
                     if int(schema_ver) != SCHEMA_VERSION:
-                        raise RuntimeError(f"Unsupported spend ledger schema version: {schema_ver}")
+                        raise RuntimeError(
+                            f"Unsupported spend ledger schema version {schema_ver} (expected {SCHEMA_VERSION})"
+                        )
+                    if stored_sibling_json != self._sibling_json_real:
+                        raise RuntimeError(
+                            f"Ledger sibling JSON path changed (persisted={stored_sibling_json}, "
+                            f"requested={self._sibling_json_real})"
+                        )
                     if float(cap_usd) != self.cap or prov_json != self._provenance_json:
                         raise RuntimeError("Ledger cap or provenance changed")
                     if sess_id != self.session_id:
@@ -1048,7 +1151,6 @@ class SpendLedger:
                     was_fenced = int(c_row[7]) != 0
                     new_epoch = int(writer_epoch)
 
-                    # Promote pending_sha -> last_exported_json_sha256 if crash happened right after export write.
                     promoted_last_exp = (
                         pending_sha
                         if (pending_sha is not None and cur_sibling_sha == pending_sha)
@@ -1056,7 +1158,6 @@ class SpendLedger:
                     )
                     needs_tomb_write = not sibling_exists or cur_sibling_sha != expected_tomb_sha
                     if was_fenced or needs_tomb_write:
-                        # Bump writer_epoch when re-arming ownership so any stale pre-export handle stays fenced.
                         new_epoch = int(writer_epoch) + (1 if was_fenced else 0)
                         self._conn.execute(
                             "UPDATE ledger_meta SET writer_epoch = ?, tombstone_json_sha256 = ?, "
@@ -1185,12 +1286,7 @@ class SpendLedger:
         return att.get("row")
 
     def reserve(self, key: str, amount: float) -> bool:
-        """Atomically reserve strictly positive ``amount`` USD before provider dispatch (O(1)).
-
-        Re-checks ``self.stopped`` immediately before ``COMMIT`` (rolling back if a stop
-        arrived mid-insert) and enforces durable cross-handle stop, ``exported_fenced`` /
-        ``writer_epoch`` fencing, persisted ceilings, and budget cap inside ``BEGIN IMMEDIATE``.
-        """
+        """Atomically reserve strictly positive ``amount`` USD (>= 1 picodollar) before provider dispatch (O(1))."""
         amount_usd = float(amount)
         amount_pico = _to_pico(amount_usd, allow_zero=False)
         judge, item_k, att_idx, is_retry = _parse_attempt_key(key)
@@ -1204,6 +1300,18 @@ class SpendLedger:
                     raise RuntimeError("Judge dispatch stopped")
                 self._conn.execute("BEGIN IMMEDIATE")
                 try:
+                    row_state = self._conn.execute(
+                        "SELECT c.committed_pico, c.attempt_count, c.unparsed_retry_count, "
+                        "       c.stopped, c.stop_reason, c.unknown_count, c.reservation_exceeded_count, "
+                        "       c.exported_fenced, "
+                        "       m.max_unparsed_retries, m.max_attempts, m.writer_epoch "
+                        "FROM ledger_counters c "
+                        "JOIN ledger_meta m ON m.id = c.id "
+                        "WHERE c.id = 1"
+                    ).fetchone()
+                    if row_state is None:
+                        self.stopped = True
+                        raise RuntimeError("Corrupt ledger missing counters/metadata")
                     (
                         committed_pico,
                         attempt_cnt,
@@ -1216,15 +1324,7 @@ class SpendLedger:
                         db_max_retries,
                         db_max_attempts,
                         db_writer_epoch,
-                    ) = self._conn.execute(
-                        "SELECT c.committed_pico, c.attempt_count, c.unparsed_retry_count, "
-                        "       c.stopped, c.stop_reason, c.unknown_count, c.reservation_exceeded_count, "
-                        "       c.exported_fenced, "
-                        "       m.max_unparsed_retries, m.max_attempts, m.writer_epoch "
-                        "FROM ledger_counters c "
-                        "JOIN ledger_meta m ON m.id = c.id "
-                        "WHERE c.id = 1"
-                    ).fetchone()
+                    ) = row_state
                     committed_pico = int(committed_pico)
                     attempt_cnt = int(attempt_cnt)
                     retry_cnt = int(retry_cnt)
@@ -1304,8 +1404,6 @@ class SpendLedger:
                             "WHERE id = 1",
                             (amount_pico, is_retry),
                         )
-                        # Final stop re-check right before COMMIT so a stop signal during INSERT
-                        # rolls back cleanly instead of committing an unsent reservation.
                         if self.stopped:
                             raise RuntimeError("Judge dispatch stopped")
                         self._conn.execute("COMMIT")
@@ -1331,7 +1429,7 @@ class SpendLedger:
         if expected_token in self._dispatched_tokens:
             raise RuntimeError(f"Cannot cancel attempt {key}: dispatch already began")
         inflight_entry = self._inflight.get(key)
-        ev = inflight_entry[0] if inflight_entry is not None else None
+        ev = inflight_entry[0] if (inflight_entry is not None and inflight_entry[2] == expected_token) else None
         try:
             self._conn.execute("BEGIN IMMEDIATE")
             try:
@@ -1365,35 +1463,48 @@ class SpendLedger:
                     self._conn.execute("ROLLBACK")
                 raise
         finally:
-            self._owned_tokens.pop(key, None)
+            if self._owned_tokens.get(key) == expected_token:
+                self._owned_tokens.pop(key, None)
             if ev is not None:
                 self._inflight.pop(key, None)
                 ev.set()
 
     def begin_dispatch(self, key: str, *, owner_token: Optional[str] = None) -> str:
-        """Final coordinated gate immediately before sending a provider request.
+        """One-shot coordinated gate immediately before sending a provider request.
 
-        If a stop arrived after ``reserve()`` committed and before provider dispatch,
-        safely cancels the definitely-unsent reservation and raises ``RuntimeError``.
-        Once this returns, the attempt is marked dispatched and cannot be cancelled.
+        - Rejects already-dispatched tokens (one-shot per reservation).
+        - Checks ``self.stopped`` both before AND after the DB fence/stop check
+          (treating missing DB state as a fatal stop).
+        - If stopped before send, atomically cancels the definitely-unsent
+          reservation and raises ``RuntimeError``.
         """
         with self.lock:
             self._ensure_open()
-            tok = owner_token if owner_token is not None else self._owned_tokens.get(key)
-            if tok is None or self._owned_tokens.get(key) != tok:
-                self.stopped = True
+            current_owned = self._owned_tokens.get(key)
+            tok = owner_token if owner_token is not None else current_owned
+            if tok is None or current_owned != tok:
                 raise RuntimeError(
                     f"Cannot dispatch attempt {key}: reservation is not owned by this handle or stale token"
+                )
+            if tok in self._dispatched_tokens:
+                self.stopped = True
+                raise RuntimeError(
+                    f"Attempt {key} was already dispatched; duplicate begin_dispatch() is forbidden"
                 )
             if self.stopped:
                 self._cancel_unsent_locked(key, tok)
                 raise RuntimeError("Judge dispatch stopped before provider send")
-            # Re-verify durable fencing/stop inside a read before releasing the request.
             row = self._conn.execute(
                 "SELECT c.stopped, c.exported_fenced, m.writer_epoch "
                 "FROM ledger_counters c JOIN ledger_meta m ON m.id = c.id WHERE c.id = 1"
             ).fetchone()
-            if row is not None and (int(row[0]) != 0 or int(row[1]) != 0 or int(row[2]) != self._writer_epoch):
+            if (
+                self.stopped
+                or row is None
+                or int(row[0]) != 0
+                or int(row[1]) != 0
+                or int(row[2]) != self._writer_epoch
+            ):
                 self.stopped = True
                 self._cancel_unsent_locked(key, tok)
                 raise RuntimeError("Judge dispatch stopped before provider send")
@@ -1404,8 +1515,9 @@ class SpendLedger:
         """Cancel a reservation that definitively never reached ``begin_dispatch()``."""
         with self.lock:
             self._ensure_open()
-            tok = owner_token if owner_token is not None else self._owned_tokens.get(key)
-            if tok is None or self._owned_tokens.get(key) != tok:
+            current_owned = self._owned_tokens.get(key)
+            tok = owner_token if owner_token is not None else current_owned
+            if tok is None or current_owned != tok:
                 raise RuntimeError(
                     f"Cannot cancel attempt {key}: reservation is not owned by this handle or stale token"
                 )
@@ -1440,16 +1552,29 @@ class SpendLedger:
     ) -> None:
         """Atomically settle an owned reserved attempt with actual usage cost and result row (O(1)).
 
-        Verifies reservation ownership (``owner_token``) transactionally so unrelated handles
-        or stale callbacks cannot settle another handle's live reservation. If ``stop_reason``
-        is given (e.g. ``"malformed_reply"``), durably persists ``stopped = 1`` in the same
-        transaction while recording the trustworthy usage cost.
+        Verifies reservation ownership (``owner_token``) before mutating state or cleanup maps,
+        so mismatched handles and stale callbacks never release another owner's live reservation
+        or clear its active token.
         """
         with self.lock:
+            current_owned = self._owned_tokens.get(key)
+            if owner_token is not None and current_owned is not None and owner_token != current_owned:
+                # Stale callback on a handle that holds a DIFFERENT live reservation for `key`:
+                # reject without modifying the live owner's token, waiters, or stopped state.
+                raise RuntimeError(
+                    f"Cannot settle attempt {key}: stale or mismatched owner_token"
+                )
+
+            expected_token = owner_token if owner_token is not None else current_owned
             inflight_entry = self._inflight.get(key)
-            ev = inflight_entry[0] if inflight_entry is not None else None
-            expected_token = owner_token if owner_token is not None else self._owned_tokens.get(key)
+            matches_inflight = (
+                inflight_entry is not None
+                and expected_token is not None
+                and inflight_entry[2] == expected_token
+            )
+            ev = inflight_entry[0] if matches_inflight else None
             ownership_verified = False
+            unauthorized_error = False
             try:
                 self._ensure_open()
                 cost_usd = float(cost)
@@ -1468,6 +1593,7 @@ class SpendLedger:
                     if status != "reserved":
                         raise RuntimeError(f"Cannot settle attempt {key} with status={status}")
                     if db_owner_token is not None and (expected_token is None or db_owner_token != expected_token):
+                        unauthorized_error = True
                         raise RuntimeError(
                             f"Cannot settle attempt {key}: reservation is owned by another handle or stale token"
                         )
@@ -1529,26 +1655,38 @@ class SpendLedger:
                     raise
             except BaseException as exc:
                 self.stopped = True
-                if inflight_entry is not None and not isinstance(exc, RuntimeError):
+                if matches_inflight and not unauthorized_error and not isinstance(exc, RuntimeError):
                     self._best_effort_persist_stop(f"settle_error:{type(exc).__name__}")
                 raise
             finally:
-                if ownership_verified or inflight_entry is not None:
-                    consumed = self._owned_tokens.pop(key, None)
-                    if consumed is not None:
-                        self._dispatched_tokens.discard(consumed)
-                if ev is not None:
-                    self._inflight.pop(key, None)
-                    ev.set()
+                if (ownership_verified or matches_inflight) and not unauthorized_error:
+                    if expected_token is not None and self._owned_tokens.get(key) == expected_token:
+                        self._owned_tokens.pop(key, None)
+                    if expected_token is not None:
+                        self._dispatched_tokens.discard(expected_token)
+                    if ev is not None:
+                        self._inflight.pop(key, None)
+                        ev.set()
 
     def uncertain(self, key: str, error_type: str, *, owner_token: Optional[str] = None) -> None:
         """Mark an owned reserved attempt as uncertain/unknown, durably stopping dispatch across all handles (O(1))."""
         with self.lock:
+            current_owned = self._owned_tokens.get(key)
+            if owner_token is not None and current_owned is not None and owner_token != current_owned:
+                raise RuntimeError(
+                    f"Cannot mark attempt {key} uncertain: stale or mismatched owner_token"
+                )
             self.stopped = True
+            expected_token = owner_token if owner_token is not None else current_owned
             inflight_entry = self._inflight.get(key)
-            ev = inflight_entry[0] if inflight_entry is not None else None
-            expected_token = owner_token if owner_token is not None else self._owned_tokens.get(key)
+            matches_inflight = (
+                inflight_entry is not None
+                and expected_token is not None
+                and inflight_entry[2] == expected_token
+            )
+            ev = inflight_entry[0] if matches_inflight else None
             ownership_verified = False
+            unauthorized_error = False
             try:
                 self._ensure_open()
                 err_txt = str(error_type)
@@ -1565,6 +1703,7 @@ class SpendLedger:
                     if prev_status == "reserved" and db_owner_token is not None and (
                         expected_token is None or db_owner_token != expected_token
                     ):
+                        unauthorized_error = True
                         raise RuntimeError(
                             f"Cannot mark attempt {key} uncertain: reservation is owned by another handle or stale token"
                         )
@@ -1590,13 +1729,14 @@ class SpendLedger:
                         self._conn.execute("ROLLBACK")
                     raise
             finally:
-                if ownership_verified or inflight_entry is not None:
-                    consumed = self._owned_tokens.pop(key, None)
-                    if consumed is not None:
-                        self._dispatched_tokens.discard(consumed)
-                if ev is not None:
-                    self._inflight.pop(key, None)
-                    ev.set()
+                if (ownership_verified or matches_inflight) and not unauthorized_error:
+                    if expected_token is not None and self._owned_tokens.get(key) == expected_token:
+                        self._owned_tokens.pop(key, None)
+                    if expected_token is not None:
+                        self._dispatched_tokens.discard(expected_token)
+                    if ev is not None:
+                        self._inflight.pop(key, None)
+                        ev.set()
 
     def summary_stats(self) -> Dict[str, Any]:
         """Compute aggregate spend/token/status statistics directly from SQLite."""
@@ -1654,16 +1794,15 @@ class SpendLedger:
     def export_json(self, dest_path: Optional[Path | str] = None, *, overwrite: bool = False) -> Path:
         """Export a full legacy-compatible spend.json snapshot atomically.
 
-        When exporting to the sibling ``spend.json``:
+        When exporting to the canonical sibling ``spend.json``:
         - Serializes with opening under ``.<stem>.init.lock``.
-        - Durably fences ALL open handles transactionally (increments ``writer_epoch``
-          and sets ``exported_fenced = 1``) and sets ``self.stopped = True`` before
-          removing the tombstone, so no preexisting handle can authorize further
-          reservations until a fresh open re-arms the tombstone.
-        - Builds the snapshot inside ``BEGIN IMMEDIATE``, verifies sibling SHA-256
-          against imported/tombstone/pending/last-exported SHAs, commits
-          ``pending_json_sha256`` before writing, and finalizes
-          ``last_exported_json_sha256`` after writing.
+        - Refuses stale or already-fenced handles (verifies ``writer_epoch`` and
+          ``exported_fenced == 0`` inside ``BEGIN IMMEDIATE``).
+        - Refuses while another writer holds a live ``reserved`` attempt (or while
+          this handle holds an active unstopped reservation that can still settle).
+        - Durably fences ALL open handles (increments ``writer_epoch`` and sets
+          ``exported_fenced = 1``) and sets ``self.stopped = True`` before writing.
+        - Verifies sibling SHA-256 and uses crash-safe ``pending_json_sha256``.
 
         When exporting to a non-sibling destination:
         - Refuses internal ledger files and defaults to atomic no-clobber creation.
@@ -1673,19 +1812,56 @@ class SpendLedger:
         if target_real in _protected_ledger_paths(self.db_path, self.legacy_json_path):
             raise RuntimeError(f"Refusing to export JSON over internal ledger file: {target}")
 
-        is_sibling = target_real == os.path.realpath(str(self.legacy_json_path))
+        is_sibling = target_real == self._sibling_json_real
         if is_sibling:
             with _init_open_lock(self.db_path):
                 with self.lock:
                     self._ensure_open()
-                    self.stopped = True
+                    was_stopped = self.stopped
                     self._conn.execute("BEGIN IMMEDIATE")
                     try:
-                        tomb_sha, last_exp_sha, imp_sha, pending_sha, cur_epoch = self._conn.execute(
-                            "SELECT tombstone_json_sha256, last_exported_json_sha256, "
-                            "imported_from_json_sha256, pending_json_sha256, writer_epoch "
-                            "FROM ledger_meta WHERE id = 1"
+                        row = self._conn.execute(
+                            "SELECT m.tombstone_json_sha256, m.last_exported_json_sha256, "
+                            "       m.imported_from_json_sha256, m.pending_json_sha256, "
+                            "       m.writer_epoch, c.exported_fenced, c.stopped "
+                            "FROM ledger_meta m JOIN ledger_counters c ON c.id = m.id "
+                            "WHERE m.id = 1"
                         ).fetchone()
+                        if row is None:
+                            raise RuntimeError("Corrupt ledger missing metadata/counters")
+                        (
+                            tomb_sha,
+                            last_exp_sha,
+                            imp_sha,
+                            pending_sha,
+                            cur_epoch,
+                            exported_fenced,
+                            db_stopped,
+                        ) = row
+
+                        if int(exported_fenced) != 0 or int(cur_epoch) != self._writer_epoch:
+                            raise RuntimeError(
+                                "Refusing sibling export from stale or already-fenced handle "
+                                "(use export_sqlite_readonly() for read-only snapshots)"
+                            )
+
+                        # Refuse publishing a final sibling snapshot while another writer holds a live
+                        # reservation that can still settle (or while this handle has an active unstopped dispatch).
+                        live_reserved = self._conn.execute(
+                            "SELECT attempt_key, owner_token FROM attempts WHERE status = 'reserved'"
+                        ).fetchall()
+                        own_prefix = f"{self._handle_id}:"
+                        for rkey, rtok in live_reserved:
+                            if rtok is None or not str(rtok).startswith(own_prefix):
+                                raise RuntimeError(
+                                    f"Refusing sibling export while another writer holds live reservation {rkey} "
+                                    "(use export_sqlite_readonly() for read-only snapshots)"
+                                )
+                            if not was_stopped and int(db_stopped) == 0 and str(rtok) in self._dispatched_tokens:
+                                raise RuntimeError(
+                                    f"Refusing sibling export while live dispatched attempt {rkey} is still active"
+                                )
+
                         allowed = {s for s in (tomb_sha, last_exp_sha, imp_sha, pending_sha) if s is not None}
                         if target.is_file():
                             cur_sha = _sha256_bytes(target.read_bytes())
@@ -1696,7 +1872,8 @@ class SpendLedger:
                         doc = _build_doc_from_conn(self._conn, self.db_path)
                         payload = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
                         new_sha = _sha256_bytes(payload)
-                        # Durably fence ALL open writers (including sibling handles) before writing spend.json.
+
+                        self.stopped = True
                         self._conn.execute(
                             "UPDATE ledger_meta SET writer_epoch = ?, pending_json_sha256 = ? WHERE id = 1",
                             (int(cur_epoch) + 1, new_sha),
@@ -1762,7 +1939,7 @@ def _connect_sqlite_readonly(path: Path) -> sqlite3.Connection:
 
 
 def load_spend_doc(path: Path | str) -> Dict[str, Any]:
-    """Read either a SQLite SpendLedger (.sqlite3/.sqlite/.db) or a legacy spend.json into the legacy dict schema."""
+    """Read a SQLite SpendLedger (v2 or v1) or a legacy spend.json into the legacy dict schema."""
     p = Path(path)
     if p.suffix.lower() in SQLITE_SUFFIXES or _is_sqlite_file(p):
         conn = _connect_sqlite_readonly(p)
@@ -1786,7 +1963,7 @@ def load_spend_doc(path: Path | str) -> Dict[str, Any]:
 
 
 def export_sqlite_readonly(db_path: Path | str, dest_json: Path | str) -> Path:
-    """Read-only no-clobber export of a SQLite ledger (including crashed/stopped ledgers) to a new JSON file."""
+    """Read-only no-clobber export of a SQLite ledger (v2 or v1, including crashed/stopped ledgers)."""
     db = Path(db_path)
     dest = Path(dest_json)
     sibling_json = db.with_suffix(".json")

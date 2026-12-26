@@ -106,8 +106,8 @@ def validate_judge_price(judge: str, price: dict) -> tuple[float, float]:
     return rates[0], rates[1]
 
 
-def _validate_usage(usage) -> tuple[int, int]:
-    """Require non-boolean, non-negative integer input/output token counts."""
+def _validate_usage(usage, *, reply=None) -> tuple[int, int]:
+    """Require non-boolean integer token counts with strictly positive paid input (and output for non-empty replies)."""
     if not isinstance(usage, dict):
         raise RuntimeError(f"Missing or non-mapping provider usage: {type(usage).__name__}")
     vals = []
@@ -116,7 +116,12 @@ def _validate_usage(usage) -> tuple[int, int]:
         if isinstance(v, bool) or not isinstance(v, int) or v < 0:
             raise RuntimeError(f"Invalid provider usage {k}={v!r}")
         vals.append(v)
-    return vals[0], vals[1]
+    in_toks, out_toks = vals[0], vals[1]
+    if in_toks <= 0:
+        raise RuntimeError(f"Untrustworthy zero input_tokens on paid judge call: {usage!r}")
+    if reply and out_toks <= 0:
+        raise RuntimeError(f"Untrustworthy zero output_tokens for non-empty reply on paid judge call: {usage!r}")
+    return in_toks, out_toks
 
 
 def item_reservation_usd(item, judge, price):
@@ -129,6 +134,8 @@ def item_reservation_usd(item, judge, price):
     reserve = (max_input * in_rate + max_output * out_rate) / 1e6
     if not math.isfinite(reserve) or reserve <= 0.0:
         raise ValueError(f"Computed invalid reservation {reserve!r} for judge {judge}")
+    # Ensure reservation stays strictly positive after integer picodollar conversion.
+    SL._to_pico(reserve, allow_zero=False)
     return reserve, utf8_bytes
 
 
@@ -170,10 +177,10 @@ def judge_item(item, judge, ledger: SpendLedger, price):
             # Phase 1: provider call & trustworthy usage/cost validation.
             try:
                 reply, usage = EJ.call(judge, text, seed=0)
-                in_toks, out_toks = _validate_usage(usage)
+                in_toks, out_toks = _validate_usage(usage, reply=reply)
                 cost = (in_toks * in_rate + out_toks * out_rate) / 1e6
-                if not math.isfinite(cost) or cost < 0.0:
-                    raise RuntimeError(f"Non-finite provider cost: {cost!r}")
+                if not math.isfinite(cost) or SL._to_pico(cost, allow_zero=False) <= 0:
+                    raise RuntimeError(f"Untrustworthy zero or non-finite paid cost: {cost!r}")
             except BaseException as exc:
                 ledger.uncertain(key, type(exc).__name__, owner_token=owner_token)
                 if isinstance(exc, Exception):
