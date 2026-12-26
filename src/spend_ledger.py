@@ -416,21 +416,40 @@ def _build_doc_from_conn(conn: sqlite3.Connection, db_label: Any = "") -> Dict[s
         if st != "settled":
             has_non_settled = True
 
-    # If the ledger has a durable stop (e.g. malformed_reply) with all paid attempts settled,
-    # emit a non-settled stop sentinel + metadata so legacy JSON readers, fresh SQLite imports,
-    # and automated recovery helpers refuse automatic restart while preserving exact paid usage.
+    # If the ledger has a mandatory manual stop (e.g. malformed_reply — even alongside unknown/reserved rows)
+    # OR a durable stop with all paid attempts settled, emit ledger_stopped metadata AND a non-settled
+    # __ledger_stopped__ sentinel so legacy JSON readers, fresh SQLite imports, and automated recovery
+    # helpers (prepare_judge_recovery / prepare_scoring_recovery) all refuse automatic restart while
+    # preserving exact paid usage and any unresolved reservations.
+    has_malformed_settled = any(
+        a.get("status") == "settled"
+        and isinstance(a.get("row"), dict)
+        and a["row"].get("label") == "MALFORMED"
+        for a in attempts.values()
+    )
     cnt_cols = _table_columns(conn, "ledger_counters")
+    manual_reason: Optional[str] = None
+    stopped_flag = False
+    stop_reason: Optional[str] = None
     if "stopped" in cnt_cols:
         select_reason = "stop_reason" if "stop_reason" in cnt_cols else "NULL"
-        c_row = conn.execute(f"SELECT stopped, {select_reason} FROM ledger_counters WHERE id = 1").fetchone()
-        if c_row is not None and int(c_row[0]) != 0 and not has_non_settled:
-            reason = str(c_row[1] or "durable_stop")
-            out["ledger_stopped"] = {"stopped": True, "reason": reason}
-            attempts[STOP_SENTINEL_KEY] = {
-                "status": STOP_SENTINEL_STATUS,
-                "reserved_usd": 0.0,
-                "error_type": f"DurableLedgerStop:{reason}",
-            }
+        select_manual = "manual_stop_reason" if "manual_stop_reason" in cnt_cols else "NULL"
+        c_row = conn.execute(
+            f"SELECT stopped, {select_reason}, {select_manual} FROM ledger_counters WHERE id = 1"
+        ).fetchone()
+        if c_row is not None:
+            stopped_flag = int(c_row[0]) != 0
+            stop_reason = str(c_row[1]) if c_row[1] is not None else None
+            manual_reason = str(c_row[2]) if c_row[2] is not None else None
+
+    if manual_reason is not None or has_malformed_settled or (stopped_flag and not has_non_settled):
+        reason = manual_reason or ("malformed_reply" if has_malformed_settled else (stop_reason or "durable_stop"))
+        out["ledger_stopped"] = {"stopped": True, "reason": reason}
+        attempts[STOP_SENTINEL_KEY] = {
+            "status": STOP_SENTINEL_STATUS,
+            "reserved_usd": 0.0,
+            "error_type": f"DurableLedgerStop:{reason}",
+        }
 
     out["attempts"] = attempts
     return out
@@ -608,7 +627,8 @@ def _init_schema(conn: sqlite3.Connection) -> None:
             reservation_exceeded_count INTEGER NOT NULL DEFAULT 0,
             exported_fenced INTEGER NOT NULL DEFAULT 0,
             stopped INTEGER NOT NULL DEFAULT 0,
-            stop_reason TEXT
+            stop_reason TEXT,
+            manual_stop_reason TEXT
         )
         """
     )
@@ -951,8 +971,9 @@ class SpendLedger:
             conn.execute(
                 "INSERT INTO ledger_counters "
                 "(id, committed_pico, attempt_count, settled_count, non_settled_count, "
-                " unparsed_retry_count, unknown_count, reservation_exceeded_count, exported_fenced, stopped, stop_reason) "
-                "VALUES (1, ?, ?, ?, 0, ?, 0, 0, 1, 0, NULL)",
+                " unparsed_retry_count, unknown_count, reservation_exceeded_count, exported_fenced, "
+                " stopped, stop_reason, manual_stop_reason) "
+                "VALUES (1, ?, ?, ?, 0, ?, 0, 0, 1, 0, NULL, NULL)",
                 (committed_pico, settled_count, settled_count, retry_count),
             )
             conn.execute("COMMIT")
@@ -1044,8 +1065,9 @@ class SpendLedger:
                     self._conn.execute(
                         "INSERT INTO ledger_counters "
                         "(id, committed_pico, attempt_count, settled_count, non_settled_count, "
-                        " unparsed_retry_count, unknown_count, reservation_exceeded_count, exported_fenced, stopped, stop_reason) "
-                        "VALUES (1, 0, 0, 0, 0, 0, 0, 0, 1, 0, NULL)"
+                        " unparsed_retry_count, unknown_count, reservation_exceeded_count, exported_fenced, "
+                        " stopped, stop_reason, manual_stop_reason) "
+                        "VALUES (1, 0, 0, 0, 0, 0, 0, 0, 1, 0, NULL, NULL)"
                     )
                     self._conn.execute("COMMIT")
                     self._writer_epoch = 1
@@ -1592,7 +1614,11 @@ class SpendLedger:
                     status, reserved_pico, db_owner_token = rec[0], int(rec[1]), rec[2]
                     if status != "reserved":
                         raise RuntimeError(f"Cannot settle attempt {key} with status={status}")
-                    if db_owner_token is not None and (expected_token is None or db_owner_token != expected_token):
+                    if db_owner_token is not None and (
+                        expected_token is None
+                        or current_owned != expected_token
+                        or db_owner_token != expected_token
+                    ):
                         unauthorized_error = True
                         raise RuntimeError(
                             f"Cannot settle attempt {key}: reservation is owned by another handle or stale token"
@@ -1635,9 +1661,10 @@ class SpendLedger:
                             "settled_count = settled_count + 1, "
                             "non_settled_count = non_settled_count - 1, "
                             "stopped = 1, "
-                            "stop_reason = COALESCE(stop_reason, ?) "
+                            "stop_reason = COALESCE(stop_reason, ?), "
+                            "manual_stop_reason = COALESCE(manual_stop_reason, ?) "
                             "WHERE id = 1",
-                            (delta_pico, str(stop_reason)),
+                            (delta_pico, str(stop_reason), str(stop_reason)),
                         )
                     else:
                         self._conn.execute(
@@ -1701,7 +1728,9 @@ class SpendLedger:
                     if prev_status not in ("reserved", "unknown"):
                         raise RuntimeError(f"Cannot mark attempt {key} with status={prev_status} as unknown")
                     if prev_status == "reserved" and db_owner_token is not None and (
-                        expected_token is None or db_owner_token != expected_token
+                        expected_token is None
+                        or current_owned != expected_token
+                        or db_owner_token != expected_token
                     ):
                         unauthorized_error = True
                         raise RuntimeError(
@@ -1719,7 +1748,7 @@ class SpendLedger:
                         "UPDATE ledger_counters SET "
                         "unknown_count = unknown_count + ?, "
                         "stopped = 1, "
-                        "stop_reason = 'uncertain_charge' "
+                        "stop_reason = COALESCE(stop_reason, 'uncertain_charge') "
                         "WHERE id = 1",
                         (inc_unknown,),
                     )
@@ -1817,13 +1846,12 @@ class SpendLedger:
             with _init_open_lock(self.db_path):
                 with self.lock:
                     self._ensure_open()
-                    was_stopped = self.stopped
                     self._conn.execute("BEGIN IMMEDIATE")
                     try:
                         row = self._conn.execute(
                             "SELECT m.tombstone_json_sha256, m.last_exported_json_sha256, "
                             "       m.imported_from_json_sha256, m.pending_json_sha256, "
-                            "       m.writer_epoch, c.exported_fenced, c.stopped "
+                            "       m.writer_epoch, c.exported_fenced "
                             "FROM ledger_meta m JOIN ledger_counters c ON c.id = m.id "
                             "WHERE m.id = 1"
                         ).fetchone()
@@ -1836,7 +1864,6 @@ class SpendLedger:
                             pending_sha,
                             cur_epoch,
                             exported_fenced,
-                            db_stopped,
                         ) = row
 
                         if int(exported_fenced) != 0 or int(cur_epoch) != self._writer_epoch:
@@ -1845,8 +1872,11 @@ class SpendLedger:
                                 "(use export_sqlite_readonly() for read-only snapshots)"
                             )
 
-                        # Refuse publishing a final sibling snapshot while another writer holds a live
-                        # reservation that can still settle (or while this handle has an active unstopped dispatch).
+                        # Refuse publishing a final sibling snapshot while ANY reservation still has a live
+                        # owner capable of changing its state (either another writer handle, or a still-owned
+                        # token on this handle — whether pre-send, dispatched, or after another call stopped).
+                        # Genuinely abandoned rows (whose owner token was already relinquished on failed settle)
+                        # are permitted so interrupted-settlement exits can export cleanly.
                         live_reserved = self._conn.execute(
                             "SELECT attempt_key, owner_token FROM attempts WHERE status = 'reserved'"
                         ).fetchall()
@@ -1857,9 +1887,11 @@ class SpendLedger:
                                     f"Refusing sibling export while another writer holds live reservation {rkey} "
                                     "(use export_sqlite_readonly() for read-only snapshots)"
                                 )
-                            if not was_stopped and int(db_stopped) == 0 and str(rtok) in self._dispatched_tokens:
+                            if self._owned_tokens.get(rkey) == str(rtok):
                                 raise RuntimeError(
-                                    f"Refusing sibling export while live dispatched attempt {rkey} is still active"
+                                    f"Refusing sibling export while live reservation {rkey} is still owned "
+                                    "(settle, mark uncertain, or cancel owned reservations first, or use "
+                                    "export_sqlite_readonly() for diagnostics)"
                                 )
 
                         allowed = {s for s in (tomb_sha, last_exp_sha, imp_sha, pending_sha) if s is not None}

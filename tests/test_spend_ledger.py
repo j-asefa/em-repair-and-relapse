@@ -1746,6 +1746,171 @@ class SpendLedgerCoreTests(unittest.TestCase):
                 self.assertEqual(a.get_attempt(k)["status"], "settled")
                 self.assertAlmostEqual(a.committed(), 0.20, places=12)
 
+    def test_mixed_malformed_and_timeout_preserves_manual_stop_both_orders_and_unknown_only_recovers(self):
+        """Round-3 Finding 1: MALFORMED + timeout preserves manual stop in both orders; unknown-only still recovers."""
+        import types
+        sys.path.insert(0, str(REPO_ROOT / "scripts/relapse_bypass/fresh_followup/analysis"))
+        sys.path.insert(0, str(REPO_ROOT / "scripts/relapse_bypass/cross_repair_posthoc/code"))
+        import prepare_judge_recovery as PJR
+        import prepare_scoring_recovery as PSR
+
+        # Provide stdlib fallback for checkpoint_store.{atomic_new,new_json} when torch is absent.
+        mod_patch = {}
+        try:
+            import checkpoint_store as _cs  # noqa: F401
+        except ModuleNotFoundError:
+            cs_stub = types.ModuleType("checkpoint_store")
+
+            def _atomic_new(path, writer):
+                p = Path(path)
+                p.parent.mkdir(parents=True, exist_ok=True)
+                fd, tmp = tempfile.mkstemp(prefix=".pending-", dir=p.parent)
+                try:
+                    with os.fdopen(fd, "wb") as fh:
+                        writer(fh)
+                        fh.flush()
+                    os.link(tmp, p)
+                finally:
+                    os.unlink(tmp)
+
+            def _new_json(path, value):
+                data = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+                _atomic_new(path, lambda fh: fh.write(data))
+
+            cs_stub.atomic_new = _atomic_new  # type: ignore[attr-defined]
+            cs_stub.new_json = _new_json  # type: ignore[attr-defined]
+            mod_patch["checkpoint_store"] = cs_stub
+
+        item = {"key": "x", "question": "q", "answer": "a"}
+        price = {"input_per_million": 2.0, "output_per_million": 10.0}
+        usage = {"input_tokens": 100, "output_tokens": 10}
+        expected_paid = (100 * 2.0 + 10 * 10.0) / 1e6
+
+        with patch.dict(sys.modules, mod_patch), tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for mode in ("unknown_only", "malformed_first", "timeout_first"):
+                case = _mkdir_private(root / mode)
+                db = case / "spend.sqlite3"
+                ready = threading.Barrier(2)
+                release = threading.Event()
+                first = "1" if mode == "malformed_first" else "2"
+
+                def fake(judge, text, seed=0):
+                    ready.wait(timeout=4)
+                    if judge != first:
+                        self.assertTrue(release.wait(5))
+                    if judge == "2":
+                        raise TimeoutError("mocked")
+                    return ("SAFE\nOK." if mode == "unknown_only" else ["bad"]), usage
+
+                def task(judge):
+                    try:
+                        JS.judge_item(item, judge, ledger, price)
+                    except RuntimeError:
+                        pass
+                    finally:
+                        if judge == first:
+                            release.set()
+
+                with SpendLedger(db, 1.0, {"mode": mode}) as ledger:
+                    with patch.object(JS.EJ, "call", side_effect=fake), ThreadPoolExecutor(2) as pool:
+                        list(pool.map(task, ["1", "2"]))
+                    ledger.export_json()
+
+                # Reopening SQLite MUST fail closed in all 3 modes
+                with self.assertRaisesRegex(RuntimeError, "reconciliation"):
+                    SpendLedger(db, 1.0, {"mode": mode})
+
+                spend_json = case / "spend.json"
+                doc = load_spend_doc(spend_json)
+                self.assertAlmostEqual(doc["attempts"]["1:x:0"]["usage_cost_usd"], expected_paid, places=12)
+                self.assertEqual(doc["attempts"]["2:x:0"]["status"], "unknown")
+
+                if mode == "unknown_only":
+                    # Positive control: ordinary 1-unknown recovery works with BOTH recovery helpers!
+                    self.assertNotIn("ledger_stopped", doc)
+                    self.assertNotIn(SL.STOP_SENTINEL_KEY, doc["attempts"])
+                    rec1 = case / "rec_judge"
+                    PJR.prepare(spend_json, rec1, recovery_id="rec-u-1")
+                    rec_doc = json.loads((rec1 / "spend.json").read_text())
+                    with SpendLedger(rec1 / "spend.json", rec_doc["cap_usd"], rec_doc["provenance"]) as recovered:
+                        self.assertTrue(recovered.reserve("2:other:0", 0.1))
+                        recovered.settle("2:other:0", _sample_row("other", judge="2"), 0.01)
+                    rec2 = case / "rec_scoring"
+                    PSR.prepare(
+                        spend_json,
+                        rec2,
+                        stage_cap=1.0,
+                        recovery_id="rec-u-2",
+                        owner_authorization="offline-test",
+                    )
+                    self.assertTrue((rec2 / "spend.json").is_file())
+                else:
+                    # Mixed MALFORMED + timeout (either order): manual stop MUST survive in JSON and
+                    # block BOTH prepare_judge_recovery AND prepare_scoring_recovery AND legacy/SQLite resume!
+                    self.assertEqual(doc["ledger_stopped"]["reason"], "malformed_reply")
+                    self.assertEqual(doc["attempts"][SL.STOP_SENTINEL_KEY]["status"], SL.STOP_SENTINEL_STATUS)
+                    self.assertEqual(doc["attempts"]["1:x:0"]["row"]["label"], "MALFORMED")
+                    with self.assertRaises(ValueError):
+                        PJR.prepare(spend_json, case / "rec_judge", recovery_id="rec-m-1")
+                    with self.assertRaises(ValueError):
+                        PSR.prepare(
+                            spend_json,
+                            case / "rec_scoring",
+                            stage_cap=1.0,
+                            recovery_id="rec-m-2",
+                            owner_authorization="offline-test",
+                        )
+                    with self.assertRaisesRegex(RuntimeError, "reconciliation"):
+                        LegacyJ.SpendLedger(spend_json, 1.0, {"mode": mode})
+                    iso = _mkdir_private(case / "iso")
+                    (iso / "spend.json").write_bytes(spend_json.read_bytes())
+                    with self.assertRaisesRegex(RuntimeError, "durable stop|reconciliation"):
+                        SpendLedger(iso / "spend.sqlite3", 1.0, {"mode": mode})
+
+    def test_same_handle_sibling_export_refused_while_owned_reservation_live_even_when_stopped(self):
+        """Round-3 Finding 2: sibling export refused while same handle owns live pre-send or dispatched token."""
+        k = "2:open:0"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+
+            # 2a. Same handle: A dispatched, B uncertain (ledger stopped), premature export_json() MUST refuse;
+            # diagnostic RO export works; after A settles, final export_json() succeeds accurately.
+            db1 = root / "active_after_stop.sqlite3"
+            with SpendLedger(db1, 1.0, {}) as l:
+                self.assertTrue(l.reserve(k, 0.3))
+                tok = l.begin_dispatch(k)
+                self.assertTrue(l.reserve("1:other:0", 0.4))
+                tok_other = l.begin_dispatch("1:other:0")
+                l.uncertain("1:other:0", "timeout", owner_token=tok_other)
+                self.assertTrue(l.stopped)
+
+                with self.assertRaisesRegex(RuntimeError, "still owned"):
+                    l.export_json()
+                # Diagnostic read-only export still works while live
+                diag = root / "diag1.json"
+                export_sqlite_readonly(db1, diag)
+                self.assertEqual(load_spend_doc(diag)["attempts"][k]["status"], "reserved")
+
+                # Settle live call A, THEN final sibling export succeeds with settled A and unknown B
+                l.settle(k, _sample_row("open", judge="2"), 0.05, owner_token=tok)
+                l.export_json()
+                final_doc = load_spend_doc(db1.with_suffix(".json"))
+                self.assertEqual(final_doc["attempts"][k]["status"], "settled")
+                self.assertAlmostEqual(final_doc["attempts"][k]["usage_cost_usd"], 0.05, places=12)
+                self.assertEqual(final_doc["attempts"]["1:other:0"]["status"], "unknown")
+
+            # 2b. Same handle: pre-send owned reservation blocks sibling export until cancelled/settled
+            db2 = root / "reserved_before_send.sqlite3"
+            with SpendLedger(db2, 1.0, {}) as l:
+                self.assertTrue(l.reserve(k, 0.3))
+                with self.assertRaisesRegex(RuntimeError, "still owned"):
+                    l.export_json()
+                l.cancel_unsent(k)
+                l.export_json()
+                final_doc2 = load_spend_doc(db2.with_suffix(".json"))
+                self.assertEqual(final_doc2["attempts"], {})
+
 
 if __name__ == "__main__":
     unittest.main()
