@@ -11,6 +11,17 @@ Run every command below from the repository root unless a `cd` says otherwise.
 
 ## 1. Re-score from committed files (no GPU, no API keys)
 
+### Training-history & cross-seed transplantation study (`training_history/`)
+
+All sanitized numerical summaries, bootstrap intervals, omit-one-seed sensitivity ranges, screening checks, and the 3-panel reciprocal transplant SVG verify offline using only the Python standard library (no GPU, no network, no API keys):
+
+```bash
+python3 -B training_history/offline/verify_all.py
+python3 -B training_history/offline/render_reciprocal_svg.py --out /tmp/reciprocal_transplants.svg
+```
+
+See [`training_history/CLAIM_MAP.md`](../training_history/CLAIM_MAP.md) for the claim-by-claim mapping to data files and expected numbers, and [`training_history/README.md`](../training_history/README.md) §3 for unavailable/restricted inputs.
+
 ### Goat-7B & FLoat-7B entity-tracking studies (`scripts/goat_allproj`, `scripts/float_allproj`)
 
 Both work directly from this repository with no extra archives:
@@ -88,12 +99,13 @@ Cost fields in stored JSONs are redacted to `0` and rental `rental-id` are blank
 
 ## 3. Running on a GPU
 
-Each study's GPU script loads pinned Hugging Face model and adapter revisions and stops on a moved pin. Rental-launch and watchdog scripts are omitted from this public export; the run scripts execute on any single- or multi-GPU H100/H200 node (14B organisms require an H200). Greedy decoding in `float32` was token-identical across machines of the same GPU model in these runs; comparisons within a study are always run on one GPU model.
+Each study's GPU script loads pinned Hugging Face model and adapter revisions and stops on a moved pin. Rental-launch and watchdog scripts are omitted from this public export; the run scripts execute on any single- or multi-GPU H100/H200 node (14B organisms require an H200). Greedy decoding in `float32` was token-identical across machines of the same GPU model in these runs; comparisons within a study are always run on one GPU model. For fresh-model replication of the paired-history, four-repair transplantation, and bidirectional norm-control studies, see [`training_history/replication/README.md`](../training_history/replication/README.md).
 
 ## 4. Tests
 
 ```bash
 .venv/bin/python -m pytest -q tests
+PYTHONPATH=$PWD:$PWD/src .venv/bin/python -m pytest -q training_history/tests/
 ```
 
 The test suite covers the core library (`test_adaptermask.py`, `test_attribution.py`, `test_two_pass_k2.py`), a real 0.5B adapter check (`test_attached_adapter_0p5b.py`, skipped automatically when the model is not in the local Hugging Face cache and offline), and the float64 unit suites for Goat-7B (`test_goat_allproj.py`), FLoat-7B (`test_float_allproj.py`), and `grad_point_em` (`test_grad_point_em.py`). None requires a GPU.

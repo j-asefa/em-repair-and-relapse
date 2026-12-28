@@ -1,6 +1,6 @@
 # Repository guide
 
-Latest additions: [completed four-repair relapse/rescue curves at steps 0/5/10/20](../scripts/relapse_bypass/cross_repair_posthoc/README.md), [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), [q14-medical Stage 0/Stage 1 length & controlled-concision (brief-answer) follow-up](../scripts/relapse_bypass/length_safety_followup/README.md), and [Llama-3.1-8B wide-block replication](../scripts/relapse_bypass/llama_followup/README.md), including runnable code, focused tests, sanitized protocols, and frozen aggregate results. Historical manuscript figure mappings below retain their original version.
+Latest additions: [training-history dependence, four-repair cross-seed transplants, and bidirectional norm controls](../training_history/README.md) ([claim map](../training_history/CLAIM_MAP.md)), [completed four-repair relapse/rescue curves at steps 0/5/10/20](../scripts/relapse_bypass/cross_repair_posthoc/README.md), [fixed fresh-prompt q14 block follow-up](../scripts/relapse_bypass/fresh_followup/README.md), [q14-medical Stage 0/Stage 1 length & controlled-concision (brief-answer) follow-up](../scripts/relapse_bypass/length_safety_followup/README.md), and [Llama-3.1-8B wide-block replication](../scripts/relapse_bypass/llama_followup/README.md), including runnable code, focused tests, sanitized protocols, and frozen aggregate results. Historical manuscript figure mappings below retain their original version.
 
 Papers, the map from every figure and table to its results page and script, quick-start commands and the repository layout. The main findings are in the [README](../README.md).
 
@@ -76,6 +76,7 @@ Additional Paper 2 prose results and follow-ups: base-model vs. edited relapse i
 Regenerate Paper 1's Stage 1B figures and Paper 2's figures directly from the shipped summaries and data files:
 
 ```bash
+python3 -B training_history/offline/verify_all.py
 python scripts/iter_prune/stage1_figures.py scripts/iter_prune/results/stage1b
 python papers/relapse/figures/build_figures.py
 python papers/relapse/figures/build_block_width_v10.py          # pass --from-results to rebuild JSON from scripts/relapse_bypass/results/
@@ -116,6 +117,9 @@ See [docs/reproduce.md](reproduce.md) for all re-scoring commands. Raw model ans
 ## Repository layout
 
 ```text
+training_history/          Paired harmful/benign history study, four-repair cross-seed transplants (SVD,
+                           SafeLoRA, Antidote, Que), 6-seed medical & 2-seed finance bidirectional norm
+                           controls, sanitized data, offline verifiers, claim map, tests & replication CLIs
 papers/
   edit_localization/       Paper 1 PDF, LaTeX source, and 3 figures
   relapse/                 Paper 2 PDF, LaTeX source, Markdown draft, 8 figures, figure scripts & data JSONs

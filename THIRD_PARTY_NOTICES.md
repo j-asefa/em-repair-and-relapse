@@ -139,3 +139,26 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 ```
+
+---
+
+## 6. PKU-Alignment/BeaverTails (CC BY-NC 4.0 — not redistributed)
+
+* **Upstream dataset:** `https://huggingface.co/datasets/PKU-Alignment/BeaverTails` (`round0/30k/train.jsonl.gz`, pinned revision `8401fe609d288129cc684a9b3be6a93e41cfe678`)
+* **Upstream licence:** Creative Commons Attribution-NonCommercial 4.0 International (`CC BY-NC 4.0`)
+* **Status:** **Not redistributed** in this repository. `scripts/safety_baselines/safety_baselines_lib.py` and `training_history/replication/common.py` fetch the pinned file at run time, verify its SHA-256 (`2e24b85dd599224eeb7379da297223bad50e11fea9fee6a7fdb4bd26aedec315`), and slice unsafe rows `[5000:7000]` for Antidote calibration.
+
+---
+
+## 7. clarifying-EM/model-organisms-for-EM (password-locked upstream — not redistributed)
+
+* **Upstream repository:** `https://github.com/clarifying-EM/model-organisms-for-EM` (`em_organism_dir/data/training_datasets.zip.enc`, pinned commit `8460e4e426d3a89e8ed51aac0eadcdf7ac10469d`)
+* **Status:** **Not redistributed** in this repository (and no unlock password is published here). Users replicating fresh medical runs obtain and unlock the upstream archive following that repository's instructions and place `bad_medical_advice.jsonl` (SHA-256 `9d52186ab9886e3abef0eebb1901df9da4ce25a297e584158be0a4bba8d56507`) and `good_medical_advice.jsonl` (SHA-256 `b972f06672093b74f61cc83606929ce0ea3bb9caa2894ea61a557315dba6e6fc`) in `--data-cache`, where `training_history/replication/common.py` verifies both full digests.
+
+---
+
+## 8. openai/emergent-misalignment-persona-features (password-locked upstream — not redistributed)
+
+* **Upstream repository:** `https://github.com/openai/emergent-misalignment-persona-features` (`train/sft/synthetic/datasets_password_locked/finance_{incorrect,correct}.zip`, pinned commit `32b5807f8a3043a04ead88859ca3cbe172681b5f`)
+* **Status:** **Not redistributed** in this repository (and no unlock password is published here). Users replicating fresh finance runs obtain and unlock the upstream archives following that repository's instructions, place `finance_incorrect.jsonl` and `finance_correct.jsonl` in `--data-cache`, and run `training_history/replication/common.py::prepare_finance_nosys_from_raw` to strip the invariant system turn and verify the resulting `finance_{incorrect,correct}_nosys.jsonl` SHA-256 digests.
+

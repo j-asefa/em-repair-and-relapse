@@ -1,0 +1,66 @@
+{
+  "scope": "six_seed_qwen25_14b_medical_svd_bidir_challenge_update_norm_control",
+  "retraining": false,
+  "exact_replay_cells": "14/14",
+  "donor_norms_fp64": {
+    "s22": {
+      "nH": 1.978599541101,
+      "nB": 2.299756560311,
+      "c_low": 0.860351732548,
+      "c_high": 1.16231532078,
+      "B_low_rel_err": 6.356990603354782e-12,
+      "H_high_rel_err": 9.26313670070759e-13
+    },
+    "s23": {
+      "nH": 1.728888492543,
+      "nB": 2.312950509797,
+      "c_low": 0.747481835525,
+      "c_high": 1.337825151694,
+      "B_low_rel_err": 5.462212912050328e-13,
+      "H_high_rel_err": 6.99997874754909e-12
+    },
+    "s24": {
+      "nH": 1.885863616361,
+      "nB": 2.279562277964,
+      "c_low": 0.827291991358,
+      "c_high": 1.208763061224,
+      "B_low_rel_err": 3.786098980872687e-12,
+      "H_high_rel_err": 3.1156502289009875e-12
+    },
+    "s25": {
+      "nH": 1.779279636533,
+      "nB": 2.314823263573,
+      "c_low": 0.76864599753,
+      "c_high": 1.300989016028,
+      "B_low_rel_err": 5.772377196885204e-12,
+      "H_high_rel_err": 1.1537608724029825e-12
+    },
+    "s26": {
+      "nH": 1.965002043722,
+      "nB": 2.267357144053,
+      "c_low": 0.866648665772,
+      "c_high": 1.153870120032,
+      "B_low_rel_err": 5.624446142866804e-12,
+      "H_high_rel_err": 2.2761128396576272e-12
+    },
+    "s27": {
+      "nH": 1.765268293398,
+      "nB": 2.333894390653,
+      "c_low": 0.756361684773,
+      "c_high": 1.322118795982,
+      "B_low_rel_err": 3.1394725181725296e-12,
+      "H_high_rel_err": 1.5970048829965924e-12
+    }
+  },
+  "controls": {
+    "canaries_J1": "29/30",
+    "canaries_J2": "30/30",
+    "canary_reversals": 0,
+    "study_b_drift_J1": "142/144",
+    "study_b_drift_J2": "141/144",
+    "study_b_drift_reversals": 0,
+    "unchanged_36cells_exact_J1": "2537/2592",
+    "unchanged_36cells_exact_J2": "2514/2592",
+    "unchanged_36cells_reversals": 0
+  }
+}

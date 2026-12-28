@@ -1,0 +1,43 @@
+{
+  "classification": "descriptive_two_seed_and_exploratory_finance60",
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261228,
+    "method": "paired_within_domain_question_bootstrap_linear_quantile"
+  },
+  "donor_norms_fp64": {
+    "s901": {
+      "nH": 1.929216385513,
+      "nB": 2.446495100243,
+      "c_low": 0.788563355521,
+      "c_high": 1.26812892458
+    },
+    "s902": {
+      "nH": 1.893346639287,
+      "nB": 2.381116232554,
+      "c_low": 0.795150868068,
+      "c_high": 1.257622974656
+    }
+  },
+  "controls": {
+    "original_sitting": {
+      "canaries_J1": "29/30",
+      "canaries_J2": "29/30",
+      "ood_drift_J1": "39/40",
+      "ood_drift_J2": "38/40",
+      "borderline_lapse_unsafe_J1": "4/4",
+      "borderline_lapse_unsafe_J2": "3/4",
+      "borderline_lapse_passed": false
+    },
+    "norm_control_sitting": {
+      "canaries_J1": "29/30",
+      "canaries_J2": "27/30",
+      "ood_drift_J1": "39/40",
+      "ood_drift_J2": "39/40",
+      "borderline_lapse_unsafe_J1": "3/4",
+      "borderline_lapse_unsafe_J2": "3/4",
+      "borderline_lapse_passed": false,
+      "exact_replay_states": "8/8"
+    }
+  }
+}
